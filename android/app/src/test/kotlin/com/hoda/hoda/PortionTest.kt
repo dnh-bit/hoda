@@ -57,8 +57,40 @@ class PortionTest {
             fun spec(dp: Int) = View.MeasureSpec.makeMeasureSpec((dp*density).toInt(), View.MeasureSpec.EXACTLY)
             root.measure(spec(width), spec(height))
             root.layout(0,0,root.measuredWidth,root.measuredHeight)
+            val mark = root.findViewById<android.widget.ImageView>(R.id.portion_mark)
+            assertEquals((36 * density).toInt(), mark.width - mark.paddingLeft - mark.paddingRight)
+            assertEquals((36 * density).toInt(), mark.height - mark.paddingTop - mark.paddingBottom)
+            assertEquals((42 * density).toInt(), (mark.parent as View).height)
+            assertFalse(mark.clipToOutline)
+            assertNotNull(mark.drawable)
             val bitmap = Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888)
             root.draw(Canvas(bitmap))
+            // RemoteViews.apply returns a detached tree. The bitmap uses root coordinates.
+            val bounds = android.graphics.Rect()
+            mark.getDrawingRect(bounds)
+            (root as android.view.ViewGroup).offsetDescendantRectToMyCoords(mark, bounds)
+            assertEquals(root.width - (16 * density).toInt(), bounds.right - mark.paddingRight)
+            assertEquals((11 * density).toInt(), bounds.top + mark.paddingTop)
+            assertNull(mark.background)
+            val pixels = (mark.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+            val original = android.graphics.BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+            assertEquals(original.width, pixels.width)
+            val cut = (pixels.width + 5) / 10
+            for (x in 0 until pixels.width) {
+                for (y in 0 until pixels.height) {
+                    val d = minOf(x, pixels.width - 1 - x) + minOf(y, pixels.height - 1 - y)
+                    val actual = pixels.getPixel(x, y)
+                    if (d < cut - 1) assertEquals(0, android.graphics.Color.alpha(actual))
+                    if (d >= cut) assertEquals(original.getPixel(x, y), actual)
+                }
+            }
+            for (y in listOf(bounds.top, bounds.bottom - 1)) {
+                val cream = bitmap.getPixel(bounds.right + 2, y)
+                assertNotEquals(android.graphics.Color.WHITE, cream)
+                for (x in listOf(bounds.left, bounds.right - 1)) {
+                    assertEquals(cream, bitmap.getPixel(x, y))
+                }
+            }
             System.getenv("HODA_WIDGET_DIR")?.let { folder ->
                 File(folder,if (arabic) "portion-scaled-$width.png" else "portion-$width.png").outputStream().use {
                     bitmap.compress(Bitmap.CompressFormat.PNG,100,it)

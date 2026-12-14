@@ -54,8 +54,8 @@ class FaNum {
   /// A friendly Persian label: «امروز», «فردا» or the weekday name.
   static String relativeDay(DateTime target, {DateTime? from}) {
     final now = from ?? DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(target.year, target.month, target.day);
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final day = DateTime.utc(target.year, target.month, target.day);
     final diff = day.difference(today).inDays;
     if (diff == 0) return 'امروز';
     if (diff == 1) return 'فردا';

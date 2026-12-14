@@ -1,3 +1,4 @@
+import 'history.dart';
 import 'package:flutter/material.dart';
 
 import '../models/daily_content.dart';
@@ -89,9 +90,9 @@ class HomeTab extends StatelessWidget {
     final DailyContent? nahj = content.dailyNahj;
     final DailyContent? zekr = content.dailyZekr;
 
-    int i = 0;
-    Widget reveal(Widget child) =>
-        Reveal(delay: Reveal.stagger(i++), child: child);
+    // Text, actions and all daily cards are opaque on their first frame.
+    Widget reveal(Widget child) => Reveal(
+        duration: const Duration(milliseconds: 180), offset: 6, child: child);
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -100,11 +101,11 @@ class HomeTab extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
         children: <Widget>[
-          reveal(_Hero(
+          _Hero(
             onOpenSearch: onOpenSearch,
             onOpenSalawat: onOpenSalawat,
             onOpenSettings: onOpenSettings,
-          )),
+          ),
           const SizedBox(height: 14),
           reveal(_StatStrip(
             content: content,
@@ -112,7 +113,7 @@ class HomeTab extends StatelessWidget {
             onOpenFavorites: onOpenFavorites,
           )),
           const SizedBox(height: 22),
-          reveal(SectionHeader(
+          SectionHeader(
             icon: Icons.wb_sunny_outlined,
             title: 'محتوای امروز',
             subtitle: JalaliDate.dateFa(DateTime.now()),
@@ -121,57 +122,64 @@ class HomeTab extends StatelessWidget {
               busy: shuffling,
               onTap: shuffling ? null : onShuffle,
             ),
-          )),
+          ),
           const SizedBox(height: 12),
           if (zekr != null) ...<Widget>[
-            reveal(ContentCard(
+            ContentCard(
               content: zekr,
               style: ContentStyle.zekr,
               badgeLabel: 'ذکر امروز',
               maxPersianLines: 4,
               maxArabicLines: 4,
               onTap: () => _openDetail(context, zekr),
-            )),
+            ),
             const SizedBox(height: 12),
           ],
-          reveal(ContentCard(
+          ContentCard(
             content: verse,
             style: ContentStyle.verse,
             badgeLabel: 'آیه روز',
             maxPersianLines: 5,
             maxArabicLines: 5,
             onTap: () => _openDetail(context, verse),
-          )),
+          ),
           const SizedBox(height: 12),
-          reveal(ContentCard(
+          ContentCard(
             content: hadith,
             style: ContentStyle.hadith,
             badgeLabel: 'حدیث روز',
             maxPersianLines: 5,
             maxArabicLines: 5,
             onTap: () => _openDetail(context, hadith),
-          )),
+          ),
           const SizedBox(height: 12),
-          reveal(ContentCard(
+          ContentCard(
             content: nahj ?? _placeholder,
             style: ContentStyle.nahj,
             badgeLabel: 'حکمت روز',
             maxPersianLines: 5,
             maxArabicLines: 5,
             onTap: () => _openDetail(context, nahj ?? _placeholder),
-          )),
+          ),
           const SizedBox(height: 12),
-          reveal(ContentCard(
+          ContentCard(
             content: martyr,
             style: ContentStyle.martyr,
             badgeLabel: 'وصیت شهید',
             maxPersianLines: 5,
             onTap: () => _openDetail(context, martyr),
-          )),
+          ),
+          TextButton.icon(
+              icon: const Icon(Icons.history),
+              label: const Text('دیروز چی بود؟'),
+              onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                      builder: (_) => const HistoryPage()))),
           const SizedBox(height: 26),
           Center(child: reveal(const OrnamentDivider())),
           const SizedBox(height: 22),
-          reveal(SectionHeader(
+          SectionHeader(
             icon: Icons.explore_outlined,
             title: 'کاوش در گنجینه',
             subtitle: 'همه محتوا، بدون نیاز به اینترنت',
@@ -183,9 +191,9 @@ class HomeTab extends StatelessWidget {
               dense: true,
               onTap: onOpenSearch,
             ),
-          )),
+          ),
           const SizedBox(height: 12),
-          reveal(GridView.count(
+          GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -197,7 +205,8 @@ class HomeTab extends StatelessWidget {
                 icon: ContentStyle.verse.icon,
                 title: 'آیات',
                 subtitle: 'قرآن کریم',
-                count: content.verses.length,
+                count:
+                    content.collectionSizes['verses'] ?? content.verses.length,
                 color: ContentStyle.verse.colorOf(context),
                 onTap: onOpenVerses,
               ),
@@ -205,7 +214,8 @@ class HomeTab extends StatelessWidget {
                 icon: ContentStyle.hadith.icon,
                 title: 'احادیث',
                 subtitle: 'سخنان اهل بیت (ع)',
-                count: content.hadiths.length,
+                count: content.collectionSizes['hadiths'] ??
+                    content.hadiths.length,
                 color: ContentStyle.hadith.colorOf(context),
                 onTap: onOpenHadiths,
               ),
@@ -213,7 +223,8 @@ class HomeTab extends StatelessWidget {
                 icon: ContentStyle.nahj.icon,
                 title: 'حکمت‌ها',
                 subtitle: 'نهج‌البلاغه',
-                count: content.nahj.length,
+                count: content.collectionSizes['nahj_wisdoms'] ??
+                    content.nahj.length,
                 color: ContentStyle.nahj.colorOf(context),
                 onTap: onOpenNahj,
               ),
@@ -221,14 +232,15 @@ class HomeTab extends StatelessWidget {
                 icon: ContentStyle.martyr.icon,
                 title: 'وصایای شهدا',
                 subtitle: 'پیام شهدا',
-                count: content.martyrs.length,
+                count: content.collectionSizes['martyrs'] ??
+                    content.martyrs.length,
                 color: ContentStyle.martyr.colorOf(context),
                 onTap: onOpenMartyrs,
               ),
             ],
-          )),
+          ),
           const SizedBox(height: 22),
-          reveal(_NotificationCta(onTap: onOpenSettings)),
+          _NotificationCta(onTap: onOpenSettings),
           const SizedBox(height: 24),
           reveal(const _Footer()),
         ],
@@ -261,7 +273,8 @@ class _Hero extends StatelessWidget {
         borderRadius: HodaRadius.all(HodaRadius.xl),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: HodaColors.forestGreen.withOpacity(palette.isDark ? 0.5 : 0.28),
+            color:
+                HodaColors.forestGreen.withOpacity(palette.isDark ? 0.5 : 0.28),
             blurRadius: 26,
             offset: const Offset(0, 12),
             spreadRadius: -8,
@@ -451,8 +464,8 @@ class _HeroAction extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(color: Colors.white),
+                style:
+                    theme.textTheme.labelMedium?.copyWith(color: Colors.white),
               ),
             ),
           ],
@@ -561,7 +574,8 @@ class _ShuffleButton extends StatelessWidget {
             const SizedBox(width: 7),
             Text(
               'محتوای تازه',
-              style: theme.textTheme.labelSmall?.copyWith(color: palette.accent),
+              style:
+                  theme.textTheme.labelSmall?.copyWith(color: palette.accent),
             ),
           ],
         ),

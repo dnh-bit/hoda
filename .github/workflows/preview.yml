@@ -1,0 +1,109 @@
+name: Hoda 0.2.2 preview APK
+on:
+  push:
+    branches: ['preview/0.2.2']
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/preview/0.2.2' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Tehran
+      DB_HASH: 30d0c73f755068e19428b41d619097895440dd0cb456c994feb5fbcf79e550fe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+
+      - name: Check approved content and version
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq 'version: 0.2.2+22' pubspec.yaml
+          printf '%s  assets/hoda.db\n' "$DB_HASH" | sha256sum -c -
+          python3 tool/audit_content.py
+          python3 - <<'PY'
+          import sqlite3
+          d = sqlite3.connect('file:assets/hoda.db?mode=ro', uri=True)
+          for table in ('nahj_wisdoms', 'martyrs'):
+              assert d.execute('SELECT count(*) FROM ' + table).fetchone() == (313,)
+          assert [x[0] for x in d.execute('SELECT number FROM nahj_wisdoms ORDER BY number')] == list(range(1,314))
+          assert d.execute('SELECT count(DISTINCT source_id) FROM martyrs').fetchone() == (135,)
+          PY
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.24.5'
+          cache: false
+
+      - name: Analyze and test
+        run: |
+          set -euo pipefail
+          ln -s "$(gcc -print-file-name=libsqlite3.so.0)" "$RUNNER_TEMP/libsqlite3.so"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP:${LD_LIBRARY_PATH:-}"
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub -r expanded
+
+      - name: Build intermediate APK without repository signing credentials
+        run: |
+          set -euo pipefail
+          test ! -e android/key.properties
+          flutter build apk --release --no-pub
+          git diff --exit-code -- pubspec.lock
+
+      - name: Sign and verify final APK
+        env:
+          HODA_UPLOAD_KEYSTORE_B64: ${{ secrets.HODA_UPLOAD_KEYSTORE_B64 }}
+          HODA_KEYSTORE_PASSWORD: ${{ secrets.HODA_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$HODA_UPLOAD_KEYSTORE_B64" && test -n "$HODA_KEYSTORE_PASSWORD" || exit 1
+          tmp=$(mktemp -d "$RUNNER_TEMP/hoda.XXXXXXXX")
+          trap 'rm -rf -- "$tmp"' EXIT
+          printf '%s' "$HODA_UPLOAD_KEYSTORE_B64" | base64 -d > "$tmp/upload.jks"
+          unset HODA_UPLOAD_KEYSTORE_B64
+          keytool -exportcert -keystore "$tmp/upload.jks" -alias hoda-upload \
+            -storepass:env HODA_KEYSTORE_PASSWORD -file "$tmp/cert.der"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          mkdir dist
+          apk="hoda-v0.2.2.apk"
+          "$tools/apksigner" sign --ks "$tmp/upload.jks" --ks-key-alias hoda-upload \
+            --ks-pass env:HODA_KEYSTORE_PASSWORD --key-pass env:HODA_KEYSTORE_PASSWORD \
+            --v4-signing-enabled false --out "dist/$apk" build/app/outputs/flutter-apk/app-release.apk
+          unset HODA_KEYSTORE_PASSWORD
+          cd dist
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$tmp/verified"
+          digest=$(sha256sum "$tmp/cert.der" | cut -d' ' -f1)
+          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$tmp/verified")" = "$digest"
+          "$tools/aapt" dump badging "$apk" > "$tmp/badging"
+          grep -Fq "package: name='com.hoda.hoda' versionCode='22' versionName='0.2.2'" "$tmp/badging"
+          test "$(unzip -p "$apk" assets/flutter_assets/assets/hoda.db | sha256sum | cut -d' ' -f1)" = "$DB_HASH"
+          printf 'commit=%s\nrun=%s\nattempt=%s\ncertificate_sha256=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$digest" > provenance.txt
+          sha256sum "$apk" > SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hoda-preview-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dist/hoda-v0.2.2.apk
+            dist/SHA256SUMS
+            dist/provenance.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7

@@ -1,0 +1,2010 @@
+[
+ {
+  "id": 41,
+  "old_number": 1,
+  "reference": 1,
+  "target": 41,
+  "status": "same",
+  "old_arabic": "كُنْ فِي الْفِتْنَةِ كَابْنِ اللَّبُونِ، لَا ظَهْرٌ فَيُرْكَبَ، وَلَا ضَرْعٌ فَيُحْلَبَ.",
+  "original_sha256": "90ed2ec48a28ed645bf75c45a5751173f181bf1132ba105ab0535373950585c0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 42,
+  "old_number": 2,
+  "reference": 2,
+  "target": 42,
+  "status": "part",
+  "old_arabic": "أَزْرَى بِنَفْسِهِ مَنِ اسْتَشْعَرَ الطَّمَعَ، وَرَضِيَ بِالذُّلِّ مَنْ كَشَفَ عَنْ ضُرِّهِ، وَهَانَتْ عَلَيْهِ نَفْسُهُ مَنْ أَمَّرَ عَلَيْهَا لِسَانَهُ.",
+  "original_sha256": "cc630621c27f30872e8c83cb54d87bff758dec37ca6aa6f4a1ed09648d32545f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 43,
+  "old_number": 3,
+  "reference": 3,
+  "target": 43,
+  "status": "part",
+  "old_arabic": "الْبُخْلُ عَارٌ، وَالْجُبْنُ مَنْقَصَةٌ، وَالْفَقْرُ يُخْرِسُ الْفَطِنَ عَنْ حُجَّتِهِ، وَالْمُقِلُّ غَرِيبٌ فِي بَلْدَتِهِ.",
+  "original_sha256": "4aa701a5f0d3c900768f023e733426f3a5d4a9bdab328b37fefb22e9aaf6efe0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 44,
+  "old_number": 4,
+  "reference": 4,
+  "target": 44,
+  "status": "part",
+  "old_arabic": "الْعَجْزُ آفَةٌ، وَالصَّبْرُ شَجَاعَةٌ، وَالزُّهْدُ ثَرْوَةٌ، وَالْوَرَعُ جُنَّةٌ، وَنِعْمَ الْقَرِينُ الرِّضَى.",
+  "original_sha256": "b172e479b417c8a66fc783abd64216ab78c96fbb7bcb92d834a2ba21a7fde5ba",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 45,
+  "old_number": 5,
+  "reference": 5,
+  "target": 45,
+  "status": "part",
+  "old_arabic": "الْعِلْمُ وِرَاثَةٌ كَرِيمَةٌ، وَالْآدَابُ حُلَلٌ مُجَدَّدَةٌ، وَالْفِكْرُ مِرْآةٌ صَافِيَةٌ.",
+  "original_sha256": "a652bbbb86368f9fd377056e60a747b89cb5b7726684425fb6b4d0bd4a81f190",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 46,
+  "old_number": 6,
+  "reference": 6,
+  "target": 46,
+  "status": "part",
+  "old_arabic": "صَدْرُ الْعَاقِلِ صُنْدُوقُ سِرِّهِ، وَالْبَشَاشَةُ حِبَالَةُ الْمَوَدَّةِ، وَالِاحْتِمَالُ قَبْرُ الْعُيُوبِ.",
+  "original_sha256": "24d68c88c78540dd2354bbcf04e20c3e4c95bfbd81fc125542ce3bd12d4315ff",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 47,
+  "old_number": 7,
+  "reference": 7,
+  "target": 47,
+  "status": "same",
+  "old_arabic": "الصَّدَقَةُ دَوَاءٌ مُنْجِحٌ، وَأَعْمَالُ الْعِبَادِ فِي عَاجِلِهِمْ، نُصْبُ أَعْيُنِهِمْ فِي آجِلِهِمْ.",
+  "original_sha256": "c86c453a2729a0330a613b76425a2c59b5ad21d8dc89b852b226570d782c6fba",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 48,
+  "old_number": 8,
+  "reference": 8,
+  "target": 48,
+  "status": "same",
+  "old_arabic": "اعْجَبُوا لِهَذَا الْإِنْسَانِ، يَنْظُرُ بِشَحْمٍ، وَيَتَكَلَّمُ بِلَحْمٍ، وَيَسْمَعُ بِعَظْمٍ، وَيَتَنَفَّسُ مِنْ خَرْمٍ.",
+  "original_sha256": "bf8c78c47e9b1d3c4f658a08915e82e4b9fea62a31a3e1f7c615096e54981b91",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 49,
+  "old_number": 9,
+  "reference": 9,
+  "target": 49,
+  "status": "same",
+  "old_arabic": "إِذَا أَقْبَلَتِ الدُّنْيَا عَلَى أَحَدٍ أَعَارَتْهُ مَحَاسِنَ غَيْرِهِ، وَإِذَا أَدْبَرَتْ عَنْهُ سَلَبَتْهُ مَحَاسِنَ نَفْسِهِ.",
+  "original_sha256": "f4d0673ff5e8f2f65e0c17eb7eff48f3c20d724ab6249bad792c4e43cf9e07e2",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 50,
+  "old_number": 10,
+  "reference": 10,
+  "target": 50,
+  "status": "same",
+  "old_arabic": "خَالِطُوا النَّاسَ مُخَالَطَةً إِنْ مِتُّمْ مَعَهَا بَكَوْا عَلَيْكُمْ، وَإِنْ عِشْتُمْ حَنُّوا إِلَيْكُمْ.",
+  "original_sha256": "b6aae3322bc83c59547f31ac07951d069a3bb32c8bec5c383cc79bc939dd8817",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 51,
+  "old_number": 11,
+  "reference": 11,
+  "target": 51,
+  "status": "part",
+  "old_arabic": "إِذَا قَدَرْتَ عَلَى عَدُوِّكَ فَاجْعَلِ الْعَفْوَ عَنْهُ شُكْراً لِلْقُدْرَةِ عَلَيْهِ.",
+  "original_sha256": "c9bf825f05323ab04da2ebb38045ad65099647d034065676e9bba6e6dc7ce0cb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 52,
+  "old_number": 12,
+  "reference": 12,
+  "target": 52,
+  "status": "same",
+  "old_arabic": "أَعْجَزُ النَّاسِ مَنْ عَجَزَ عَنِ اكْتِسَابِ الْإِخْوَانِ، وَأَعْجَزُ مِنْهُ مَنْ ضَيَّعَ مَنْ ظَفِرَ بِهِ مِنْهُمْ.",
+  "original_sha256": "8d3012106e855bbd2c68afed7992a0fe54479c48aef716c5375bafc7dcb55422",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 53,
+  "old_number": 13,
+  "reference": 13,
+  "target": 53,
+  "status": "same",
+  "old_arabic": "إِذَا وَصَلَتْ إِلَيْكُمْ أَطْرَافُ النِّعَمِ، فَلَا تُنَفِّرُوا أَقْصَاهَا بِقِلَّةِ الشُّكْرِ.",
+  "original_sha256": "95873ded330e2baf0281496b21a5607172e3509b02aaa17fc037b67c0b5c2c2f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 54,
+  "old_number": 14,
+  "reference": 14,
+  "target": 54,
+  "status": "same",
+  "old_arabic": "مَنْ ضَيَّعَهُ الْأَقْرَبُ أُتِيحَ لَهُ الْأَبْعَدُ.",
+  "original_sha256": "ae23e7411a948f99a03e9d84433532ead23b0327976a7f1792dfb8bc1542634c",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 55,
+  "old_number": 15,
+  "reference": 15,
+  "target": 55,
+  "status": "same",
+  "old_arabic": "مَا كُلُّ مَفْتُونٍ يُعَاتَبُ.",
+  "original_sha256": "0d2bac39c12cda037571f36f6294161ce4fc12d66eebf2b77c6fa2e3d7feaf7d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 56,
+  "old_number": 16,
+  "reference": 16,
+  "target": 56,
+  "status": "same",
+  "old_arabic": "تَذِلُّ الْأُمُورُ لِلْمَقَادِيرِ حَتَّى يَكُونَ الْحَتْفُ فِي التَّدْبِيرِ.",
+  "original_sha256": "06212cd686bb42f7925f0e49d232c2d78bfa9551c1d918086f9c03bf0f695b18",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 57,
+  "old_number": 17,
+  "reference": null,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "(درباره خضاب) خِضَابٌ سِيمَاءٌ، وَنَحْنُ قَوْمٌ فِي حِلْيَةٍ.",
+  "original_sha256": "4dd557b5ac2a6557f0f8cd60d2b3052523fb80cf1114f12d63c46b5da2193631",
+  "possible_parallel": 473,
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 58,
+  "old_number": 18,
+  "reference": 18,
+  "target": 58,
+  "status": "variant",
+  "old_arabic": "(درباره کناره‌گیران از جنگ) خَذَلُوا الْحَقَّ، وَلَمْ يَنْصُرُوا الْبَاطِلَ.",
+  "original_sha256": "f1a00f288f21f85b3603586bab6f434592d751ef4fcf8caeb995a5eee7843637",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 59,
+  "old_number": 19,
+  "reference": 19,
+  "target": 59,
+  "status": "same",
+  "old_arabic": "مَنْ جَرَى فِي عِنَانِ أَمَلِهِ عَثَرَ بِأَجَلِهِ.",
+  "original_sha256": "9d4988fd8264932e918ca88305d34de2b6d83cf00d03adb350c5f6a7ef601565",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 60,
+  "old_number": 20,
+  "reference": 20,
+  "target": 60,
+  "status": "variant",
+  "old_arabic": "أَقِيلُوا ذَوِي الْمُرُوءَاتِ عَثَرَاتِهِمْ، فَمَا يَعْثُرُ مِنْهُمْ عَاثِرٌ إِلَّا وَيَدُ اللَّهِ بِيَدِهِ يَرْفَعُهُ.",
+  "original_sha256": "6a492a63f65562cbb3c39208c91d954227cb00f55f2f9e987be143079836957d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 61,
+  "old_number": 21,
+  "reference": 21,
+  "target": 61,
+  "status": "part",
+  "old_arabic": "قُرِنَتِ الْهَيْبَةُ بِالْخَيْبَةِ، وَالْحَيَاءُ بِالْحِرْمَانِ، وَالْفُرْصَةُ تَمُرُّ مَرَّ السَّحَابِ.",
+  "original_sha256": "6466dc92133b0b793a568a0393241ff6045bf5d7c3c33b54d22164f51e69d8fa",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 62,
+  "old_number": 22,
+  "reference": 22,
+  "target": 62,
+  "status": "same",
+  "old_arabic": "لَنَا حَقٌّ، فَإِنْ أُعْطِينَاهُ، وَإِلَّا رَكِبْنَا أَعْجَازَ الْإِبِلِ، وَإِنْ طَالَ السُّرَى.",
+  "original_sha256": "8e8a8f5696176f98f3799622253add94f171c71c781b0bc870bd0ac9d3cc073d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 63,
+  "old_number": 23,
+  "reference": 23,
+  "target": 63,
+  "status": "variant",
+  "old_arabic": "مَنْ أَبْطَأَ بِهِ عَمَلُهُ لَمْ يُسْرِعْ بِهِ نَسَبُهُ.",
+  "original_sha256": "19cfb7213230d7c3023008a1cc773ea103635e66a58f3a61249e2f0ec843d146",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 64,
+  "old_number": 24,
+  "reference": 24,
+  "target": 64,
+  "status": "same",
+  "old_arabic": "مِنْ كَفَّارَاتِ الذُّنُوبِ الْعِظَامِ إِغَاثَةُ الْمَلْهُوفِ، وَالتَّنْفِيسُ عَنِ الْمَكْرُوبِ.",
+  "original_sha256": "8828ece7257e5c1ce0949164e7e6e24440ba94c6579f00d7eccf1b03d7b418cb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 65,
+  "old_number": 25,
+  "reference": 25,
+  "target": 65,
+  "status": "variant",
+  "old_arabic": "يَا ابْنَ آدَمَ، إِذَا رَأَيْتَ رَبَّكَ سُبْحَانَهُ يُتَابِعُ عَلَيْكَ نِعَمَهُ وَأَنْتَ تَعْصِيهِ فَاحْذَرْهُ.",
+  "original_sha256": "264d23b49240470f5c3e3b4e3b57cc5cb96e1b2c49d8c57abaf5564fa1c9ae26",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 66,
+  "old_number": 26,
+  "reference": 26,
+  "target": 66,
+  "status": "same",
+  "old_arabic": "مَا أَضْمَرَ أَحَدٌ شَيْئاً إِلَّا ظَهَرَ فِي فَلَتَاتِ لِسَانِهِ، وَصَفَحَاتِ وَجْهِهِ.",
+  "original_sha256": "dcf43c0bcd35d15d293af17d59f756f31ccc8a1de299edf07ed137f88a6e120e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 67,
+  "old_number": 27,
+  "reference": 27,
+  "target": 67,
+  "status": "same",
+  "old_arabic": "امْشِ بِدَائِكَ مَا مَشَى بِكَ.",
+  "original_sha256": "e5b915133fa4f855fb4fded7a4c06c2161cd851bcb60dc95374727b592c304f5",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 68,
+  "old_number": 28,
+  "reference": 28,
+  "target": 68,
+  "status": "same",
+  "old_arabic": "أَفْضَلُ الزُّهْدِ إِخْفَاءُ الزُّهْدِ.",
+  "original_sha256": "34d3254ae5ce964276220a9e74948f5947f0c0467648b24f94de66ad96ab4b49",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 69,
+  "old_number": 29,
+  "reference": 29,
+  "target": 69,
+  "status": "same",
+  "old_arabic": "إِذَا كُنْتَ فِي إِدْبَارٍ، وَالْمَوْتُ فِي إِقْبَالٍ، فَمَا أَسْرَعَ الْمُلْتَقَى.",
+  "original_sha256": "344e0ded46dba5758c5e26fede5192b17b5901f66863656065993cb60e3f67cb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 70,
+  "old_number": 30,
+  "reference": 30,
+  "target": 70,
+  "status": "same",
+  "old_arabic": "الْحَذَرَ الْحَذَرَ! فَوَاللَّهِ لَقَدْ سَتَرَ، حَتَّى كَأَنَّهُ قَدْ غَفَرَ.",
+  "original_sha256": "deefe99e31658bd1dbfbcc7e83195348d90282ea11c5f6f9a8a762a1a6d14334",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 71,
+  "old_number": 31,
+  "reference": 31,
+  "target": 71,
+  "status": "variant",
+  "old_arabic": "سُئِلَ عَنِ الْإِيمَانِ فَقَالَ: الْإِيمَانُ عَلَى أَرْبَعِ دَعَائِمَ: عَلَى الصَّبْرِ، وَالْيَقِينِ، وَالْعَدْلِ، وَالْجِهَادِ.",
+  "original_sha256": "d9636322a2a5e5d5bf9babf289ae7f67a86d8bd5bd5bec6887291071cb53ec3e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 72,
+  "old_number": 32,
+  "reference": 32,
+  "target": 72,
+  "status": "same",
+  "old_arabic": "فَاعِلُ الْخَيْرِ خَيْرٌ مِنْهُ، وَفَاعِلُ الشَّرِّ شَرٌّ مِنْهُ.",
+  "original_sha256": "6c4e80e2fb3a119a8aafed5f66ec1e65b5c228be1a8277bf4adf25d3bdc99c45",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 73,
+  "old_number": 33,
+  "reference": 33,
+  "target": 73,
+  "status": "same",
+  "old_arabic": "كُنْ سَمْحاً وَلَا تَكُنْ مُبَذِّرًا، وَكُنْ مُقَدِّرًا وَلَا تَكُنْ مُقَتِّرًا.",
+  "original_sha256": "47f81eb4c67af0563202a3b351ccab92ce32537c50aa4ad5e0d7c4d9b13b35a0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 74,
+  "old_number": 34,
+  "reference": 34,
+  "target": 74,
+  "status": "same",
+  "old_arabic": "أَشْرَفُ الْغِنَى تَرْكُ الْمُنَى.",
+  "original_sha256": "40fc5acd15f355ec8f3902ad08089a5e5f99e5dd3cf895dae56b95ef6afe3a22",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 75,
+  "old_number": 35,
+  "reference": 35,
+  "target": 75,
+  "status": "same",
+  "old_arabic": "مَنْ أَسْرَعَ إِلَى النَّاسِ بِمَا يَكْرَهُونَ، قَالُوا فِيهِ بِمَا لَا يَعْلَمُونَ.",
+  "original_sha256": "2ab49660452b94e4688c20450089cb841394679adba488800ce1a65330d42022",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 76,
+  "old_number": 36,
+  "reference": 36,
+  "target": 76,
+  "status": "same",
+  "old_arabic": "مَنْ أَطَالَ الْأَمَلَ أَسَاءَ الْعَمَلَ.",
+  "original_sha256": "11f28953d7fb3de1c4c40e7c45a0a551f83e170cc56b096cd92f9706d572049e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 77,
+  "old_number": 37,
+  "reference": 38,
+  "target": 77,
+  "status": "variant",
+  "old_arabic": "يَا بُنَيَّ احْفَظْ عَنِّي أَرْبَعاً وَأَرْبَعاً... أَغْنَى الْغِنَى الْعَقْلُ...",
+  "original_sha256": "e89e2bbfa95d3666485a6e188b95b621892f788a54435150f50025e90b478107",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 78,
+  "old_number": 38,
+  "reference": 39,
+  "target": 78,
+  "status": "same",
+  "old_arabic": "لَا قُرْبَةَ بِالنَّوَافِلِ إِذَا أَضَرَّتْ بِالْفَرَائِضِ.",
+  "original_sha256": "6e2f0456bd26283d4111d8d25c825746160576e00598e7dc4eca0378bef1e269",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 79,
+  "old_number": 39,
+  "reference": 40,
+  "target": 79,
+  "status": "same",
+  "old_arabic": "لِسَانُ الْعَاقِلِ وَرَاءَ قَلْبِهِ، وَقَلْبُ الْأَحْمَقِ وَرَاءَ لِسَانِهِ.",
+  "original_sha256": "e603c26f66a47f80f158c6509b6b83ea3ffdc8c602101f023b4d98934c767fd4",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 80,
+  "old_number": 40,
+  "reference": 123,
+  "target": 80,
+  "status": "part",
+  "old_arabic": "طُوبَى لِمَنْ ذَلَّ فِي نَفْسِهِ، وَطَابَ كَسْبُهُ...",
+  "original_sha256": "abaf15a858f2e8685ebe45662766451741eaa743184cf964917799ff69082f25",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 81,
+  "old_number": 41,
+  "reference": 41,
+  "target": 81,
+  "status": "part",
+  "old_arabic": "قَلْبُ الْأَحْمَقِ فِي فِيهِ، وَلِسَانُ الْعَاقِلِ فِي قَلْبِهِ.",
+  "original_sha256": "8dcac76f34eb6efa34a6e917abe1918b827502c7a486f8a86c7bffa19db36ef6",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 82,
+  "old_number": 42,
+  "reference": 42,
+  "target": 82,
+  "status": "part",
+  "old_arabic": "جَعَلَ اللَّهُ مَا كَانَ مِنْ شَكْوَاكَ حَطّاً لِسَيِّئَاتِكَ...",
+  "original_sha256": "ebde0574d344793f4fe5e137ead7f8146a0c364ad130e8e9f18a132ba297af44",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 83,
+  "old_number": 43,
+  "reference": 44,
+  "target": 83,
+  "status": "part",
+  "old_arabic": "طُوبَى لِمَنْ ذَكَرَ الْمَعَادَ، وَعَمِلَ لِلْحِسَابِ...",
+  "original_sha256": "8257c43988c25ab200ca3786046d902c5c940b5c0b2e184e0923642e9772db2b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 84,
+  "old_number": 44,
+  "reference": 45,
+  "target": 84,
+  "status": "part",
+  "old_arabic": "لَوْ ضَرَبْتُ خَيْشُومَ الْمُؤْمِنِ بِسَيْفِي هَذَا عَلَى أَنْ يُبْغِضَنِي مَا أَبْغَضَنِي...",
+  "original_sha256": "566fb3bfeb95e3f00ab7ef51e92509cf3760fbb0673d8588abc469e6916f2fa9",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 85,
+  "old_number": 45,
+  "reference": 46,
+  "target": 85,
+  "status": "same",
+  "old_arabic": "سَيِّئَةٌ تَسُوءُكَ خَيْرٌ عِنْدَ اللَّهِ مِنْ حَسَنَةٍ تُعْجِبُكَ.",
+  "original_sha256": "ab514ed87d4853c39b78e644c65957ce63fe147156dec555100b8a422b775c55",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 86,
+  "old_number": 46,
+  "reference": 47,
+  "target": 86,
+  "status": "part",
+  "old_arabic": "قَدْرُ الرَّجُلِ عَلَى قَدْرِ هِمَّتِهِ، وَصِدْقُهُ عَلَى قَدْرِ مُرُوءَتِهِ...",
+  "original_sha256": "d97f655af53457dfc6dfb1f9fa3611ffe411a489a615e01d49ff7f889277fae3",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 87,
+  "old_number": 47,
+  "reference": 48,
+  "target": 87,
+  "status": "part",
+  "old_arabic": "الظَّفَرُ بِالْحَزْمِ، وَالْحَزْمُ بِإِجَالَةِ الرَّأْيِ...",
+  "original_sha256": "baa0e37185b90361b54f6ec52bf7085fb8ac1c3634d6c6f780edc05ac046d14e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 88,
+  "old_number": 48,
+  "reference": 49,
+  "target": 88,
+  "status": "same",
+  "old_arabic": "احْذَرُوا صَوْلَةَ الْكَرِيمِ إِذَا جَاعَ، وَاللَّئِيمِ إِذَا شَبِعَ.",
+  "original_sha256": "2c3bd43f3717a86d37ef18b2deb41b93ff5a127914aeca5ead0d75346ca9cd5b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 89,
+  "old_number": 49,
+  "reference": 50,
+  "target": 89,
+  "status": "same",
+  "old_arabic": "قُلُوبُ الرِّجَالِ وَحْشِيَّةٌ، فَمَنْ تَأَلَّفَهَا أَقْبَلَتْ عَلَيْهِ.",
+  "original_sha256": "6b624a3e2e358788988513dc14adb7b14b91e41580c764ca41cca17ffd8e9bc8",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 90,
+  "old_number": 50,
+  "reference": 51,
+  "target": 90,
+  "status": "same",
+  "old_arabic": "عَيْبُكَ مَسْتُورٌ مَا أَسْعَدَكَ جَدُّكَ.",
+  "original_sha256": "5e058a62f9b430579a8c67a0c17b6d91207db2c2f8ff584278d7a8daeec180ef",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 91,
+  "old_number": 51,
+  "reference": 52,
+  "target": 91,
+  "status": "same",
+  "old_arabic": "أَوْلَى النَّاسِ بِالْعَفْوِ أَقْدَرُهُمْ عَلَى الْعُقُوبَةِ.",
+  "original_sha256": "4b7827a6440be68a9ee6788c337cebffa0bd3b67a2cf547e17dd06f47f697b38",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 92,
+  "old_number": 52,
+  "reference": 53,
+  "target": 92,
+  "status": "same",
+  "old_arabic": "السَّخَاءُ مَا كَانَ ابْتِدَاءً، فَأَمَّا مَا كَانَ عَنْ مَسْأَلَةٍ فَحَيَاءٌ وَتَذَمُّمٌ.",
+  "original_sha256": "af30a9dec725189b069363746815a1854313f8b57e82caee25510817fbf53c6f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 93,
+  "old_number": 53,
+  "reference": 54,
+  "target": 93,
+  "status": "part",
+  "old_arabic": "لَا غِنَى كَالْعَقْلِ، وَلَا فَقْرَ كَالْجَهْلِ، وَلَا مِيرَاثَ كَالْأَدَبِ...",
+  "original_sha256": "63aacb3f7cf17790393714ee8ccc9318add0b2791147b14b52aa27f526511c57",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 94,
+  "old_number": 54,
+  "reference": 55,
+  "target": 94,
+  "status": "same",
+  "old_arabic": "الصَّبْرُ صَبْرَانِ: صَبْرٌ عَلَى مَا تَكْرَهُ، وَصَبْرٌ عَمَّا تُحِبُّ.",
+  "original_sha256": "e8b86e36795f0c3e2f78645bbae2deecb385a97fd7e459bb4cb43c6d3d12642a",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 95,
+  "old_number": 55,
+  "reference": 56,
+  "target": 95,
+  "status": "same",
+  "old_arabic": "الْغِنَى فِي الْغُرْبَةِ وَطَنٌ، وَالْفَقْرُ فِي الْوَطَنِ غُرْبَةٌ.",
+  "original_sha256": "ec3b3511c5bf595165681a0a97f44fa56cf622493ccf494b9ea8bb9325b76f11",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 96,
+  "old_number": 56,
+  "reference": 57,
+  "target": 96,
+  "status": "same",
+  "old_arabic": "الْقَنَاعَةُ مَالٌ لَا يَنْفَدُ.",
+  "original_sha256": "6374409fe689956e9357a0769f5a9e20bf532337cbd34df002cd1070d6f84942",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 97,
+  "old_number": 57,
+  "reference": 58,
+  "target": 97,
+  "status": "same",
+  "old_arabic": "الْمَالُ مَادَّةُ الشَّهَوَاتِ.",
+  "original_sha256": "01bc17bdc0a488ddf74b705ca3e1d7db89004423a0faed37e6ae50ad26f1f015",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 98,
+  "old_number": 58,
+  "reference": 59,
+  "target": 98,
+  "status": "same",
+  "old_arabic": "مَنْ حَذَّرَكَ كَمَنْ بَشَّرَكَ.",
+  "original_sha256": "ff063c7a05a037951955c4128111f413d22a41e90f3c8cf8a5e4ccde93df9738",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 99,
+  "old_number": 59,
+  "reference": 60,
+  "target": 99,
+  "status": "same",
+  "old_arabic": "اللِّسَانُ سَبُعٌ، إِنْ خُلِّيَ عَنْهُ عَقَرَ.",
+  "original_sha256": "51c617172b4f90d6397211b6830402c7f984cf8775e69c85df482d9862938b47",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 100,
+  "old_number": 60,
+  "reference": 148,
+  "target": 227,
+  "status": "alias",
+  "old_arabic": "الْمَرْءُ مَخْبُوءٌ تَحْتَ لِسَانِهِ. (در برخی تبویب‌ها جایگزین حکمت زن عقرب است)",
+  "original_sha256": "6fc7acf4d83f8999e07aad426b493ff4f36dd0fbf62386d8af43c92f94f08344",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 101,
+  "old_number": 61,
+  "reference": 62,
+  "target": 101,
+  "status": "part",
+  "old_arabic": "إِذَا حُيِّيتَ بِتَحِيَّةٍ فَحَيِّ بِأَحْسَنَ مِنْهَا...",
+  "original_sha256": "c374818b5eac5eb7d0102cc87f37d447c0f8c6b341a54d278b1dce722a2d429f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 102,
+  "old_number": 62,
+  "reference": 63,
+  "target": 102,
+  "status": "same",
+  "old_arabic": "الشَّفِيعُ جَنَاحُ الطَّالِبِ.",
+  "original_sha256": "701644bc8e6cc970aa223f0ee77a54d14d8e1c8d76833d2bcc761083d949a23d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 103,
+  "old_number": 63,
+  "reference": 64,
+  "target": 103,
+  "status": "same",
+  "old_arabic": "أَهْلُ الدُّنْيَا كَرَكْبٍ يُسَارُ بِهِمْ وَهُمْ نِيَامٌ.",
+  "original_sha256": "a48074f0c64f0699455ffbe843d07aee9428a0bfb7d2e489d627b3532d368dd0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 104,
+  "old_number": 64,
+  "reference": 65,
+  "target": 104,
+  "status": "same",
+  "old_arabic": "فَقْدُ الْأَحِبَّةِ غُرْبَةٌ.",
+  "original_sha256": "0f9be715ab3b8521152b2305d6c274fe9a5bb40bda679d541c7ea451ca1134df",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 105,
+  "old_number": 65,
+  "reference": 66,
+  "target": 105,
+  "status": "same",
+  "old_arabic": "فَوْتُ الْحَاجَةِ أَهْوَنُ مِنْ طَلَبِهَا إِلَى غَيْرِ أَهْلِهَا.",
+  "original_sha256": "540790757d198f38ab7eb9917e6693f9c17009556184800f542b6dec2b867c70",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 106,
+  "old_number": 66,
+  "reference": 67,
+  "target": 106,
+  "status": "same",
+  "old_arabic": "لَا تَسْتَحِ مِنْ إِعْطَاءِ الْقَلِيلِ، فَإِنَّ الْحِرْمَانَ أَقَلُّ مِنْهُ.",
+  "original_sha256": "df837c4df43351e58f52c6c619e31ee52465c4ed519f99ee1e16eb7319e826db",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 107,
+  "old_number": 67,
+  "reference": 68,
+  "target": 107,
+  "status": "same",
+  "old_arabic": "الْعَفَافُ زِينَةُ الْفَقْرِ، وَالشُّكْرُ زِينَةُ الْغِنَى.",
+  "original_sha256": "a72f9b82fd86d3060ddac323255376e2a0609f1c6828df012606b1eb048a4442",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 108,
+  "old_number": 68,
+  "reference": 69,
+  "target": 108,
+  "status": "same",
+  "old_arabic": "إِذَا لَمْ يَكُنْ مَا تُرِيدُ، فَلَا تُبَلْ مَا كُنْتَ.",
+  "original_sha256": "004058d6e09f8e1a7ded5aac7164e53c36cece31f92df32162d84dcaca9ff692",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 109,
+  "old_number": 69,
+  "reference": 70,
+  "target": 109,
+  "status": "same",
+  "old_arabic": "لَا تَرَى الْجَاهِلَ إِلَّا مُفْرِطاً أَوْ مُفَرِّطاً.",
+  "original_sha256": "40caa19697cdb19e06e4d3fae4a957d6be05362258886b13b03281f7250bebff",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 110,
+  "old_number": 70,
+  "reference": 71,
+  "target": 110,
+  "status": "same",
+  "old_arabic": "إِذَا تَمَّ الْعَقْلُ نَقَصَ الْكَلَامُ.",
+  "original_sha256": "647c78bd2faa6048ac969eead24d3519e92a6c1a5265084b5d1f6743436ed46f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 111,
+  "old_number": 71,
+  "reference": 74,
+  "target": 111,
+  "status": "same",
+  "old_arabic": "نَفَسُ الْمَرْءِ خُطَاهُ إِلَى أَجَلِهِ.",
+  "original_sha256": "524fd40fb40fc541b095c9024fee99486789c7d44518d6012ee0d68cfc6e2412",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 112,
+  "old_number": 72,
+  "reference": 285,
+  "target": 112,
+  "status": "same",
+  "old_arabic": "كُلُّ مُعَاجَلٍ يَسْأَلُ الْإِنْظَارَ، وَكُلُّ مُؤَجَّلٍ يَتَعَلَّلُ بِالتَّسْوِيفِ.",
+  "original_sha256": "70df86b4842714664a54a970baa9c1c01af9bbac170feaec7284125fa807cab1",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 113,
+  "old_number": 73,
+  "reference": 79,
+  "target": 113,
+  "status": "part",
+  "old_arabic": "خُذِ الْحِكْمَةَ أَنَّى كَانَتْ، فَإِنَّ الْحِكْمَةَ تَكُونُ فِي صَدْرِ الْمُنَافِقِ...",
+  "original_sha256": "97b8b8034e5f161e1d9c99f1719af710ad2ef9463a819c0e4e8a480448adcb7a",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 114,
+  "old_number": 74,
+  "reference": 81,
+  "target": 114,
+  "status": "same",
+  "old_arabic": "قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ.",
+  "original_sha256": "c7cca303ff4118d0c96dfdbf245c2d235b0e0b6e33c786fcadcb564d21a5d569",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 115,
+  "old_number": 75,
+  "reference": 82,
+  "target": 115,
+  "status": "variant",
+  "old_arabic": "أُوصِيكُمْ بِخَمْسٍ... لَا يَرْجُوَنَّ أَحَدٌ مِنْكُمْ إِلَّا رَبَّهُ...",
+  "original_sha256": "8560ee03a13bb87853d224a379a0df804f4581fdbd64294f682522d8cd92fb19",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 116,
+  "old_number": 76,
+  "reference": 148,
+  "target": 227,
+  "status": "alias",
+  "old_arabic": "الْمَرْءُ مَخْبُوءٌ تَحْتَ لِسَانِهِ.",
+  "original_sha256": "9620abef75be4c3bf323725df07140ae5c8609d44a3d08f5ea3aadc8677cf21f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 117,
+  "old_number": 77,
+  "reference": 149,
+  "target": 228,
+  "status": "alias",
+  "old_arabic": "هَلَكَ امْرُؤٌ لَمْ يَعْرِفْ قَدْرَهُ.",
+  "original_sha256": "f5304c3aca424c420a064288a8bb379fa0b3fc673872a013219d2204ca16b9eb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 118,
+  "old_number": 78,
+  "reference": 150,
+  "target": 185,
+  "status": "alias",
+  "old_arabic": "لَا تَكُنْ مِمَّنْ يَرْجُو الْآخِرَةَ بِغَيْرِ عَمَلٍ...",
+  "original_sha256": "29438659d2171e3d0b1618fa25eb9d51275ae75506d7e084869261579bed0d7f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 119,
+  "old_number": 79,
+  "reference": 393,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "خُذْ مِنْ دُنْيَاكَ مَا أَتَاكَ، وَتَوَلَّ عَمَّا تَوَلَّى عَنْكَ...",
+  "original_sha256": "bbe43526120b3d59dfcc1ba6abc0845ab0cd522a4d1734b2b1acc09a96bf97bb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 120,
+  "old_number": 80,
+  "reference": 116,
+  "target": 120,
+  "status": "variant",
+  "old_arabic": "رُبَّ مَفْتُونٍ بِحُسْنِ الْقَوْلِ فِيهِ.",
+  "original_sha256": "f76f3e4be9122b2833bb04a48f0df8da4608570e8011e5f6c8a2e93c969c0a18",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 121,
+  "old_number": 81,
+  "reference": 463,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "الدُّنْيَا خُلِقَتْ لِغَيْرِهَا، وَلَمْ تُخْلَقْ لِنَفْسِهَا.",
+  "original_sha256": "6c3c911db78eb1734dfb0017e62ae85ebab87d77ad0ca2d7ea13ee8ea73bc4cf",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 122,
+  "old_number": 82,
+  "reference": null,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "بَنِي أُمَيَّةَ لَيَفُوقُنَّ فُوقَ امْرِئٍ... (حکمت تاریخی)",
+  "original_sha256": "7035e47aa17ad16038ab7959d7477710b0ff6449891e759291bdd196f6c76d08",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 123,
+  "old_number": 83,
+  "reference": 132,
+  "target": 226,
+  "status": "alias",
+  "old_arabic": "إِنَّ لِلَّهِ مَلَكاً يُنَادِي فِي كُلِّ يَوْمٍ: لِدُوا لِلْمَوْتِ...",
+  "original_sha256": "a5f8d074b8e5ef8c175853da8a182d07f159743960f4d0b1046027b194b6bcbd",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 124,
+  "old_number": 84,
+  "reference": 133,
+  "target": 170,
+  "status": "alias",
+  "old_arabic": "الدُّنْيَا دَارُ مَمَرٍّ لَا دَارُ مَقَرٍّ...",
+  "original_sha256": "21a6e95bafa07bfece0faefc0e2c2ace6f87693408dca2f1ba28e3956779d0ec",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 125,
+  "old_number": 85,
+  "reference": 328,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "إِنَّ اللَّهَ سُبْحَانَهُ فَرَضَ فِي أَمْوَالِ الْأَغْنِيَاءِ أَقْوَاتَ الْفُقَرَاءِ...",
+  "original_sha256": "8312f3e1cb32d2edf1e094ab6e2406a3ce64f5e9b28c09f6f8ef4203ed64f4c7",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 126,
+  "old_number": 86,
+  "reference": 281,
+  "target": 126,
+  "status": "variant",
+  "old_arabic": "لَا يَغْشُ الْعَاقِلُ مَنْ اسْتَنْصَحَهُ.",
+  "original_sha256": "586293637be980eedba9dbdfdc7cde6af0940b367d9cfe2d16c4b11af6c4d514",
+  "variant_note": "در نسخهٔ قدیمی العاقل و در مرجع العقل آمده است و معنای جمله تغییر می‌کند.",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 127,
+  "old_number": 87,
+  "reference": 89,
+  "target": 127,
+  "status": "part",
+  "old_arabic": "مَنْ أَصْلَحَ مَا بَيْنَهُ وَبَيْنَ اللَّهِ أَصْلَحَ اللَّهُ مَا بَيْنَهُ وَبَيْنَ النَّاسِ...",
+  "original_sha256": "e534fee5cefa6afc724558ba817198a362f9c829bc27bb235172730126cce2f6",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 128,
+  "old_number": 88,
+  "reference": 90,
+  "target": 214,
+  "status": "alias",
+  "old_arabic": "فَقِيهٌ كُلُّ الْفَقِيهِ مَنْ لَمْ يُقَنِّطِ النَّاسَ مِنْ رَحْمَةِ اللَّهِ...",
+  "original_sha256": "536cc423aafc218a0d0babfdc803df5e75bfd4358e9476e45671071fe9dc62fb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 129,
+  "old_number": 89,
+  "reference": 92,
+  "target": 129,
+  "status": "same",
+  "old_arabic": "أَوْضَعُ الْعِلْمِ مَا وُقِفَ عَلَى اللِّسَانِ، وَأَرْفَعُهُ مَا ظَهَرَ فِي الْجَوَارِحِ وَالْأَرْكَانِ.",
+  "original_sha256": "547737f99d843f5afb4eccef7cb97bc43170e596c753aab6af0c012171034b0a",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 130,
+  "old_number": 90,
+  "reference": 95,
+  "target": 130,
+  "status": "same",
+  "old_arabic": "لَا يَقِلُّ عَمَلٌ مَعَ التَّقْوَى، وَكَيْفَ يَقِلُّ مَا يُتَقَبَّلُ.",
+  "original_sha256": "dc7ba2c69610711e39f8af997723b4b02673595cad4d05ed0b7f34fbe1538490",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 131,
+  "old_number": 91,
+  "reference": null,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "طُوبَى لِمَنْ خَلَصَتْ لِلَّهِ عِبَادَتُهُ وَدُعَاؤُهُ...",
+  "original_sha256": "0377d21fb0158e64c4a42136289baf3ffe6114bd1c6997921f8c74f4e80b350d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 132,
+  "old_number": 92,
+  "reference": 91,
+  "target": 132,
+  "status": "part",
+  "old_arabic": "إِنَّ هَذِهِ الْقُلُوبَ تَمَلُّ كَمَا تَمَلُّ الْأَبْدَانُ...",
+  "original_sha256": "8a7757878e8191eed64f9bf2f8d59f6c69493aca7866e8e95807033741add66b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 133,
+  "old_number": 93,
+  "reference": 93,
+  "target": 133,
+  "status": "part",
+  "old_arabic": "لَا يَقُولَنَّ أَحَدُكُمْ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْفِتْنَةِ...",
+  "original_sha256": "4a6573e8d39f5499d611eee7bceedfc5dfe2cb28e86a8e55703e9bfa3ecdd378",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 134,
+  "old_number": 94,
+  "reference": 387,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "مَا خَيْرٌ بِخَيْرٍ بَعْدَهُ النَّارُ، وَمَا شَرٌّ بِشَرٍّ بَعْدَهُ الْجَنَّةُ...",
+  "original_sha256": "94c698b0c1d97c9ca2e00b2da72b257056ea4312c206ba646bd9fc8a1a10a37d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 135,
+  "old_number": 95,
+  "reference": 191,
+  "target": 135,
+  "status": "part",
+  "old_arabic": "إِنَّمَا الْمَرْءُ فِي الدُّنْيَا غَرَضٌ تَنْتَضِلُ فِيهِ الْمَنَايَا...",
+  "original_sha256": "9266074e35d2315945240a8490e27258b882a978faa1b59344cb96629815a760",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 136,
+  "old_number": 96,
+  "reference": 327,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "مَا ظَفِرَ مَنْ ظَفِرَ الْإِثْمُ بِهِ...",
+  "original_sha256": "dfbfe6025c18529570b52d653e4690e631e1d42e8ad2c729ca698e3309d95977",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 137,
+  "old_number": 97,
+  "reference": 154,
+  "target": 232,
+  "status": "alias",
+  "old_arabic": "الرَّاضِي بِفِعْلِ قَوْمٍ كَالدَّاخِلِ فِيهِ مَعَهُمْ...",
+  "original_sha256": "881a3c47ce7abd02a452fdc5036672add4315a72e0e197a5c14b64f225124b07",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 138,
+  "old_number": 98,
+  "reference": 155,
+  "target": 233,
+  "status": "alias",
+  "old_arabic": "اعْتَصِمُوا بِالذِّمَمِ فِي أَوْتَادِهَا.",
+  "original_sha256": "ac0957b65c99e6fb120ab660c5a8f889b585d17e90ee33cf963312e466cfb6a8",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 139,
+  "old_number": 99,
+  "reference": 156,
+  "target": 139,
+  "status": "same",
+  "old_arabic": "عَلَيْكُمْ بِطَاعَةِ مَنْ لَا تُعْذَرُونَ بِجَهَالَتِهِ.",
+  "original_sha256": "0ecdb10b091810399eef994c262eb8ea90c6739b5069822acf342e5ca82e075e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 140,
+  "old_number": 100,
+  "reference": 157,
+  "target": 140,
+  "status": "part",
+  "old_arabic": "قَدْ بُصِّرْتُمْ إِنْ أَبْصَرْتُمْ، وَقَدْ هُدِيتُمْ إِنِ اهْتَدَيْتُمْ...",
+  "original_sha256": "8279c2ab85b5bd169f219fc0914b13094282cfa47ad90fd8565af67c201ae8c3",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 141,
+  "old_number": 101,
+  "reference": 101,
+  "target": 141,
+  "status": "variant",
+  "old_arabic": "لَا يَسْتَقِيمُ قَضَاءُ الْحَوَائِجِ إِلَّا بِثَلَاثٍ: بِاسْتِصْغَارِهَا لِتَعْظُمَ، وَبِاسْتِكْتَامِهَا لِتَظْهَرَ، وَبِتَعْجِيلِهَا لِتَهْنَأَ.",
+  "original_sha256": "fcf6798e6722443fd37d30d0899d8211b0f9d261dad11f03c99124107822db2a",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 142,
+  "old_number": 102,
+  "reference": 73,
+  "target": 142,
+  "status": "variant",
+  "old_arabic": "مَنْ نَصَبَ نَفْسَهُ لِلنَّاسِ إِمَاماً فَلْيَبْدَأْ بِتَعْلِيمِ نَفْسِهِ قَبْلَ تَعْلِيمِ غَيْرِهِ، وَلْيَكُنْ تَأْدِيبُهُ بِسِيرَتِهِ قَبْلَ تَأْدِيبِهِ بِلِسَانِهِ.",
+  "original_sha256": "c87858ad73efab170b11934dd8f88ebda80f057c299a88cb48fd5eb776609d3a",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 143,
+  "old_number": 103,
+  "reference": 121,
+  "target": 143,
+  "status": "same",
+  "old_arabic": "شَتَّانَ بَيْنَ عَمَلَيْنِ: عَمَلٍ تَذْهَبُ لَذَّتُهُ وَتَبْقَى تَبِعَتُهُ، وَعَمَلٍ تَذْهَبُ مَؤُونَتُهُ وَيَبْقَى أَجْرُهُ.",
+  "original_sha256": "e030607a44fb17294449e28b9c9352af6ec51ecee427f65ffe23bbed54f69899",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 144,
+  "old_number": 104,
+  "reference": 122,
+  "target": 144,
+  "status": "part",
+  "old_arabic": "كَأَنَّ الْمَوْتَ فِيهَا عَلَى غَيْرِنَا كُتِبَ، وَكَأَنَّ الْحَقَّ فِيهَا عَلَى غَيْرِنَا وَجَبَ، وَكَأَنَّ الَّذِي نَرَى مِنَ الْأَمْوَاتِ سَفْرٌ عَمَّا قَلِيلٍ إِلَيْنَا رَاجِعُونَ...",
+  "original_sha256": "10416c64b9e72fec039f4578eef12ebea1966d2a64afb47ccce1deda00910f78",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 145,
+  "old_number": 105,
+  "reference": 123,
+  "target": 80,
+  "status": "alias",
+  "old_arabic": "طُوبَى لِمَنْ ذَلَّ فِي نَفْسِهِ، وَطَابَ كَسْبُهُ، وَصَلَحَتْ سَرِيرَتُهُ، وَحَسُنَتْ خَلِيقَتُهُ، وَأَنْفَقَ الْفَضْلَ مِنْ مَالِهِ، وَأَمْسَكَ الْفَضْلَ مِنْ كَلَامِهِ.",
+  "original_sha256": "28e49b96d3fd5d57e8296543b209022ff917e51d256af6a6d8b09541a834311d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 146,
+  "old_number": 106,
+  "reference": 124,
+  "target": 146,
+  "status": "same",
+  "old_arabic": "غَيْرَةُ الْمَرْأَةِ كُفْرٌ، وَغَيْرَةُ الرَّجُلِ إِيمَانٌ.",
+  "original_sha256": "893e8894b8564bb8f800b35f1b1fd5b6fe7d22cfb417ded942ecdb69b7180143",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 147,
+  "old_number": 107,
+  "reference": 125,
+  "target": 147,
+  "status": "same",
+  "old_arabic": "لَأَنْسُبَنَّ الْإِسْلَامَ نِسْبَةً لَمْ يَنْسُبْهَا أَحَدٌ قَبْلِي: الْإِسْلَامُ هُوَ التَّسْلِيمُ، وَالتَّسْلِيمُ هُوَ الْيَقِينُ، وَالْيَقِينُ هُوَ التَّصْدِيقُ، وَالتَّصْدِيقُ هُوَ الْإِقْرَارُ، وَالْإِقْرَارُ هُوَ الْأَدَاءُ، وَالْأَدَاءُ هُوَ الْعَمَلُ.",
+  "original_sha256": "aef7f168efbb3e8f7d3f6e7e60fc2164610d60a06d033ee21467e2981f6a5199",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 148,
+  "old_number": 108,
+  "reference": 126,
+  "target": 148,
+  "status": "part",
+  "old_arabic": "عَجِبْتُ لِلْبَخِيلِ يَسْتَعْجِلُ الْفَقْرَ الَّذِي مِنْهُ هَرَبَ، وَيَفُوتُهُ الْغِنَى الَّذِي إِيَّاهُ طَلَبَ، فَيَعِيشُ فِي الدُّنْيَا عَيْشَ الْفُقَرَاءِ، وَيُحَاسَبُ فِي الْآخِرَةِ حِسَابَ الْأَغْنِيَاءِ.",
+  "original_sha256": "53ad4fd63bbac41f1f84fa42243f0effe631201998a6b7b6b1f74d2a1ce371a0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 149,
+  "old_number": 109,
+  "reference": 141,
+  "target": 181,
+  "status": "alias",
+  "old_arabic": "قِلَّةُ الْعِيَالِ أَحَدُ الْيَسَارَيْنِ، وَالتَّوَدُّدُ نِصْفُ الْعَقْلِ، وَالْهَمُّ نِصْفُ الْهَرَمِ.",
+  "original_sha256": "e07e5b468a684812080e6d90fcb2153d6a9b6e6adc47dd3f8b39c230ec7cc273",
+  "parallel_parts": [
+   141,
+   142,
+   143
+  ],
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 150,
+  "old_number": 110,
+  "reference": 144,
+  "target": 150,
+  "status": "variant",
+  "old_arabic": "يَنْزِلُ الصَّبْرُ عَلَى قَدْرِ الْمُصِيبَةِ، وَمَنْ ضَرَبَ يَدَهُ عَلَى فَخِذِهِ عِنْدَ مُصِيبَتِهِ حَبِطَ عَمَلُهُ.",
+  "original_sha256": "a2cf5599a02ae6acaf091dfad6cd5df88e02511cb4d8ef71c1f22d99c05914c0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 151,
+  "old_number": 111,
+  "reference": 145,
+  "target": 151,
+  "status": "variant",
+  "old_arabic": "كَمْ مِنْ صَائِمٍ لَيْسَ لَهُ مِنْ صِيَامِهِ إِلَّا الْجُوعُ وَالظَّمَأُ، وَكَمْ مِنْ قَائِمٍ لَيْسَ لَهُ مِنْ قِيَامِهِ إِلَّا السَّهَرُ وَالْعَنَاءُ، حَبَّذَا نَوْمُ الْأَكْيَاسِ وَإِفْطَارُهُمْ!",
+  "original_sha256": "0bf1822d57448d75b0e2afbaf2dd00d08cdc57f12a6c5888d628b7d1e08fa2d7",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 152,
+  "old_number": 112,
+  "reference": 146,
+  "target": 183,
+  "status": "alias",
+  "old_arabic": "سُوسُوا إِيمَانَكُمْ بِالصَّدَقَةِ، وَحَصِّنُوا أَمْوَالَكُمْ بِالزَّكَاةِ، وَادْفَعُوا أَمْوَاجَ الْبَلَاءِ بِالدُّعَاءِ.",
+  "original_sha256": "78d1236884dcbd6e796efd054053cc39ef1973723665264e058b8ff5328eb9b1",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 153,
+  "old_number": 113,
+  "reference": 172,
+  "target": 153,
+  "status": "same",
+  "old_arabic": "النَّاسُ أَعْدَاءُ مَا جَهِلُوا.",
+  "original_sha256": "177de10aea7f5720155be115f82c993415100adc774d0bfadc21a8f70f89c0fc",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 154,
+  "old_number": 114,
+  "reference": 127,
+  "target": 224,
+  "status": "alias",
+  "old_arabic": "مَنْ قَصَّرَ فِي الْعَمَلِ ابْتُلِيَ بِالْهَمِّ، وَلَا حَاجَةَ لِلَّهِ فِيمَنْ لَيْسَ لِلَّهِ فِي مَالِهِ وَنَفْسِهِ نَصِيبٌ.",
+  "original_sha256": "d9a7b9ac6ef9ced4fb7b097350444ccb4eb2b20bb7cb7227978b9da6ac039745",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 155,
+  "old_number": 115,
+  "reference": 128,
+  "target": 155,
+  "status": "same",
+  "old_arabic": "تَوَقَّوُا الْبَرْدَ فِي أَوَّلِهِ، وَتَلَقَّوْهُ فِي آخِرِهِ، فَإِنَّهُ يَفْعَلُ فِي الْأَبْدَانِ كَفِعْلِهِ فِي الْأَشْجَارِ، أَوَّلُهُ يُحْرِقُ وَآخِرُهُ يُورِقُ.",
+  "original_sha256": "5ddd3cf9c41361309bb833d4291f5cefe997f72f88887113286147bfb64d9900",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 156,
+  "old_number": 116,
+  "reference": 129,
+  "target": 156,
+  "status": "same",
+  "old_arabic": "عِظَمُ الْخَالِقِ عِنْدَكَ يُصَغِّرُ الْمَخْلُوقَ فِي عَيْنِكَ.",
+  "original_sha256": "941b91c12751ae296f51b140889056c1d999707c07e4c97c1a4d8500be3e6905",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 157,
+  "old_number": 117,
+  "reference": 324,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "اتَّقُوا مَعَاصِيَ اللَّهِ فِي الْخَلَوَاتِ، فَإِنَّ الشَّاهِدَ هُوَ الْحَاكِمُ.",
+  "original_sha256": "bb1bcefccf30f2479934bfbf3121e7269bbd1ab6dcdfe739f1cd0a3023481adc",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 158,
+  "old_number": 118,
+  "reference": 116,
+  "target": 120,
+  "status": "alias",
+  "old_arabic": "رُبَّ مَفْتُونٍ بِحُسْنِ الْقَوْلِ فِيهِ، وَمَغْرُورٍ بِحُسْنِ السَّتْرِ عَلَيْهِ، وَمُسْتَدْرَجٍ بِالْإِحْسَانِ إِلَيْهِ.",
+  "original_sha256": "738e6a89bd517c138e8c1da0424667580abd2e0f3b49ac2fd057a7a14a4470c1",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 159,
+  "old_number": 119,
+  "reference": 6,
+  "target": 46,
+  "status": "alias",
+  "old_arabic": "مَنْ رَضِيَ عَنْ نَفْسِهِ كَثُرَ السَّاخِطُ عَلَيْهِ.",
+  "original_sha256": "2d0c621ebb46ba7a41a903d229d93df2c531703ff371b642edc9e07789a9bb80",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 160,
+  "old_number": 120,
+  "reference": 361,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "إِذَا كَانَتْ لَكَ إِلَى اللَّهِ سُبْحَانَهُ حَاجَةٌ فَابْدَأْ بِمَسْأَلَةِ الصَّلَاةِ عَلَى رَسُولِهِ، ثُمَّ سَلْ حَاجَتَكَ...",
+  "original_sha256": "eca6b1b6260d70ccb8ed4893fa60cc54813ebade415063991eb37f83cda6747b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 161,
+  "old_number": 121,
+  "reference": 267,
+  "target": 161,
+  "status": "variant",
+  "old_arabic": "يَا ابْنَ آدَمَ، لَا تَحْمِلْ هَمَّ يَوْمِكَ الَّذِي لَمْ يَأْتِكَ عَلَى يَوْمِكَ الَّذِي قَدْ أَتَاكَ...",
+  "original_sha256": "fd8ac1659b9b6edb4ad47d27a26b5912b92d4b6f0900472dcd28f80765462fe6",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 162,
+  "old_number": 122,
+  "reference": 268,
+  "target": 162,
+  "status": "same",
+  "old_arabic": "أَحْبِبْ حَبِيبَكَ هَوْناً مَا، عَسَى أَنْ يَكُونَ بَغِيضَكَ يَوْماً مَا، وَأَبْغِضْ بَغِيضَكَ هَوْناً مَا، عَسَى أَنْ يَكُونَ حَبِيبَكَ يَوْماً مَا.",
+  "original_sha256": "5895d51245787dc735cb54d78b4d0ed47325852b5a6705e9ebab19bfd08ca0b8",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 163,
+  "old_number": 123,
+  "reference": 269,
+  "target": 163,
+  "status": "part",
+  "old_arabic": "النَّاسُ فِي الدُّنْيَا عَامِلَانِ: عَامِلٌ عَمِلَ فِي الدُّنْيَا لِلدُّنْيَا، قَدْ شَغَلَتْهُ دُنْيَاهُ عَنْ آخِرَتِهِ...",
+  "original_sha256": "a44283e64bad3ad2458a056999d1f5f9fd312e32b88edf0ecf7f0e32bbaf1a77",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 164,
+  "old_number": 124,
+  "reference": 289,
+  "target": 164,
+  "status": "part",
+  "old_arabic": "كَانَ لِي فِيمَا مَضَى أَخٌ فِي اللَّهِ، وَكَانَ يُعْظِمُهُ فِي عَيْنِي صِغَرُ الدُّنْيَا فِي عَيْنِهِ...",
+  "original_sha256": "434fb671f546dd4f52eda056442d032444f7871179699160c1e8744514471016",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 165,
+  "old_number": 125,
+  "reference": 334,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "لَوْ رَأَى الْعَبْدُ الْأَجَلَ وَمَصِيرَهُ، لَأَبْغَضَ الْأَمَلَ وَغُرُورَهُ.",
+  "original_sha256": "45b128e33142f6fab970790aecabfed216d4e8e686e04a954133fac976921c5f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 166,
+  "old_number": 126,
+  "reference": 335,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "لِكُلِّ امْرِئٍ فِي مَالِهِ شَرِيكَانِ: الْوَارِثُ، وَالْحَوَادِثُ.",
+  "original_sha256": "0e6b7e9c16fe4ccb149cb77ffcc2dab3100248b8cdf0914ea82dcc5a034aeba9",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 224,
+  "old_number": 127,
+  "reference": 127,
+  "target": 224,
+  "status": "same",
+  "old_arabic": "مَنْ قَصَّرَ فِي الْعَمَلِ ابْتُلِيَ بِالْهَمِّ، وَلا حَاجَةَ لِلَّهِ فِيمَنْ لَيْسَ لِلَّهِ فِي مَالِهِ وَنَفْسِهِ نَصِيبٌ.",
+  "original_sha256": "4eb11bbc03fa17a14babf2f949c94ebd880b7be5a5937aecf077230a13d037c1",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 167,
+  "old_number": 128,
+  "reference": 341,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "يَوْمُ الْعَدْلِ عَلَى الظَّالِمِ أَشَدُّ مِنْ يَوْمِ الْجَوْرِ عَلَى الْمَظْلُومِ.",
+  "original_sha256": "2cc5354e90651f986a09d78d3e4a1a8af2842f13955d47c506be8e38f78e0cee",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 168,
+  "old_number": 129,
+  "reference": 228,
+  "target": 168,
+  "status": "part",
+  "old_arabic": "مَنْ أَصْبَحَ عَلَى الدُّنْيَا حَزِيناً فَقَدْ أَصْبَحَ لِقَضَاءِ اللَّهِ سَاخِطاً...",
+  "original_sha256": "ce36b45245f6b7ef4c9b31fcd0e6778395c0d8c99f028088c4713ab296b268dd",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 225,
+  "old_number": 130,
+  "reference": 130,
+  "target": 225,
+  "status": "part",
+  "old_arabic": "وَقَدْ رَجَعَ مِنْ صِفِّينَ فَأَشْرَفَ عَلَى الْقُبُورِ بِظَاهِرِ الْکُوفَةِ : يَا أَهْلَ الدِّيَارِ الْمُوحِشَةِ، وَالْمَحَالِّ الْمُقْفِرَةِ، وَالْقُبُورِ الْمُظْلِمَةِ، يَا أَهْلَ التُّرْبَةِ، يَا أَهْلَ الْغُرْبَةِ، يَا أَهْلَ الْوَحْدَةِ، يَا أَهْلَ الْوَحْشَةِ، أَنْتُمْ لَنَا فَرَطٌ سَابِقٌ، وَنَحْنُ لَکُمْ تَبَعٌ لاحِقٌ. أَمَّا الدُّورُ فَقَدْ سُکِنَتْ، وَأَمَّا الْأَزْوَاجُ فَقَدْ نُکِحَتْ، وَأَمَّا الْأَمْوَالُ فَقَدْ قُسِمَتْ، هَذَا خَبَرُ مَا عِنْدَنَا، فَمَا خَبَرُ مَا عِنْدَکُمْ؟ ثُمَّ الْتَفَتَ إِلَى أَصْحَابِهِ فَقَالَ: أَمَا لَوْ أُذِنَ لَهُمْ فِي الْکَلامِ لَأَخْبَرُوکُمْ أَنَّ (خَيْرَ الزَّادِ التَّقْوَى).",
+  "original_sha256": "516edd614554972c52719c8855690b885daeecbaf4accdc6a24a1f9b01e47a41",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 169,
+  "old_number": 131,
+  "reference": 204,
+  "target": 169,
+  "status": "part",
+  "old_arabic": "لَا يُزَهِّدَنَّكَ فِي الْمَعْرُوفِ مَنْ لَا يَشْكُرُهُ لَكَ، فَقَدْ يَشْكُرُكَ عَلَيْهِ مَنْ لَا يَسْتَمْتِعُ بِشَيْءٍ مِنْهُ...",
+  "original_sha256": "acbeee5a80ae65615511d38a41f91aed0d2df29a527cd7c31a761ec7777b58b4",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 226,
+  "old_number": 132,
+  "reference": 132,
+  "target": 226,
+  "status": "same",
+  "old_arabic": "إِنَّ لِلَّهِ مَلَکاً يُنَادِي فِي کُلِّ يَوْمٍ: لِدُوا لِلْمَوْتِ، وَاجْمَعُوا لِلْفَنَاءِ، وَابْنُوا لِلْخَرَابِ.",
+  "original_sha256": "decb2fd9b6c47b050d9ab34c8804f5c23835eb2f177ccfe3e1f219820e1d4038",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 170,
+  "old_number": 133,
+  "reference": 133,
+  "target": 170,
+  "status": "variant",
+  "old_arabic": "الدُّنْيَا دَارُ مَمَرٍّ إِلَى دَارِ مَقَرٍّ، وَالنَّاسُ فِيهَا رَجُلَانِ: رَجُلٌ بَاعَ فِيهَا نَفْسَهُ فَأَوْبَقَهَا، وَرَجُلٌ ابْتَاعَ نَفْسَهُ فَأَعْتَقَهَا.",
+  "original_sha256": "9c3fe90e75645f6bc212bec8f852c8a0c1dd9743824db791c08d6586cfce2b52",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 171,
+  "old_number": 134,
+  "reference": 379,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "الرِّزْقُ رِزْقَانِ: رِزْقٌ تَطْلُبُهُ، وَرِزْقٌ يَطْلُبُكَ، فَإِنْ لَمْ تَأْتِهِ أَتَاكَ...",
+  "original_sha256": "9f378bad3d92352e7de5feef88cfbb02d05f5d3313b87712974552cc29052740",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 172,
+  "old_number": 135,
+  "reference": 135,
+  "target": 172,
+  "status": "part",
+  "old_arabic": "مَنْ أُعْطِيَ أَرْبَعاً لَمْ يُحْرَمْ أَرْبَعاً: مَنْ أُعْطِيَ الدُّعَاءَ لَمْ يُحْرَمِ الْإِجَابَةَ، وَمَنْ أُعْطِيَ التَّوْبَةَ لَمْ يُحْرَمِ الْقَبُولَ...",
+  "original_sha256": "a91ef5b389688e066f661719805c32acc455047896e1f108311e2bbb4077c5ab",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 173,
+  "old_number": 136,
+  "reference": 136,
+  "target": 173,
+  "status": "same",
+  "old_arabic": "الصَّلَاةُ قُرْبَانُ كُلِّ تَقِيٍّ، وَالْحَجُّ جِهَادُ كُلِّ ضَعِيفٍ، وَلِكُلِّ شَيْءٍ زَكَاةٌ وَزَكَاةُ الْبَدَنِ الصِّيَامُ، وَجِهَادُ الْمَرْأَةِ حُسْنُ التَّبَعُّلِ.",
+  "original_sha256": "23dd3592ce8ecab9188be73b58d3837d3fd866eef32661cbe9af21fe328d0650",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 174,
+  "old_number": 137,
+  "reference": 137,
+  "target": 174,
+  "status": "same",
+  "old_arabic": "اسْتَنْزِلُوا الرِّزْقَ بِالصَّدَقَةِ.",
+  "original_sha256": "cd4182e576c6eaa1c62a0880c688c0365d849688014b230e1bfba5b7786d6585",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 175,
+  "old_number": 138,
+  "reference": 138,
+  "target": 175,
+  "status": "same",
+  "old_arabic": "مَنْ أَيْقَنَ بِالْخَلَفِ جَادَ بِالْعَطِيَّةِ.",
+  "original_sha256": "a5086020df40442f8da229a9bd1c2d59db0f8c5c55c2ffd3493eeafb41585da6",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 176,
+  "old_number": 139,
+  "reference": 139,
+  "target": 176,
+  "status": "variant",
+  "old_arabic": "تَنْزِلُ الْمَعُونَةُ عَلَى قَدْرِ الْمَؤُونَةِ.",
+  "original_sha256": "ec02ca52e5999aa3659ada01ff588118b8ea69112d30c5e47caad75617bfafed",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 177,
+  "old_number": 140,
+  "reference": 140,
+  "target": 177,
+  "status": "same",
+  "old_arabic": "مَا عَالَ مَنِ اقْتَصَدَ.",
+  "original_sha256": "55b77332d1a533f066e9d82a16e80455ce82e0aadfb6d983c7802e7b50c3bd71",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 178,
+  "old_number": 141,
+  "reference": 142,
+  "target": 178,
+  "status": "same",
+  "old_arabic": "التَّوَدُّدُ نِصْفُ الْعَقْلِ.",
+  "original_sha256": "32f4bac24fb4a435130bd534cce59bdc2ae2ef0ebe27e275406dd04bd1ff14d6",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 179,
+  "old_number": 142,
+  "reference": 143,
+  "target": 179,
+  "status": "same",
+  "old_arabic": "الْهَمُّ نِصْفُ الْهَرَمِ.",
+  "original_sha256": "454472b290702a009ccffa3205e4285ae73e7191b2ae1db064af30a76e4b49c2",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 180,
+  "old_number": 143,
+  "reference": 144,
+  "target": 150,
+  "status": "alias",
+  "old_arabic": "يَنْزِلُ الصَّبْرُ عَلَى قَدْرِ الْمُصِيبَةِ، وَمَنْ ضَرَبَ يَدَهُ عَلَى فَخِذِهِ عِنْدَ نَكْبَتِهِ حَبِطَ عَمَلُهُ.",
+  "original_sha256": "8a188dcb8f1b986b716003e7b1b3537c16e2003d64d0b5919f2677d42093b781",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 181,
+  "old_number": 144,
+  "reference": 141,
+  "target": 181,
+  "status": "same",
+  "old_arabic": "قِلَّةُ الْعِيَالِ أَحَدُ الْيَسَارَيْنِ.",
+  "original_sha256": "cb0e703e92de63f0a0114495596b58f5fcfce909e20220ccd0a259e195ff4f53",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 182,
+  "old_number": 145,
+  "reference": 116,
+  "target": 120,
+  "status": "alias",
+  "old_arabic": "كَمْ مِنْ مَفْتُونٍ بِحُسْنِ الْقَوْلِ فِيهِ!",
+  "original_sha256": "84357a1f96abf96049f7f6f2aaf0eec91cc73bf9bc18b3e3969ce37477151ca2",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 183,
+  "old_number": 146,
+  "reference": 146,
+  "target": 183,
+  "status": "part",
+  "old_arabic": "حَصِّنُوا أَمْوَالَكُمْ بِالزَّكَاةِ.",
+  "original_sha256": "f90be70e5e850d6d6fd1259aad133a824fff3d6ce3f61a391a40c84389597aa5",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 184,
+  "old_number": 147,
+  "reference": 147,
+  "target": 184,
+  "status": "variant",
+  "old_arabic": "يَا كُمَيْلُ، إِنَّ هَذِهِ الْقُلُوبَ أَوْعِيَةٌ، فَخَيْرُهَا أَوْعَاهَا... النَّاسُ ثَلَاثَةٌ: فَعَالِمٌ رَبَّانِيٌّ، وَمُتَعَلِّمٌ عَلَى سَبِيلِ نَجَاةٍ، وَهَمَجٌ رَعَاعٌ...",
+  "original_sha256": "c9b2077e96de472661f4530066c24995866fdaa57dbb37544792c512df375a67",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 227,
+  "old_number": 148,
+  "reference": 148,
+  "target": 227,
+  "status": "same",
+  "old_arabic": "الْمَرْءُ مَخْبُوءٌ تَحْتَ لِسَانِهِ.",
+  "original_sha256": "9620abef75be4c3bf323725df07140ae5c8609d44a3d08f5ea3aadc8677cf21f",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 228,
+  "old_number": 149,
+  "reference": 149,
+  "target": 228,
+  "status": "same",
+  "old_arabic": "هَلَکَ امْرُوٌ لَمْ يَعْرِفْ قَدْرَهُ.",
+  "original_sha256": "076d31e80a0ab8aa6e2cbc2e5ccdc952125d45457242304ece45952ccee7d8f8",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 185,
+  "old_number": 150,
+  "reference": 150,
+  "target": 185,
+  "status": "variant",
+  "old_arabic": "لَا تَكُنْ مِمَّنْ يَرْجُو الْآخِرَةَ بِغَيْرِ الْعَمَلِ، وَيُرَجِّي التَّوْبَةَ بِطُولِ الْأَمَلِ...",
+  "original_sha256": "85a77def4d8557d52b02fe15353a7d91f7757005ddd7d848a456395ccea396dc",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 229,
+  "old_number": 151,
+  "reference": 151,
+  "target": 229,
+  "status": "same",
+  "old_arabic": "لِکُلِّ امْرِىءٍ عَاقِبَةٌ، حُلْوَةٌ أَوْ مُرَّةٌ.",
+  "original_sha256": "03975af97de60a9c56b8dae9630f6e1ebb20f8a3a7152ce1453f59e9f508a173",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 230,
+  "old_number": 152,
+  "reference": 152,
+  "target": 230,
+  "status": "same",
+  "old_arabic": "لِکُلِّ مُقْبِلٍ إِدْبَارٌ، وَمَا أَدْبَرَ کَأَنْ لَمْ يَکُنْ.",
+  "original_sha256": "620f270fc35993b9bbd93f706526157caea03cf3ac8194239b8c4dde08a71347",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 231,
+  "old_number": 153,
+  "reference": 153,
+  "target": 231,
+  "status": "same",
+  "old_arabic": "لا يَعْدَمُ الصَّبُورُ الظَّفَرَ وَإِنْ طَالَ بِهِ الزَّمَانُ.",
+  "original_sha256": "ab895a48ff6298703adb738d35df13e5b62e5e8b383665e6a1c991ee198d106e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 232,
+  "old_number": 154,
+  "reference": 154,
+  "target": 232,
+  "status": "same",
+  "old_arabic": "الرَّاضِي بِفِعْلِ قَوْمٍ کَالدَّاخِلِ فِيهِ مَعَهُمْ. وَعَلَى کُلِّ دَاخِلٍ فِي بَاطِلٍ إِثْمَانِ: إِثْمُ الْعَمَلِ بِهِ، وَإِثْمُ الرِّضَى بِهِ.",
+  "original_sha256": "4203510ade803fec5c2b47dc8b9e1dc4c6b24aa9fceb033164c8ba6a715578eb",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 233,
+  "old_number": 155,
+  "reference": 155,
+  "target": 233,
+  "status": "same",
+  "old_arabic": "اِعْتَصِمُوا بِالذِّمَمِ فِي أَوْتَادِهَا.",
+  "original_sha256": "0b7510bf4e2dd26c8b169e6a0e76ae87ef9282b7a8d858b483bcdf51bf179c54",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 186,
+  "old_number": 156,
+  "reference": 72,
+  "target": 186,
+  "status": "same",
+  "old_arabic": "الدَّهْرُ يُخْلِقُ الْأَبْدَانَ، وَيُجَدِّدُ الْآمَالَ، وَيُقَرِّبُ الْمَنِيَّةَ، وَيُبَاعِدُ الْأُمْنِيَّةَ؛ مَنْ ظَفِرَ بِهِ نَصِبَ، وَمَنْ فَاتَهُ تَعِبَ.",
+  "original_sha256": "3d0e878abbafa57ff32c07bbac5f552bb049f72cda354eaac41c9117a522f76b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 187,
+  "old_number": 157,
+  "reference": 160,
+  "target": 187,
+  "status": "same",
+  "old_arabic": "مَنْ مَلَكَ اسْتَأْثَرَ.",
+  "original_sha256": "78f47422a33d9ab83e286eb700cbc6f633ab345520aa009dd90add7521742090",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 188,
+  "old_number": 158,
+  "reference": 161,
+  "target": 188,
+  "status": "part",
+  "old_arabic": "مَنِ اسْتَبَدَّ بِرَأْيِهِ هَلَكَ، وَمَنْ شَاوَرَ الرِّجَالَ شَارَكَهَا فِي عُقُولِهَا.",
+  "original_sha256": "bae729a33aa380e81019faed0c55ab4d731f58c67bb75fe25dbdaae64d41bf97",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 189,
+  "old_number": 159,
+  "reference": 162,
+  "target": 189,
+  "status": "variant",
+  "old_arabic": "مَنْ كَتَمَ سِرَّهُ كَانَتِ الْخِيَرَةُ فِي يَدِهِ.",
+  "original_sha256": "bd4d3f774b41daf8b41a10f97449292ef3fa29fcfc20f6d02fa58df0c85d3f59",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 190,
+  "old_number": 160,
+  "reference": 163,
+  "target": 190,
+  "status": "same",
+  "old_arabic": "الْفَقْرُ الْمَوْتُ الْأَكْبَرُ.",
+  "original_sha256": "64bd02f9f141d8800ca5b1c79365d0b05974944455e38996cad22d8ef6598294",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 191,
+  "old_number": 161,
+  "reference": 164,
+  "target": 191,
+  "status": "same",
+  "old_arabic": "مَنْ قَضَى حَقَّ مَنْ لَا يَقْضِي حَقَّهُ فَقَدْ عَبَدَهُ.",
+  "original_sha256": "21c4529998fc521b88fc75fc8496894c923f5fc5c4d71eff31fbfcf8d8c8d24c",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 192,
+  "old_number": 162,
+  "reference": 165,
+  "target": 192,
+  "status": "same",
+  "old_arabic": "لَا طَاعَةَ لِمَخْلُوقٍ فِي مَعْصِيَةِ الْخَالِقِ.",
+  "original_sha256": "da957f21608fcdef8f5437ea0fdbb857b0c376c377fdd8c95845da32d085601d",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 193,
+  "old_number": 163,
+  "reference": 166,
+  "target": 193,
+  "status": "same",
+  "old_arabic": "لَا يُعَابُ الْمَرْءُ بِتَأْخِيرِ حَقِّهِ، إِنَّمَا يُعَابُ مَنْ أَخَذَ مَا لَيْسَ لَهُ.",
+  "original_sha256": "2a87730b3de51431a64d6dd87dd236a7735bb4bd955af387fa8a3da4d49acc6c",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 194,
+  "old_number": 164,
+  "reference": 167,
+  "target": 194,
+  "status": "same",
+  "old_arabic": "الْإِعْجَابُ يَمْنَعُ مِنَ الِازْدِيَادِ.",
+  "original_sha256": "ea8f9dae0816546f420075d023ef540d6cfa5e38528c8a7876bd4498adf5e096",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 195,
+  "old_number": 165,
+  "reference": 168,
+  "target": 195,
+  "status": "same",
+  "old_arabic": "الْأَمْرُ قَرِيبٌ، وَالِاصْطِحَابُ قَلِيلٌ.",
+  "original_sha256": "6ef21bb63c2f89ed16b99156b74dacdad52857d8fd60cb4919a8d859d53cfda9",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 196,
+  "old_number": 166,
+  "reference": 169,
+  "target": 234,
+  "status": "alias",
+  "old_arabic": "قَدْ أَضَاءَ الصُّبْحُ لِذِي عَيْنَيْنِ.",
+  "original_sha256": "3f1f74d67767556f7d09e07affb140a123b0dd33bcd912781d6f57f6f9f3ddb9",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 197,
+  "old_number": 167,
+  "reference": 170,
+  "target": 197,
+  "status": "same",
+  "old_arabic": "تَرْكُ الذَّنْبِ أَهْوَنُ مِنْ طَلَبِ التَّوْبَةِ.",
+  "original_sha256": "edc7bdf7d08b2285cfeae369dcf2cf6967bd216d82f89a6aadb2ed7868ea67de",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 198,
+  "old_number": 168,
+  "reference": 171,
+  "target": 198,
+  "status": "same",
+  "old_arabic": "كَمْ مِنْ أَكْلَةٍ مَنَعَتْ أَكَلَاتٍ!",
+  "original_sha256": "4c78f1548e59a46bef8a9e0813ffccf9fe4fd998125cfd9369b0ce90aa0303d4",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 234,
+  "old_number": 169,
+  "reference": 169,
+  "target": 234,
+  "status": "same",
+  "old_arabic": "قَدْ أَضَاءَ الصُّبْحُ لِذِي عَيْنَيْنِ.",
+  "original_sha256": "3f1f74d67767556f7d09e07affb140a123b0dd33bcd912781d6f57f6f9f3ddb9",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 199,
+  "old_number": 170,
+  "reference": 173,
+  "target": 235,
+  "status": "alias",
+  "old_arabic": "مَنِ اسْتَقْبَلَ وُجُوهَ الْآرَاءِ عَرَفَ مَوَاقِعَ الْخَطَإِ.",
+  "original_sha256": "c208425f09549e16d204189e465f875df1f3738601a87edd3352830e31d070e0",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 200,
+  "old_number": 171,
+  "reference": null,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "مَنْ حَارَبَ الْحَقَّ غُلِبَ.",
+  "original_sha256": "4f82693d9ea44a04bca5305bc2948b6d0c66e71934be5fcb5fb6fe910dd7ca20",
+  "possible_parallel": 408,
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 201,
+  "old_number": 172,
+  "reference": 41,
+  "target": 81,
+  "status": "alias",
+  "old_arabic": "قَلْبُ الْأَحْمَقِ فِي فَمِهِ، وَلِسَانُ الْعَاقِلِ فِي قَلْبِهِ.",
+  "original_sha256": "4253e27443cd9eadf87ccb2fe6bc1e2bcd26db20bc3204ef7df187b1a0a3888b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 235,
+  "old_number": 173,
+  "reference": 173,
+  "target": 235,
+  "status": "same",
+  "old_arabic": "مَنِ اسْتَقْبَلَ وُجُوهَ الاْرَاءِ عَرَفَ مَوَاقِعَ الْخَطَاَ.",
+  "original_sha256": "76d50462480a001003990ab84232e11f1aebab3a55e46af9645c324efd588773",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 202,
+  "old_number": 174,
+  "reference": 245,
+  "target": 202,
+  "status": "variant",
+  "old_arabic": "إِذَا كَثُرَتِ الْمَقْدِرَةُ نَقَصَتِ الشَّهْوَةُ.",
+  "original_sha256": "38b807132fe3b1394108d685b3b8e5d81395647f6cbadece5666997386e0f622",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 203,
+  "old_number": 175,
+  "reference": 479,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "شَرُّ الْإِخْوَانِ مَنْ تُكُلِّفَ لَهُ.",
+  "original_sha256": "5e61c4b480ef07ab0ca37f5303198d187c1aedbc8bd69a530e2c52dc968ecff8",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 204,
+  "old_number": 176,
+  "reference": 480,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "إِذَا احْتَشَمَ الْمُؤْمِنُ أَخَاهُ فَقَدْ فَارَقَهُ.",
+  "original_sha256": "c7d7c3709f6dc3d90303fe0ddafc548fd67bed6f11e58afa25362472a885dbea",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 205,
+  "old_number": 177,
+  "reference": 234,
+  "target": 205,
+  "status": "part",
+  "old_arabic": "خِيَارُ خِصَالِ النِّسَاءِ شِرَارُ خِصَالِ الرِّجَالِ: الزَّهْوُ، وَالْجُبْنُ، وَالْبُخْلُ...",
+  "original_sha256": "8b40d9d2c441086e8e64a219d36e8a876062380ce2627d5fd4e239c638ddeada",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 206,
+  "old_number": 178,
+  "reference": 241,
+  "target": 206,
+  "status": "same",
+  "old_arabic": "يَوْمُ الْمَظْلُومِ عَلَى الظَّالِمِ أَشَدُّ مِنْ يَوْمِ الظَّالِمِ عَلَى الْمَظْلُومِ.",
+  "original_sha256": "d1b05809d4b4098e50bce0b1e87d3177b93b18f5d2059ce701f0599fbcc5fbfa",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 207,
+  "old_number": 179,
+  "reference": 98,
+  "target": 207,
+  "status": "same",
+  "old_arabic": "اعْقِلُوا الْخَبَرَ إِذَا سَمِعْتُمُوهُ عَقْلَ رِعَايَةٍ لَا عَقْلَ رِوَايَةٍ، فَإِنَّ رُوَاةَ الْعِلْمِ كَثِيرٌ، وَرُعَاتَهُ قَلِيلٌ.",
+  "original_sha256": "641ee62cbbf08083f7ccaacbd74b8caf9e24ecf07ed094ab1f5eb453ee3d1b82",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 208,
+  "old_number": 180,
+  "reference": 99,
+  "target": 208,
+  "status": "part",
+  "old_arabic": "سَمِعَ رَجُلاً يَقُولُ \"إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ\" فَقَالَ: إِنَّ قَوْلَنَا \"إِنَّا لِلَّهِ\" إِقْرَارٌ عَلَى أَنْفُسِنَا بِالْمُلْكِ، وَقَوْلَنَا \"وَإِنَّا إِلَيْهِ رَاجِعُونَ\" إِقْرَارٌ عَلَى أَنْفُسِنَا بِالْهَلْكِ.",
+  "original_sha256": "ec3916c258a09ce8c6cd740618dfaeea2bb62d25d1d3669a36f1bfa58e8e4e19",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 209,
+  "old_number": 181,
+  "reference": 100,
+  "target": 209,
+  "status": "variant",
+  "old_arabic": "اللَّهُمَّ إِنَّكَ أَعْلَمُ بِي مِنْ نَفْسِي... اللَّهُمَّ اجْعَلْنَا خَيْراً مِمَّا يَظُنُّونَ، وَاغْفِرْ لَنَا مَا لَا يَعْلَمُونَ.",
+  "original_sha256": "b18d467f15ede708ee9e625deaa750c5fa45ba763e2e341aa2421aef35469c6a",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 236,
+  "old_number": 182,
+  "reference": 182,
+  "target": 236,
+  "status": "same",
+  "old_arabic": "لا خَيْرَ فِي الصَّمْتِ عَنِ الْحُکْمِ؛ کَمَا أَنَّهُ لا خَيْرَ فِي الْقَوْلِ بِالْجَهْلِ.",
+  "original_sha256": "f231b142bc7ff74fb1a4ea77405edef1edce48e2e3d0be48adcf0d34b518ed1e",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 210,
+  "old_number": 183,
+  "reference": 338,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "الْعِلْمُ عِلْمَانِ: مَطْبُوعٌ وَمَسْمُوعٌ، وَلَا يَنْفَعُ الْمَسْمُوعُ إِذَا لَمْ يَكُنِ الْمَطْبُوعُ.",
+  "original_sha256": "3a8b9023ba8762b3a88f8254e4bf9fb414e0d67097eb4af4febf22ae7be9c859",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 211,
+  "old_number": 184,
+  "reference": 86,
+  "target": 211,
+  "status": "part",
+  "old_arabic": "رَأْيُ الشَّيْخِ أَحَبُّ إِلَيَّ مِنْ جَلَدِ الْغُلَامِ.",
+  "original_sha256": "323f7042d4f09c250b816f875a7554223ac8aee53c184b5c53ccd50733ea9eb5",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 212,
+  "old_number": 185,
+  "reference": 87,
+  "target": 212,
+  "status": "same",
+  "old_arabic": "عَجِبْتُ لِمَنْ يَقْنَطُ وَمَعَهُ الِاسْتِغْفَارُ.",
+  "original_sha256": "3060ee39b08b54f5b3de1b166cb472e49b6a6940104fd048e324047a938db5fa",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 213,
+  "old_number": 186,
+  "reference": 88,
+  "target": 213,
+  "status": "variant",
+  "old_arabic": "كَانَ فِي الْأَرْضِ أَمَانَانِ مِنْ عَذَابِ اللَّهِ، وَقَدْ رُفِعَ أَحَدُهُمَا، فَدُونَكُمُ الْآخَرَ فَتَمَسَّكُوا بِهِ: أَمَّا الْأَمَانُ الَّذِي رُفِعَ فَهُوَ رَسُولُ اللَّهِ، وَأَمَّا الْأَمَانُ الْبَاقِي فَالِاسْتِغْفَارُ...",
+  "original_sha256": "0f06005771a28e76ca65c3c96d892c9d1307b6eafd8fef5604fb09e6f570b2ab",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 237,
+  "old_number": 187,
+  "reference": 187,
+  "target": 237,
+  "status": "same",
+  "old_arabic": "الرَّحِيلُ وَشِيکٌ.",
+  "original_sha256": "c3883e7c8c5bf99a87a074b41b89c296025de13fc7cbdcfaa5e859198acdcd53",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 214,
+  "old_number": 188,
+  "reference": 90,
+  "target": 214,
+  "status": "same",
+  "old_arabic": "الْفَقِيهُ كُلُّ الْفَقِيهِ مَنْ لَمْ يُقَنِّطِ النَّاسَ مِنْ رَحْمَةِ اللَّهِ، وَلَمْ يُؤْيِسْهُمْ مِنْ رَوْحِ اللَّهِ، وَلَمْ يُؤْمِنْهُمْ مِنْ مَكْرِ اللَّهِ.",
+  "original_sha256": "d0733faf340015ead04feb29b0f46d98fd1ddc20ac442f46c687cacddb471607",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 215,
+  "old_number": 189,
+  "reference": 314,
+  "target": 215,
+  "status": "same",
+  "old_arabic": "رُدُّوا الْحَجَرَ مِنْ حَيْثُ جَاءَ، فَإِنَّ الشَّرَّ لَا يَدْفَعُهُ إِلَّا الشَّرُّ.",
+  "original_sha256": "be6df540b4e1c6f765e8184c0ddcc64d77ca530a1ca3774a49ab21504e89a5be",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 216,
+  "old_number": 190,
+  "reference": 383,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "احْذَرْ أَنْ يَرَاكَ اللَّهُ عِنْدَ مَعْصِيَتِهِ، وَيَفْقِدَكَ عِنْدَ طَاعَتِهِ، فَتَكُونَ مِنَ الْخَاسِرِينَ.",
+  "original_sha256": "606889ba4e4f403289d087a64931ef418fe9442e4209d56188001e6d42810daa",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 217,
+  "old_number": 191,
+  "reference": 381,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "الْكَلَامُ فِي وَثَاقِكَ مَا لَمْ تَتَكَلَّمْ بِهِ، فَإِذَا تَكَلَّمْتَ بِهِ صِرْتَ فِي وَثَاقِهِ؛ فَاخْزُنْ لِسَانَكَ كَمَا تَخْزُنُ ذَهَبَكَ وَوَرِقَكَ...",
+  "original_sha256": "01e195d2a4ca1c2357300cff5398597c8dfd88610903717647ef043de359bf37",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 218,
+  "old_number": 192,
+  "reference": 382,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "لَا تَقُلْ مَا لَا تَعْلَمُ، بَلْ لَا تَقُلْ كُلَّ مَا تَعْلَمُ...",
+  "original_sha256": "526002cc9caaf67e50170976ab9cb3e8dc1241a8b5bf9af599311bacf6f26a76",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 219,
+  "old_number": 193,
+  "reference": 312,
+  "target": 219,
+  "status": "same",
+  "old_arabic": "إِنَّ لِلْقُلُوبِ إِقْبَالاً وَإِدْبَاراً، فَإِذَا أَقْبَلَتْ فَاحْمِلُوهَا عَلَى النَّوَافِلِ، وَإِذَا أَدْبَرَتْ فَاقْتَصِرُوا بِهَا عَلَى الْفَرَائِضِ.",
+  "original_sha256": "a658e55fada447f1e8e8a6b850374003ae715ac38e2535edc9ee9a4b413b7615",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 220,
+  "old_number": 194,
+  "reference": 424,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "الْحِلْمُ غِطَاءٌ سَاتِرٌ، وَالْعَقْلُ حُسَامٌ قَاطِعٌ، فَاسْتُرْ خَلَلَ خُلُقِكَ بِحِلْمِكَ، وَقَاتِلْ هَوَاكَ بِعَقْلِكَ.",
+  "original_sha256": "b8cb93125803f901dc57e1154e86edd03ee9edeb83afb5d07791e2add84d9824",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 221,
+  "old_number": 195,
+  "reference": 360,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "لَا تَظُنَّنَّ بِكَلِمَةٍ خَرَجَتْ مِنْ أَحَدٍ سُوءاً، وَأَنْتَ تَجِدُ لَهَا فِي الْخَيْرِ مُحْتَمَلاً.",
+  "original_sha256": "b904cdf446435d28443c13a18529e6d9736e320f2bbc077a44e15744e07b7bc2",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 238,
+  "old_number": 196,
+  "reference": 196,
+  "target": 238,
+  "status": "same",
+  "old_arabic": "لَمْ يَذْهَبْ مِنْ مَالِکَ مَا وَعَظَکَ.",
+  "original_sha256": "fdae682dfc25b2228b657912a2fca2e916d04939163e9ec5e7c24dedf21e0e37",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 222,
+  "old_number": 197,
+  "reference": 378,
+  "target": null,
+  "status": "archived",
+  "old_arabic": "الْبُخْلُ جَامِعٌ لِمَسَاوِئِ الْعُيُوبِ، وَهُوَ زِمَامٌ يُقَادُ بِهِ إِلَى كُلِّ سُوءٍ.",
+  "original_sha256": "807c7a1bc7e3df7769c6cf22d88c1e0f37ebf0718a8bb6e87f34c670ef5e332b",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 239,
+  "old_number": 198,
+  "reference": 198,
+  "target": 239,
+  "status": "part",
+  "old_arabic": "لَمَّا سَمِعَ قَوْلَ الْخَوَارِجِ: «لا حُکْمَ إِلاَّ لِلَّهِ»: کَلِمَةُ حَقٍّ يُرَادُ بِهَا بَاطِلٌ.",
+  "original_sha256": "49c065c615a1f766756cd1fab075ceea0f784713c3a0e7b4ef969f332e02ac93",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 240,
+  "old_number": 199,
+  "reference": 199,
+  "target": 240,
+  "status": "variant",
+  "old_arabic": "فِي صِفَةِ الْغَوْغَاءِ: هُمُ الَّذِينَ إِذَا اجْتَمَعُوا غَلَبُوا، وَ إِذَا تَفَرَّقُوا لَمْ يُعْرَفُوا. وَ قِيلَ: بَلْ قال (عليه السلام): هُمُ الَّذِينَ إِذَا اجْتَمَعُوا ضَرُّوا، وَ إِذَا تَفَرَّقُوا نَفَعُوا. فَقِيلَ: قَدْ عَرَفْنَا مَضَرَّةَ اجْتِمَاعِهِمْ، فَمَا مَنْفَعَةُ افْتِرَاقِهِمْ؟ فَقَالَ: يَرْجِعُ أَصْحَابُ الْمِهَنِ إِلَى مِهْنَتِهِمْ، فَيَنْتَفِعُ النَّاسُ بِهِمْ، کَرُجُوعِ الْبَنَّاءِ إِلَى بِنَائِهِ، وَ النَّسَّاجِ إِلَى مَنْسَجِهِ، وَ الْخَبَّازِ إِلَى مَخْبَزِهِ.",
+  "original_sha256": "261237f6af4db16ed8782f6910c1b43f23fcea6a1f801feae2efbc4da84937aa",
+  "reviewed": "2026-12-14"
+ },
+ {
+  "id": 223,
+  "old_number": 200,
+  "reference": 288,
+  "target": 223,
+  "status": "variant",
+  "old_arabic": "إِذَا أَرَاذَلَ اللَّهُ عَبْداً حَظَرَ عَلَيْهِ الْعِلْمَ.",
+  "original_sha256": "73f10530218d0e15f7f70562ad1a8956a29234baf8db945749c7b003181648c1",
+  "reviewed": "2026-12-14"
+ }
+]

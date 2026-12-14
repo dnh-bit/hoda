@@ -104,7 +104,7 @@ class _ContentListViewState extends State<ContentListView> {
     final String? Function(DailyContent)? fam = widget.familiesOf;
     Iterable<DailyContent> out = widget.items;
     if (fam != null && _selectedFamily != null) {
-      out = out.where((DailyContent item) => fam!(item) == _selectedFamily);
+      out = out.where((DailyContent item) => fam(item) == _selectedFamily);
     }
     final List<DailyContent> list = out.toList(growable: false);
     if (_query.trim().isEmpty) return list;
@@ -112,6 +112,10 @@ class _ContentListViewState extends State<ContentListView> {
   }
 
   void _jumpTop() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(0);
+      return;
+    }
     _scroll.animateTo(
       0,
       duration: const Duration(milliseconds: 420),
@@ -134,8 +138,7 @@ class _ContentListViewState extends State<ContentListView> {
 
     final List<String> families = _families;
     final List<DailyContent> shown = _filtered();
-    final bool filtered =
-        _selectedFamily != null || _query.trim().isNotEmpty;
+    final bool filtered = _selectedFamily != null || _query.trim().isNotEmpty;
 
     return Stack(
       children: <Widget>[
@@ -160,10 +163,12 @@ class _ContentListViewState extends State<ContentListView> {
                   ? EmptyState(
                       icon: Icons.search_off,
                       title: 'نتیجه‌ای پیدا نشد',
-                      message: 'عبارت دیگری را امتحان کنید یا فیلتر را بردارید.',
+                      message:
+                          'عبارت دیگری را امتحان کنید یا فیلتر را بردارید.',
                       color: color,
                       action: OutlinedButton.icon(
                         onPressed: () {
+                          _debounce?.cancel();
                           _search.clear();
                           setState(() {
                             _query = '';
@@ -195,9 +200,11 @@ class _ContentListViewState extends State<ContentListView> {
                         );
                         // Only the first screenful animates in; recycled rows
                         // deeper down should appear instantly.
-                        if (index > 5) return card;
+                        if (index == 0 || index > 5) return card;
                         return Reveal(
-                          delay: Reveal.stagger(index),
+                          offset: 6,
+                          duration: const Duration(milliseconds: 180),
+                          delay: Reveal.stagger(index - 1, stepMs: 24),
                           child: card,
                         );
                       },

@@ -21,8 +21,7 @@ const MethodChannel _kLinkChannel = MethodChannel('hoda/links');
 Future<void> openEitaaChannel(BuildContext context) async {
   bool ok = false;
   try {
-    await _kLinkChannel.invokeMethod<void>('openUrl', kHodaEitaaUrl);
-    ok = true;
+    ok = await _kLinkChannel.invokeMethod<bool>('openUrl', kHodaEitaaUrl) ?? false;
   } catch (_) {
     ok = false;
   }

@@ -51,8 +51,7 @@ class _GoalStore {
     }
   }
 
-  static String label(int value) =>
-      value == 0 ? 'آزاد' : FaNum.number(value);
+  static String label(int value) => value == 0 ? 'آزاد' : FaNum.number(value);
 }
 
 /// The dhikr counter: a dhikr picker, the Arabic text, a big progress ring you
@@ -112,6 +111,7 @@ class _SalawatCounterViewState extends State<SalawatCounterView>
       HapticFeedback.lightImpact();
     }
 
+    if (MediaQuery.disableAnimationsOf(context)) return;
     _press.forward().then((_) => _press.reverse());
     _pulse.forward(from: 0);
   }
@@ -244,18 +244,17 @@ class _SalawatCounterViewState extends State<SalawatCounterView>
                           ),
                         ),
                         const SizedBox(height: 18),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 10,
+                          runSpacing: 8,
                           children: <Widget>[
                             InfoPill(
                               label: 'اصلاح (−۱)',
                               icon: Icons.undo_rounded,
                               color: palette.muted,
-                              onTap: tally.today == 0 && tally.total == 0
-                                  ? null
-                                  : _decrement,
+                              onTap: tally.today == 0 ? null : _decrement,
                             ),
-                            const SizedBox(width: 10),
                             InfoPill(
                               label: goal == 0
                                   ? 'بدون هدف'
@@ -366,14 +365,12 @@ class _DhikrSelector extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    gradient:
-                        selected ? palette.tintGradient(color) : null,
+                    gradient: selected ? palette.tintGradient(color) : null,
                     color: selected ? null : palette.surface,
                     borderRadius: HodaRadius.all(HodaRadius.md),
                     border: Border.all(
-                      color: selected
-                          ? color.withOpacity(0.55)
-                          : palette.border,
+                      color:
+                          selected ? color.withOpacity(0.55) : palette.border,
                     ),
                   ),
                   child: Column(
@@ -547,8 +544,8 @@ class _CounterRing extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: HodaColors.turquoiseLight
-                          .withOpacity((1 - t) * 0.55),
+                      color:
+                          HodaColors.turquoiseLight.withOpacity((1 - t) * 0.55),
                       width: 2,
                     ),
                   ),
@@ -595,9 +592,7 @@ class _CounterRing extends StatelessWidget {
                   ),
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: (done
-                              ? HodaColors.gold
-                              : HodaColors.turquoise)
+                      color: (done ? HodaColors.gold : HodaColors.turquoise)
                           .withOpacity(0.38),
                       blurRadius: 28,
                       spreadRadius: -2,
@@ -905,9 +900,9 @@ class SalawatScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const HodaAppBar(titleText: 'ذکرشمار'),
-      body: const HodaBackground(child: SalawatCounterView()),
+    return const Scaffold(
+      appBar: HodaAppBar(titleText: 'ذکرشمار'),
+      body: HodaBackground(child: SalawatCounterView()),
     );
   }
 }

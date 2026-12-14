@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -49,26 +51,39 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
     curve: HodaMotion.enter,
   );
 
+  Timer? _delay;
+  bool _started = false;
+  bool _skip = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // Do not replay an already visible entrance if the setting changes.
+      _skip = true;
+      _delay?.cancel();
+      if (_started) _controller.stop();
+      return;
+    }
+    if (_started || _skip) return;
+    _started = true;
     if (widget.delay == Duration.zero) {
       _controller.forward();
     } else {
-      Future<void>.delayed(widget.delay, () {
-        if (mounted) _controller.forward();
-      });
+      _delay = Timer(widget.delay, () => _controller.forward());
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _delay?.cancel();
+    if (_started) _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_skip) return widget.child;
     return AnimatedBuilder(
       animation: _controller,
       builder: (BuildContext context, Widget? child) {
@@ -109,15 +124,16 @@ class PressableScale extends StatefulWidget {
 
 class _PressableScaleState extends State<PressableScale>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: HodaMotion.fast,
-    reverseDuration: const Duration(milliseconds: 220),
-  );
+  AnimationController? _motion;
+  AnimationController get _controller => _motion ??= AnimationController(
+        vsync: this,
+        duration: HodaMotion.fast,
+        reverseDuration: const Duration(milliseconds: 220),
+      );
 
   @override
   void dispose() {
-    _controller.dispose();
+    _motion?.dispose();
     super.dispose();
   }
 
@@ -128,11 +144,12 @@ class _PressableScaleState extends State<PressableScale>
   @override
   Widget build(BuildContext context) {
     final bool enabled = widget.onTap != null || widget.onLongPress != null;
+    final animate = enabled && !MediaQuery.disableAnimationsOf(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapDown: enabled ? _down : null,
-      onTapUp: enabled ? _up : null,
-      onTapCancel: enabled ? _cancel : null,
+      onTapDown: animate ? _down : null,
+      onTapUp: animate ? _up : null,
+      onTapCancel: animate ? _cancel : null,
       onTap: enabled
           ? () {
               if (widget.haptic) HapticFeedback.selectionClick();
@@ -140,14 +157,16 @@ class _PressableScaleState extends State<PressableScale>
             }
           : null,
       onLongPress: widget.onLongPress,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (BuildContext context, Widget? child) {
-          final double t = 1 - ((1 - widget.scale) * _controller.value);
-          return Transform.scale(scale: t, child: child);
-        },
-        child: widget.child,
-      ),
+      child: !animate
+          ? widget.child
+          : AnimatedBuilder(
+              animation: _controller,
+              builder: (BuildContext context, Widget? child) {
+                final double t = 1 - ((1 - widget.scale) * _controller.value);
+                return Transform.scale(scale: t, child: child);
+              },
+              child: widget.child,
+            ),
     );
   }
 }
@@ -169,6 +188,9 @@ class AnimatedFaNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Text(FaNum.number(value), style: style, textAlign: textAlign);
+    }
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: value.toDouble()),
       duration: duration,
@@ -184,9 +206,8 @@ class AnimatedFaNumber extends StatelessWidget {
   }
 }
 
-/// Skeleton block used while content loads — a shimmering placeholder reads as
-/// "almost there", a bare spinner reads as "stuck".
-class SkeletonBox extends StatefulWidget {
+/// Static placeholder. A shell has many blocks and needs no running tickers.
+class SkeletonBox extends StatelessWidget {
   const SkeletonBox({
     super.key,
     this.height = 16,
@@ -199,46 +220,14 @@ class SkeletonBox extends StatefulWidget {
   final double radius;
 
   @override
-  State<SkeletonBox> createState() => _SkeletonBoxState();
-}
-
-class _SkeletonBoxState extends State<SkeletonBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final HodaPalette palette = HodaPalette.of(context);
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (BuildContext context, Widget? child) {
-        final double t = _controller.value * 2 - 1;
-        return Container(
-          height: widget.height,
-          width: widget.width,
-          decoration: BoxDecoration(
-            borderRadius: HodaRadius.all(widget.radius),
-            gradient: LinearGradient(
-              begin: Alignment(t - 0.6, 0),
-              end: Alignment(t + 0.6, 0),
-              colors: <Color>[
-                palette.surfaceSunken.withOpacity(0.55),
-                palette.surface.withOpacity(0.95),
-                palette.surfaceSunken.withOpacity(0.55),
-              ],
-            ),
-          ),
-        );
-      },
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: HodaRadius.all(radius),
+        color: HodaPalette.of(context).surfaceSunken,
+      ),
     );
   }
 }
@@ -258,12 +247,12 @@ class SkeletonCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          const Row(
             children: <Widget>[
-              const SkeletonBox(height: 34, width: 34, radius: HodaRadius.sm),
-              const SizedBox(width: 10),
-              const Expanded(child: SkeletonBox(height: 14)),
-              const SizedBox(width: 40),
+              SkeletonBox(height: 34, width: 34, radius: HodaRadius.sm),
+              SizedBox(width: 10),
+              Expanded(child: SkeletonBox(height: 14)),
+              SizedBox(width: 40),
             ],
           ),
           const SizedBox(height: 16),

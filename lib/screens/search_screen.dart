@@ -80,6 +80,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _useSuggestion(String value) {
+    _debounce?.cancel();
     _controller.text = value;
     _controller.selection =
         TextSelection.collapsed(offset: value.length);
@@ -100,7 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ];
 
   List<_Hit> _results() {
-    if (_query.trim().isEmpty) return const <_Hit>[];
+    if (FaSearch.fold(_query).isEmpty) return const <_Hit>[];
     final List<_Hit> hits = <_Hit>[];
     for (final MapEntry<ContentStyle, List<DailyContent>> pool in _pools) {
       if (_kindIndex != 0 &&
@@ -127,7 +128,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final ThemeData theme = Theme.of(context);
     final HodaPalette palette = HodaPalette.of(context);
     final List<_Hit> hits = _results();
-    final bool searching = _query.trim().isNotEmpty;
+    final bool searching = FaSearch.fold(_query).isNotEmpty;
 
     // «همه» plus the four browsable families (the dhikr of the day has no list).
     final List<ContentStyle> kinds = ContentStyle.all
@@ -196,7 +197,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       onTap: _useSuggestion,
                     )
                   : hits.isEmpty
-                      ? EmptyState(
+                      ? const EmptyState(
                           icon: Icons.search_off,
                           title: 'چیزی پیدا نشد',
                           message:

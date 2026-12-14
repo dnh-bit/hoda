@@ -12,6 +12,9 @@ class HodaWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Image.asset(
       'assets/brand/hoda-allah-calligraphy.png',
+      cacheHeight: (height * MediaQuery.devicePixelRatioOf(context))
+          .ceil()
+          .clamp(1, 913),
       height: height,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,

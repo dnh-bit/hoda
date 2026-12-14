@@ -9,10 +9,15 @@ class HodaContent {
   final DailyContent? dailyMartyr;
   final DailyContent? dailyNahj;
   final DailyContent? dailyZekr;
+
+  /// Tile counts from the rotation decks, even before a list is opened.
+  final Map<String, int> collectionSizes;
   final List<DailyContent> verses;
   final List<DailyContent> hadiths;
   final List<DailyContent> martyrs;
   final List<DailyContent> nahj;
+  final List<DailyContent> legacy;
+  final List<DailyContent> zekrs;
 
   const HodaContent({
     this.dailyVerse,
@@ -20,22 +25,34 @@ class HodaContent {
     this.dailyMartyr,
     this.dailyNahj,
     this.dailyZekr,
+    this.collectionSizes = const {},
     this.verses = const [],
     this.hadiths = const [],
     this.martyrs = const [],
     this.nahj = const [],
+    this.legacy = const [],
+    this.zekrs = const [],
   });
 
   bool get isEmpty =>
-      verses.isEmpty && hadiths.isEmpty && martyrs.isEmpty && nahj.isEmpty;
+      dailyItems.isEmpty &&
+      dailyZekr == null &&
+      verses.isEmpty &&
+      hadiths.isEmpty &&
+      martyrs.isEmpty &&
+      nahj.isEmpty &&
+      zekrs.isEmpty;
 
   HodaContent withLists({
     required List<DailyContent> verses,
     required List<DailyContent> hadiths,
     required List<DailyContent> martyrs,
     required List<DailyContent> nahj,
+    List<DailyContent> legacy = const [],
+    List<DailyContent> zekrs = const [],
   }) {
     return HodaContent(
+      collectionSizes: collectionSizes,
       dailyVerse: dailyVerse,
       dailyHadith: dailyHadith,
       dailyMartyr: dailyMartyr,
@@ -45,6 +62,8 @@ class HodaContent {
       hadiths: hadiths,
       martyrs: martyrs,
       nahj: nahj,
+      legacy: legacy,
+      zekrs: zekrs,
     );
   }
 
@@ -63,10 +82,17 @@ class HodaContent {
   /// browsing lists are searched first on purpose: their items are the ones a
   /// tap on a card would open (same row, but titled «بقره ۲۵۵» instead of
   /// «آیه روز»). The daily picks are the fallback, which is what makes this
-  /// work for `dailyZekr` too — it is not part of any list.
+  /// work for snapshots without the full lists.
   DailyContent? findByUid(String? uid) {
     if (uid == null || uid.isEmpty) return null;
-    for (final list in <List<DailyContent>>[verses, hadiths, martyrs, nahj]) {
+    for (final list in <List<DailyContent>>[
+      verses,
+      hadiths,
+      martyrs,
+      nahj,
+      legacy,
+      zekrs
+    ]) {
       for (final item in list) {
         if (item.uid == uid) return item;
       }
@@ -146,16 +172,18 @@ class ContentRepository {
   }
 
   static DailyContent nahjFrom(Map<String, dynamic> row, {String? title}) {
-    final number = _s(row['number']);
+    final number = _s(row['reference_number'] ?? row['number']);
+    final archived =
+        row.containsKey('target') && row['reference_number'] == null;
     // «مفهوم (تفسیر)» — a short modern explanation of the wisdom. Empty when
     // the row predates the column or has none written for it.
     final tafsir = _s(row['tafsir']);
     return DailyContent(
-      title: title ??
-          (number.isEmpty ? 'حکمت' : 'حکمت ${FaNum.digits(number)}'),
+      title:
+          title ?? (number.isEmpty ? 'حکمت' : 'حکمت ${FaNum.digits(number)}'),
       arabic: _s(row['arabic']),
       persian: _s(row['farsi']),
-      source: 'نهج‌البلاغه',
+      source: archived ? 'بایگانی هُدا • شمارهٔ قبلی' : 'نهج‌البلاغه',
       note: _s(row['translator']).isEmpty
           ? ''
           : 'ترجمه: ${_s(row['translator'])}',
@@ -176,7 +204,11 @@ class ContentRepository {
       title: title ?? (name.isEmpty ? 'وصیت شهید' : name),
       persian: _s(row['excerpt']),
       source: name,
-      note: meta,
+      note: [
+        meta,
+        if (_s(row['source_url']).isNotEmpty)
+          Uri.decodeFull(_s(row['source_url']))
+      ].where((s) => s.isNotEmpty).join('\n'),
       notifPersian: notif.isEmpty ? null : notif,
       uid: _uid('martyrs', row, '$name|${_s(row['excerpt'])}'),
     );
@@ -190,7 +222,8 @@ class ContentRepository {
         .where((e) => e.isNotEmpty)
         .map((e) => '• $e')
         .join('\n');
-    final note = [amal, _s(row['note'])].where((e) => e.isNotEmpty).join('\n\n');
+    final note =
+        [amal, _s(row['note'])].where((e) => e.isNotEmpty).join('\n\n');
     return DailyContent(
       title: day.isEmpty ? 'ذکر روز' : 'ذکر روز $day',
       arabic: _s(row['zekr_arabic']),
@@ -245,6 +278,7 @@ class ContentRepository {
     final zekrRow = pick('zekr');
 
     return HodaContent(
+      collectionSizes: DatabaseHelper.collectionSizes,
       dailyVerse:
           verseRow == null ? null : verseFrom(verseRow, title: 'آیه روز'),
       dailyHadith:
@@ -254,24 +288,80 @@ class ContentRepository {
       dailyNahj: nahjRow == null
           ? null
           : nahjFrom(nahjRow,
-              title: _dailyNahjTitle(nahjRow['number'], 'حکمت روز')),
+              title: _dailyNahjTitle(
+                  nahjRow['reference_number'] ?? nahjRow['number'],
+                  'حکمت روز')),
       dailyZekr: zekrRow == null ? null : zekrFrom(zekrRow),
     );
   }
 
   /// Loads the daily selection plus the full browsing lists.
-  static Future<HodaContent> loadAll() async {
-    final daily = await loadDaily();
-    final verseRows = await DatabaseHelper.getAllVerses();
-    final hadithRows = await DatabaseHelper.getAllHadiths();
-    final martyrRows = await DatabaseHelper.getAllMartyrs();
-    final nahjRows = await DatabaseHelper.getAllNahj();
+  static Future<HodaContent> loadAll() async =>
+      ContentLibrary().loadAll(await loadDaily());
+}
 
-    return daily.withLists(
-      verses: verseRows.map((r) => verseFrom(r)).toList(),
-      hadiths: hadithRows.map((r) => hadithFrom(r)).toList(),
-      martyrs: martyrRows.map((r) => martyrFrom(r)).toList(),
-      nahj: nahjRows.map((r) => nahjFrom(r)).toList(),
-    );
+/// Lifetime is one shell. Tabs, global search, bookmarks and notification
+/// details share in-flight reads and the same immutable browsing lists.
+class ContentLibrary {
+  final _lists = <String, Future<List<DailyContent>>>{};
+
+  Future<List<DailyContent>> items(String table) =>
+      _lists.putIfAbsent(table, () => _read(table));
+
+  Future<List<DailyContent>> _read(String table) async {
+    try {
+      final items = switch (table) {
+        'verses' => (await DatabaseHelper.getAllVerses())
+            .map(ContentRepository.verseFrom),
+        'hadiths' => (await DatabaseHelper.getAllHadiths())
+            .map(ContentRepository.hadithFrom),
+        'martyrs' => (await DatabaseHelper.getAllMartyrs())
+            .map(ContentRepository.martyrFrom),
+        'nahj_wisdoms' =>
+          (await DatabaseHelper.getAllNahj()).map(ContentRepository.nahjFrom),
+        'nahj_legacy' =>
+          (await DatabaseHelper.oldWisdoms()).map(ContentRepository.nahjFrom),
+        'martyr_legacy' =>
+          (await DatabaseHelper.oldWills()).map(ContentRepository.martyrFrom),
+        'zekr' =>
+          (await DatabaseHelper.getAllZekr()).map(ContentRepository.zekrFrom),
+        _ => throw ArgumentError.value(table, 'table'),
+      };
+      return List.unmodifiable(items);
+    } catch (_) {
+      // A transient read error must not poison all later attempts.
+      _lists.remove(table);
+      rethrow;
+    }
   }
+
+  Future<DailyContent?> findByUid(String uid) async {
+    final table = uid.split(':').first;
+    if (!const {'verses', 'hadiths', 'martyrs', 'nahj_wisdoms', 'zekr'}
+        .contains(table)) {
+      return null;
+    }
+    for (final item in await items(table)) {
+      if (item.uid == uid) return item;
+    }
+    if (table == 'nahj_wisdoms' || table == 'martyrs') {
+      for (final item in await items(
+          table == 'martyrs' ? 'martyr_legacy' : 'nahj_legacy')) {
+        if (item.uid == uid) return item;
+      }
+    }
+    return null;
+  }
+
+  Future<HodaContent> loadAll(HodaContent daily) async => daily.withLists(
+        verses: await items('verses'),
+        hadiths: await items('hadiths'),
+        martyrs: await items('martyrs'),
+        nahj: await items('nahj_wisdoms'),
+        legacy: [
+          ...await items('nahj_legacy'),
+          ...await items('martyr_legacy')
+        ],
+        zekrs: await items('zekr'),
+      );
 }

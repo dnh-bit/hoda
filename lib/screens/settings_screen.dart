@@ -15,11 +15,11 @@ import '../widgets/hoda_pattern.dart';
 import '../widgets/info_pill.dart';
 import '../widgets/motion.dart';
 import '../widgets/section_header.dart';
-import 'onboarding_screen.dart' show kHodaEitaaUrl, openEitaaChannel;
+import 'onboarding_screen.dart' show openEitaaChannel;
 
 /// App version shown at the bottom of this screen. Keep in sync with the
-/// `version:` field in pubspec.yaml (currently 0.2.1).
-const String kHodaVersionFa = '۰.۲.۱';
+/// `version:` field in pubspec.yaml (currently 0.2.2).
+const String kHodaVersionFa = '۰.۲.۲';
 
 /// Icon for a notification content type.
 IconData _iconForType(String type) {
@@ -134,9 +134,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return Scaffold(
-        appBar: const HodaAppBar(titleText: 'تنظیمات'),
-        body: const HodaBackground(
+      return const Scaffold(
+        appBar: HodaAppBar(titleText: 'تنظیمات'),
+        body: HodaBackground(
           child: Center(
             child: CircularProgressIndicator(color: HodaColors.turquoise),
           ),
@@ -270,9 +270,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Text(
-                    schedule.timeLabelFa,
-                    style: theme.textTheme.titleSmall?.copyWith(color: color),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      schedule.timeLabelFa,
+                      maxLines: 1,
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.titleSmall?.copyWith(color: color),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Icon(_iconForType(schedule.type), size: 14, color: color),
@@ -307,7 +312,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : () async {
                       final bool ok =
                           await NotificationService.showPreview(schedule);
-                      if (!context.mounted) return;
+                      if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(ok
@@ -767,9 +772,9 @@ class _MasterSwitch extends StatelessWidget {
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
-                  TextButton(
+                  const TextButton(
                     onPressed: NotificationService.openSystemSettings,
-                    child: const Text('تنظیمات'),
+                    child: Text('تنظیمات'),
                   ),
                 ],
               ),
@@ -895,9 +900,9 @@ class _StatusCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
-                  TextButton(
+                  const TextButton(
                     onPressed: NotificationService.openSystemSettings,
-                    child: const Text('تنظیمات'),
+                    child: Text('تنظیمات'),
                   ),
                 ],
               ),

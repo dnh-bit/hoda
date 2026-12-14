@@ -35,28 +35,25 @@ class HodaPatternPainter extends CustomPainter {
     final double half = tile / 2;
     final double r = tile * 0.40;
 
+    // Reuse three paths per paint, preserving the separate translucent
+    // strokes where the two squares cross. Move the canvas for each tile.
+    final center = Offset(half, half);
+    final square = _polygon(center, r, 4, math.pi / 4);
+    final diamond = _polygon(center, r, 4, 0);
+    final knot = _polygon(Offset.zero, tile * 0.10, 4, 0);
     for (double y = -tile; y < size.height + tile; y += tile) {
       for (double x = -tile; x < size.width + tile; x += tile) {
-        final Offset c = Offset(x + half, y + half);
-        if (drawStars) _octagram(canvas, c, r, stroke);
-        if (drawGrid) {
-          // Small diamond knots on the lattice intersections.
-          _diamond(canvas, Offset(x, y), tile * 0.10, stroke);
+        canvas.save();
+        canvas.translate(x, y);
+        if (drawStars) {
+          canvas.drawPath(square, stroke);
+          canvas.drawPath(diamond, stroke);
+          canvas.drawCircle(center, r * 0.34, stroke);
         }
+        if (drawGrid) canvas.drawPath(knot, stroke);
+        canvas.restore();
       }
     }
-  }
-
-  /// Two overlapping squares, rotated 45 degrees against each other — the
-  /// classic eight-point star found on tilework and mosque doors.
-  void _octagram(Canvas canvas, Offset c, double r, Paint paint) {
-    canvas.drawPath(_polygon(c, r, 4, math.pi / 4), paint);
-    canvas.drawPath(_polygon(c, r, 4, 0), paint);
-    canvas.drawCircle(c, r * 0.34, paint);
-  }
-
-  void _diamond(Canvas canvas, Offset c, double r, Paint paint) {
-    canvas.drawPath(_polygon(c, r, 4, 0), paint);
   }
 
   Path _polygon(Offset c, double r, int sides, double rotation) {
@@ -75,12 +72,12 @@ class HodaPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(HodaPatternPainter old) =>
-      old.color != color ||
-      old.tile != tile ||
-      old.strokeWidth != strokeWidth ||
-      old.drawStars != drawStars ||
-      old.drawGrid != drawGrid;
+  bool shouldRepaint(HodaPatternPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.tile != tile ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.drawStars != drawStars ||
+      oldDelegate.drawGrid != drawGrid;
 }
 
 /// A non-interactive ornament layer, meant to be dropped into a [Stack].
@@ -152,7 +149,7 @@ class HodaBackground extends StatelessWidget {
               child: _Glow(color: palette.glowB, size: 380),
             ),
           ],
-          if (showPattern) Positioned.fill(child: const PatternLayer()),
+          if (showPattern) const Positioned.fill(child: PatternLayer()),
           Positioned.fill(child: child),
         ],
       ),

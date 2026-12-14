@@ -17,8 +17,61 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "hoda/links"
 
+    private var cards: MethodChannel? = null
+
+    private fun takeVerse(): String? {
+        if (intent.action != Portion.OPEN) return null
+        val value = intent.getStringExtra("verse")
+        intent.removeExtra("verse")
+        return value
+    }
+
+    override fun onNewIntent(next: Intent) {
+        super.onNewIntent(next)
+        setIntent(next)
+        if (next.action == Portion.OPEN) cards?.invokeMethod("open", takeVerse())
+    }
+
+    private fun share(bytes: ByteArray, result: MethodChannel.Result) {
+        Thread {
+            try {
+                val dir = java.io.File(cacheDir, "cards")
+                dir.mkdirs()
+                dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86400000L }
+                    ?.forEach { it.delete() }
+                val file = java.io.File.createTempFile("hoda-", ".png", dir)
+                file.writeBytes(bytes)
+                val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.cards", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = android.content.ClipData.newRawUri("Hoda", uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                runOnUiThread {
+                    try {
+                        startActivity(Intent.createChooser(send, "اشتراک تصویر"))
+                        result.success(null)
+                    } catch (e: Exception) { result.error("share", "No chooser", null) }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("png", "Cannot share", null) }
+            }
+        }.start()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        cards = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hoda/cards")
+        cards?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "launch" -> result.success(takeVerse())
+                "today" -> result.success(Portion.save(this, listOf(call.arguments), true))
+                "future" -> result.success(Portion.save(this, call.arguments as List<*>, false))
+                "share" -> share(call.arguments as ByteArray, result)
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

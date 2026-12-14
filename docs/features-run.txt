@@ -1,0 +1,181 @@
+## an6
+Analyzing features...
+No issues found! (ran in 1.8s)
+
+## full5
+00:00 +0: loading features/test/widget_test.dart
+00:00 +0: features/test/widget_test.dart: App builds
+00:00 +1: features/test/widget_test.dart: App builds
+00:00 +2: features/test/widget_test.dart: App builds
+00:00 +3: features/test/widget_test.dart: App builds
+00:00 +4: features/test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:00 +5: features/test/widget_test.dart: FaNum converts digits and times to Persian
+00:00 +5: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+NotificationService: zonedSchedule(#3+0, exact: true) failed → exact_alarms_not_permitted: null
+00:00 +6: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:00 +7: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:00 +8: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:00 +9: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:00 +10: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +11: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +12: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +13: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +14: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +15: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +16: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +17: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +18: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +19: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+00:01 +20: features/test/notification_flow_test.dart: revocation removes stale bodies without changing user preferences
+00:01 +21: features/test/notification_flow_test.dart: overlapping diagnostics see complete queues, never a partial restore
+00:01 +22: features/test/additions_test.dart: (setUpAll)
+00:01 +23: features/test/additions_test.dart: (setUpAll)
+00:01 +24: features/test/additions_test.dart: (setUpAll)
+00:01 +24: features/test/notification_flow_test.dart: master toggle preserves an explicit 08:00 random slot
+00:01 +25: features/test/notification_flow_test.dart: master toggle preserves an explicit 08:00 random slot
+00:01 +25: features/test/additions_test.dart: widget date, validated warm UID and cold launch replay
+NotificationService: ensurePlugin(launch) failed → MissingPluginException(No implementation found for method initialize on channel dexterous.com/flutter/local_notifications)
+00:01 +26: features/test/notification_flow_test.dart: master toggle preserves an explicit 08:00 random slot
+00:01 +27: features/test/additions_test.dart: offline PNG for wisdom, rejects excessive text
+00:01 +28: features/test/notification_flow_test.dart: first enable creates four default schedules, with no repeated alarms
+00:01 +29: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:01 +30: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +31: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +32: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +33: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +34: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +35: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +36: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +37: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +38: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +39: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +40: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +41: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +42: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:02 +43: features/test/notification_flow_test.dart: cold widget launch reaches the exact verse in the real shell
+00:03 +44: features/test/startup_test.dart: home displays daily cards immediately, then loads tabs, search and saved rows offline
+00:04 +45: features/test/startup_test.dart: home displays daily cards immediately, then loads tabs, search and saved rows offline
+00:05 +46: features/test/startup_test.dart: home displays daily cards immediately, then loads tabs, search and saved rows offline
+00:06 +47: All tests passed!
+
+## utc5
+00:00 +0: loading features/test/widget_test.dart
+00:00 +0: features/test/widget_test.dart: App builds
+00:00 +1: features/test/widget_test.dart: FaNum converts digits and times to Persian
+00:00 +2: features/test/widget_test.dart: FaNum relative day labels
+00:00 +3: features/test/widget_test.dart: SalawatCounts increment bumps today and total
+00:00 +4: features/test/widget_test.dart: SalawatCounts value equality keeps the AppBar badge from rebuilding
+00:00 +5: features/test/widget_test.dart: notification payload three-segment payload yields type and uid
+00:00 +6: features/test/widget_test.dart: notification payload legacy two-segment payload still routes, without a uid
+00:00 +7: features/test/widget_test.dart: notification payload empty payload routes nowhere
+00:00 +8: features/test/widget_test.dart: HodaContent.findByUid finds a list item by uid
+00:00 +9: features/test/widget_test.dart: HodaContent.findByUid falls back to the daily picks
+00:00 +10: features/test/widget_test.dart: HodaContent.findByUid unknown or missing uid resolves to null
+00:00 +11: features/test/widget_test.dart: settings version const kHodaVersionFa matches pubspec version
+00:00 +12: features/test/widget_test.dart: per-day notification ids ids of all slots are unique and avoid test/preview ids
+00:00 +13: features/test/widget_test.dart: per-day notification ids horizon stays inside the per-slot id stride
+00:00 +14: features/test/widget_test.dart: 0.2.1 double-notification regression arming never requests a repeating notification
+00:00 +15: loading features/test/notification_flow_test.dart
+00:01 +15: features/test/notification_flow_test.dart: (setUpAll)
+00:01 +15: features/test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:01 +16: features/test/notification_flow_test.dart: unusable primary and secondary fields yield a neutral notification
+00:01 +17: features/test/notification_flow_test.dart: random previews can resolve to the same row with its UID
+00:01 +18: features/test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:02 +19: features/test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+NotificationService: zonedSchedule(#3+0, exact: true) failed → exact_alarms_not_permitted: null
+00:02 +20: features/test/notification_flow_test.dart: revocation removes stale bodies without changing user preferences
+00:02 +21: features/test/notification_flow_test.dart: overlapping diagnostics see complete queues, never a partial restore
+00:02 +22: features/test/notification_flow_test.dart: switching off while restoring leaves no stale alarm
+00:02 +23: features/test/notification_flow_test.dart: cold launch consumes superseded background tap exactly once
+00:02 +24: features/test/notification_flow_test.dart: master toggle preserves an explicit 08:00 random slot
+00:02 +25: features/test/notification_flow_test.dart: first enable creates four default schedules, with no repeated alarms
+00:02 +26: features/test/notification_flow_test.dart: legacy preference migration and explicit disable
+00:02 +27: features/test/notification_flow_test.dart: cold widget launch reaches the exact verse in the real shell
+00:04 +28: features/test/notification_flow_test.dart: cold launch, settings buttons, warm and legacy taps, then daily counter reset
+00:06 +29: features/test/notification_flow_test.dart: (tearDownAll)
+00:06 +29: loading features/test/additions_test.dart
+00:07 +29: features/test/additions_test.dart: (setUpAll)
+00:07 +29: features/test/additions_test.dart: seven prior calendar days retain actual selections only
+00:07 +30: features/test/additions_test.dart: widget date, validated warm UID and cold launch replay
+NotificationService: ensurePlugin(launch) failed → MissingPluginException(No implementation found for method initialize on channel dexterous.com/flutter/local_notifications)
+00:07 +31: features/test/additions_test.dart: offline PNG for wisdom, rejects excessive text
+00:07 +32: features/test/additions_test.dart: verse detail opens PNG preview and sends the same PNG
+00:08 +33: features/test/additions_test.dart: (tearDownAll)
+00:08 +33: loading features/test/content_test.dart
+00:09 +33: features/test/content_test.dart: (setUpAll)
+00:09 +33: features/test/content_test.dart: all shipped rows map to non-link content and stable IDs offline
+00:09 +34: features/test/content_test.dart: daily-only snapshot has counts and repeat reads do not rewrite rotation
+00:09 +35: features/test/content_test.dart: cached decks preserve legacy epoch, changed seed and preview selection
+00:09 +36: features/test/content_test.dart: lazy readers share pending and ready results and retry failed reads
+00:09 +37: features/test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:09 +38: features/test/content_test.dart: shuffle advances once and the next preview follows the same deck
+00:09 +39: features/test/content_test.dart: link fields never replace text and the original source remains readable
+00:09 +40: features/test/content_test.dart: Persian search matches Arabic marks, alternative letters, digits and actual references
+00:09 +41: features/test/content_test.dart: bookmarks resolve every weekday and survive persistence
+00:09 +42: features/test/content_test.dart: reader bounds, justification and legacy theme persist
+00:09 +43: features/test/content_test.dart: legacy totals, per-dhikr reset, undo, selection and next day
+00:09 +44: features/test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:11 +45: features/test/content_test.dart: (tearDownAll)
+00:11 +45: loading features/test/startup_test.dart
+00:11 +45: features/test/startup_test.dart: reduced motion skips fades, press scaling and number tween
+00:12 +46: features/test/startup_test.dart: home displays daily cards immediately, then loads tabs, search and saved rows offline
+00:15 +47: All tests passed!
+
+## aot3
+680ca917abf0f320270f39bc44a48fedb841dc9de81d2fb19fd5193f3049a280  build/check-profile/arm64-v8a/app.so
+
+## prior3.metrics
+00:00 +0: loading prior3/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":false,"firstFrameUs":465536,"hostUs":1029820,"pumpReturnedUs":1036472,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":0,"queueInspections":1,"totalSqlRows":22,"totalJsonBytes":9404}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+00:00 +0: loading prior3/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":false,"firstFrameUs":353878,"hostUs":972585,"pumpReturnedUs":980278,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":0,"queueInspections":1,"totalSqlRows":22,"totalJsonBytes":9404}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+00:00 +0: loading prior3/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":false,"firstFrameUs":347818,"hostUs":768726,"pumpReturnedUs":773587,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":0,"queueInspections":1,"totalSqlRows":22,"totalJsonBytes":9404}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+
+## features.metrics
+00:00 +0: loading features/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":false,"firstFrameUs":415475,"hostUs":1011113,"pumpReturnedUs":1025533,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":0,"queueInspections":1,"totalSqlRows":22,"totalJsonBytes":9404}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+00:00 +0: loading features/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":false,"firstFrameUs":360308,"hostUs":847139,"pumpReturnedUs":859708,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":0,"queueInspections":1,"totalSqlRows":22,"totalJsonBytes":9404}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+00:00 +0: loading features/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":false,"firstFrameUs":402600,"hostUs":888754,"pumpReturnedUs":900480,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":0,"queueInspections":1,"totalSqlRows":22,"totalJsonBytes":9404}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+
+## prior3.active
+00:00 +0: loading prior3/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":true,"firstFrameUs":423871,"hostUs":883130,"pumpReturnedUs":1092310,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":30,"queueInspections":1,"totalSqlRows":472,"totalJsonBytes":186465}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+
+## features.active
+00:00 +0: loading features/tool/startup_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: returning user to the first daily card
+HODA_METRICS {"schedule":true,"firstFrameUs":408800,"hostUs":811995,"pumpReturnedUs":995474,"queries":16,"pumps":3,"daily":["verses:213","hadiths:353","martyrs:223","nahj_wisdoms:85"],"modelsInLists":0,"hiddenLists":0,"hiddenCounters":0,"mountedReveals":1,"elements":1366,"sqlResultRows":22,"resultJsonBytes":9404,"simulatedFadeMs":0,"armed":30,"queueInspections":1,"totalSqlRows":472,"totalJsonBytes":186465}
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!

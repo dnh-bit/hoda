@@ -1,7 +1,7 @@
 name: hoda
 description: "هُدا - اپلیکیشن معنوی روزانه"
 publish_to: 'none'
-version: 0.2.1+21
+version: 0.2.2+22
 
 environment:
   sdk: ^3.5.4
@@ -20,6 +20,7 @@ dependencies:
   timezone: ^0.9.4
 
 dev_dependencies:
+  sqflite_common_ffi: 2.3.4+4
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0

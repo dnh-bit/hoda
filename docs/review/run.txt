@@ -1,0 +1,268 @@
+## Toolchain
+Flutter 3.24.5 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision dec2ee5c1f (2 years, 1 month ago) • 2024-11-13 11:13:06 -0800
+Engine • revision a18df97ca5
+Tools • Dart 3.5.4 • DevTools 2.37.3
+
+## Original flutter analyze
+Analyzing original-test...
+
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/app.dart:215:20 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/app.dart:216:13 • prefer_const_constructors
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' • lib/main.dart:2:8 • unnecessary_import
+warning • The '!' will have no effect because the receiver can't be null • lib/screens/content_list_view.dart:107:49 • unnecessary_non_null_assertion
+warning • The value of the field 'tabSalawat' isn't used • lib/screens/home_screen.dart:58:20 • unused_field
+   info • Use 'const' with the constructor to improve performance • lib/screens/home_screen.dart:304:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/screens/home_screen.dart:349:14 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/screens/home_screen.dart:352:19 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/screens/home_screen.dart:571:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/screens/home_screen.dart:573:16 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/screens/home_screen.dart:576:21 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/screens/salawat_screen.dart:908:12 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/screens/search_screen.dart:199:25 • prefer_const_constructors
+warning • The name kHodaEitaaUrl is shown, but isn't used • lib/screens/settings_screen.dart:18:38 • unused_shown_name
+   info • Use 'const' with the constructor to improve performance • lib/screens/settings_screen.dart:137:14 • prefer_const_constructors
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check • lib/screens/settings_screen.dart:311:44 • use_build_context_synchronously
+   info • Use 'const' with the constructor to improve performance • lib/screens/settings_screen.dart:770:19 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/screens/settings_screen.dart:898:19 • prefer_const_constructors
+   info • The declaration '_nextInstanceOf' isn't referenced • lib/services/notification_service.dart:765:24 • unused_element
+   info • The parameter name 'old' doesn't match the name 'oldDelegate' in the overridden method • lib/widgets/hoda_pattern.dart:78:41 • avoid_renaming_method_parameters
+   info • Use 'const' with the constructor to improve performance • lib/widgets/hoda_pattern.dart:155:28 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/widgets/motion.dart:261:11 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/widgets/motion.dart:262:23 • prefer_const_literals_to_create_immutables
+
+23 issues found. (ran in 17.1s)
+
+## Original flutter test
+00:00 +0: loading test/widget_test.dart
+00:00 +0: App builds
+00:00 +1: FaNum converts digits and times to Persian
+00:00 +2: FaNum relative day labels
+00:00 +3: SalawatCounts increment bumps today and total
+00:00 +4: SalawatCounts value equality keeps the AppBar badge from rebuilding
+00:00 +5: notification payload three-segment payload yields type and uid
+00:00 +6: notification payload legacy two-segment payload still routes, without a uid
+00:00 +7: notification payload empty payload routes nowhere
+00:00 +8: HodaContent.findByUid finds a list item by uid
+00:00 +9: HodaContent.findByUid falls back to the daily picks
+00:00 +10: HodaContent.findByUid unknown or missing uid resolves to null
+00:00 +11: settings version const kHodaVersionFa matches pubspec version
+00:00 +11 -1: settings version const kHodaVersionFa matches pubspec version [E]
+  Null check operator used on a null value
+  test/widget_test.dart 106:73  main.<fn>.<fn>
+
+00:00 +11 -1: per-day notification ids ids of all slots are unique and avoid test/preview ids
+00:01 +12 -1: per-day notification ids horizon stays inside the per-slot id stride
+00:01 +13 -1: 0.2.1 double-notification regression arming never requests a repeating notification
+00:01 +14 -1: Some tests failed.
+
+## New regression on original lib and unmodified database, expected failure
+00:00 +0: loading test/notification_flow_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: installed row 223 produces readable test and preview notifications
+00:00 +0 -1: installed row 223 produces readable test and preview notifications [E]
+  Expected: contains 'به همسرم بگویید'
+    Actual: '‫//defapress.ir/fa/news/45236/%D9%81%D8%B1%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B2-%D9%88%D8%B5%DB%8C%D8%AA-%D9%86%D8%A7%D9%85%D9%87-%D8%B4%D9%87%DB%8C%D8%AF-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%AF%D8%A7%DB%8C%D9%87-%D8%B9%D9%84%DB%8C‬\n'
+              '‫شهید عباس دوران‬'
+     Which: does not contain 'به همسرم بگویید'
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 480:18  expect
+  test/notification_flow_test.dart 138:5              main.checkBody
+  test/notification_flow_test.dart 157:7              main.<fn>
+
+00:00 +0 -1: (tearDownAll)
+00:00 +0 -1: Some tests failed.
+
+## Revised lockfile, offline resolution
+Resolving dependencies...
+Downloading packages...
+Got dependencies!
+
+## Revised flutter analyze
+Analyzing validated...
+No issues found! (ran in 3.9s)
+
+## Revised tests / Asia/Tehran / serial
+00:00 +0: loading test/widget_test.dart
+00:00 +0: test/widget_test.dart: App builds
+00:00 +1: test/widget_test.dart: FaNum converts digits and times to Persian
+00:00 +2: test/widget_test.dart: FaNum relative day labels
+00:00 +3: test/widget_test.dart: SalawatCounts increment bumps today and total
+00:00 +4: test/widget_test.dart: SalawatCounts value equality keeps the AppBar badge from rebuilding
+00:00 +5: test/widget_test.dart: notification payload three-segment payload yields type and uid
+00:00 +6: test/widget_test.dart: notification payload legacy two-segment payload still routes, without a uid
+00:00 +7: test/widget_test.dart: notification payload empty payload routes nowhere
+00:00 +8: test/widget_test.dart: HodaContent.findByUid finds a list item by uid
+00:00 +9: test/widget_test.dart: HodaContent.findByUid falls back to the daily picks
+00:00 +10: test/widget_test.dart: HodaContent.findByUid unknown or missing uid resolves to null
+00:00 +11: test/widget_test.dart: settings version const kHodaVersionFa matches pubspec version
+00:00 +12: test/widget_test.dart: per-day notification ids ids of all slots are unique and avoid test/preview ids
+00:00 +13: test/widget_test.dart: per-day notification ids horizon stays inside the per-slot id stride
+00:00 +14: test/widget_test.dart: 0.2.1 double-notification regression arming never requests a repeating notification
+00:00 +15: loading test/notification_flow_test.dart
+00:02 +15: test/notification_flow_test.dart: (setUpAll)
+00:02 +15: test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:02 +16: test/notification_flow_test.dart: unusable primary and secondary fields yield a neutral notification
+00:02 +17: test/notification_flow_test.dart: random previews can resolve to the same row with its UID
+00:02 +18: test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:03 +19: test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+NotificationService: zonedSchedule(#3+0, exact: true) failed → exact_alarms_not_permitted: null
+00:03 +20: test/notification_flow_test.dart: revocation removes stale bodies without changing user preferences
+00:03 +21: test/notification_flow_test.dart: switching off while restoring leaves no stale alarm
+00:03 +22: test/notification_flow_test.dart: cold launch consumes superseded background tap exactly once
+00:03 +23: test/notification_flow_test.dart: master toggle preserves an explicit 08:00 random slot
+00:03 +24: test/notification_flow_test.dart: first enable creates four default schedules, with no repeated alarms
+00:03 +25: test/notification_flow_test.dart: legacy preference migration and explicit disable
+00:03 +26: test/notification_flow_test.dart: cold launch, settings buttons, warm and legacy taps, then daily counter reset
+00:07 +27: test/notification_flow_test.dart: (tearDownAll)
+00:07 +27: loading test/content_test.dart
+00:08 +27: test/content_test.dart: (setUpAll)
+00:08 +27: test/content_test.dart: all shipped rows map to non-link content and stable IDs offline
+00:08 +28: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:09 +29: test/content_test.dart: shuffle advances once and the next preview follows the same deck
+00:09 +30: test/content_test.dart: link fields never replace text and the original source remains readable
+00:09 +31: test/content_test.dart: Persian search matches Arabic marks, alternative letters, digits and actual references
+00:09 +32: test/content_test.dart: bookmarks resolve every weekday and survive persistence
+00:09 +33: test/content_test.dart: reader bounds, justification and legacy theme persist
+00:09 +34: test/content_test.dart: legacy totals, per-dhikr reset, undo, selection and next day
+00:09 +35: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:11 +36: test/content_test.dart: (tearDownAll)
+00:11 +36: All tests passed!
+
+## Revised tests / UTC / parallel
+00:00 +0: loading test/widget_test.dart
+00:00 +0: test/widget_test.dart: App builds
+00:00 +1: test/widget_test.dart: App builds
+00:01 +2: test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:01 +3: test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:01 +4: test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:01 +5: test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:01 +6: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +7: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +8: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +9: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +10: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +11: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +12: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +13: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +14: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +15: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +16: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +17: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:01 +18: test/widget_test.dart: 0.2.1 double-notification regression arming never requests a repeating notification
+00:01 +19: test/notification_flow_test.dart: random previews can resolve to the same row with its UID
+00:01 +20: test/notification_flow_test.dart: random previews can resolve to the same row with its UID
+00:01 +21: test/notification_flow_test.dart: random previews can resolve to the same row with its UID
+00:01 +22: test/content_test.dart: Persian search matches Arabic marks, alternative letters, digits and actual references
+00:01 +23: test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:01 +24: test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:01 +25: test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:01 +26: test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:01 +27: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +27: test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+NotificationService: zonedSchedule(#3+0, exact: true) failed → exact_alarms_not_permitted: null
+00:01 +28: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +29: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +30: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +31: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +32: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +33: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:01 +34: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:03 +35: test/notification_flow_test.dart: cold launch, settings buttons, warm and legacy taps, then daily counter reset
+00:05 +36: test/notification_flow_test.dart: (tearDownAll)
+00:05 +36: All tests passed!
+
+## Revised tests / America/New_York / serial
+00:00 +0: loading test/widget_test.dart
+00:00 +0: test/widget_test.dart: App builds
+00:00 +1: test/widget_test.dart: FaNum converts digits and times to Persian
+00:00 +2: test/widget_test.dart: FaNum relative day labels
+00:00 +3: test/widget_test.dart: SalawatCounts increment bumps today and total
+00:00 +4: test/widget_test.dart: SalawatCounts value equality keeps the AppBar badge from rebuilding
+00:00 +5: test/widget_test.dart: notification payload three-segment payload yields type and uid
+00:00 +6: test/widget_test.dart: notification payload legacy two-segment payload still routes, without a uid
+00:00 +7: test/widget_test.dart: notification payload empty payload routes nowhere
+00:00 +8: test/widget_test.dart: HodaContent.findByUid finds a list item by uid
+00:00 +9: test/widget_test.dart: HodaContent.findByUid falls back to the daily picks
+00:00 +10: test/widget_test.dart: HodaContent.findByUid unknown or missing uid resolves to null
+00:00 +11: test/widget_test.dart: settings version const kHodaVersionFa matches pubspec version
+00:00 +12: test/widget_test.dart: per-day notification ids ids of all slots are unique and avoid test/preview ids
+00:00 +13: test/widget_test.dart: per-day notification ids horizon stays inside the per-slot id stride
+00:00 +14: test/widget_test.dart: 0.2.1 double-notification regression arming never requests a repeating notification
+00:00 +15: loading test/notification_flow_test.dart
+00:01 +15: test/notification_flow_test.dart: (setUpAll)
+00:01 +15: test/notification_flow_test.dart: installed row 223 produces readable test and preview notifications
+00:01 +16: test/notification_flow_test.dart: unusable primary and secondary fields yield a neutral notification
+00:01 +17: test/notification_flow_test.dart: random previews can resolve to the same row with its UID
+00:01 +18: test/notification_flow_test.dart: restore replaces old alarms with distinct dated one-shots and correct rows
+00:02 +19: test/notification_flow_test.dart: exact alarm refusal retries inexact without doubling the queue
+NotificationService: zonedSchedule(#3+0, exact: true) failed → exact_alarms_not_permitted: null
+00:02 +20: test/notification_flow_test.dart: revocation removes stale bodies without changing user preferences
+00:02 +21: test/notification_flow_test.dart: switching off while restoring leaves no stale alarm
+00:02 +22: test/notification_flow_test.dart: cold launch consumes superseded background tap exactly once
+00:02 +23: test/notification_flow_test.dart: master toggle preserves an explicit 08:00 random slot
+00:02 +24: test/notification_flow_test.dart: first enable creates four default schedules, with no repeated alarms
+00:02 +25: test/notification_flow_test.dart: legacy preference migration and explicit disable
+00:02 +26: test/notification_flow_test.dart: cold launch, settings buttons, warm and legacy taps, then daily counter reset
+00:06 +27: test/notification_flow_test.dart: (tearDownAll)
+00:06 +27: loading test/content_test.dart
+00:06 +27: test/content_test.dart: (setUpAll)
+00:06 +27: test/content_test.dart: all shipped rows map to non-link content and stable IDs offline
+00:07 +28: test/content_test.dart: future snapshots rotate all weekdays without mutating the deck
+00:07 +29: test/content_test.dart: shuffle advances once and the next preview follows the same deck
+00:07 +30: test/content_test.dart: link fields never replace text and the original source remains readable
+00:07 +31: test/content_test.dart: Persian search matches Arabic marks, alternative letters, digits and actual references
+00:07 +32: test/content_test.dart: bookmarks resolve every weekday and survive persistence
+00:07 +33: test/content_test.dart: reader bounds, justification and legacy theme persist
+00:07 +34: test/content_test.dart: legacy totals, per-dhikr reset, undo, selection and next day
+00:07 +35: test/content_test.dart: offline RTL search, reader and bookmark actions on a narrow screen
+00:09 +36: test/content_test.dart: (tearDownAll)
+00:09 +36: All tests passed!
+
+## Content audit and database comparison
+ORIGINAL
+SHA-256 0af76ac6584ff50442b1eb357f6fa5bdfd030bdda53d54c390c1632b646a183f
+integrity_check ok
+verses 305
+hadiths 314
+nahj_wisdoms 200
+martyrs 183
+zekr 7
+salawat 12
+missing required fields []
+fields containing links (includes citations) [('martyrs', 223, 'notif_excerpt')]
+review repeated verses ref ['37,234', '55,255', '28,264']
+review repeated hadiths arabic ['116,160']
+review repeated nahj_wisdoms arabic ['116,227', '196,234']
+review repeated nahj_wisdoms farsi ['100,116']
+changed fields [('martyrs', 223, 'notif_excerpt')]
+CURRENT
+SHA-256 8a948c7d2f7c43c679bad5ac17cf033e9cc4195fa851b9d09f29ec1fa20cedfd
+integrity_check ok
+verses 305
+hadiths 314
+nahj_wisdoms 200
+martyrs 183
+zekr 7
+salawat 12
+missing required fields []
+fields containing links (includes citations) []
+review repeated verses ref ['37,234', '55,255', '28,264']
+review repeated hadiths arabic ['116,160']
+review repeated nahj_wisdoms arabic ['116,227', '196,234']
+review repeated nahj_wisdoms farsi ['100,116']
+
+## Debug Flutter Android arm64 bundle, database checksums
+8a948c7d2f7c43c679bad5ac17cf033e9cc4195fa851b9d09f29ec1fa20cedfd  assets/hoda.db
+8a948c7d2f7c43c679bad5ac17cf033e9cc4195fa851b9d09f29ec1fa20cedfd  build/flutter_assets/assets/hoda.db
+
+## Debug APK build attempt
+[!] No Android SDK found. Try setting the ANDROID_HOME environment variable.
+
+## Flutter emulator inventory
+Unable to find any emulator sources. Please ensure you have some
+Android AVD images available.
+
+## Pub cache hash metadata
+64 hosted packages matched pubspec.lock SHA-256 entries.

@@ -1,3 +1,4 @@
+import '../services/day_log.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -49,13 +50,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const int tabHome = 0;
   static const int tabVerses = 1;
   static const int tabHadiths = 2;
   static const int tabMartyrs = 3;
   static const int tabNahj = 4;
-  static const int tabSalawat = 5;
+  static const int tabCounter = 5;
 
   /// Notification payload type -> tab. Anything missing (including `random`
   /// when the concrete type could not be resolved) falls back to [tabHome].
@@ -71,6 +72,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// route animates over a finished frame.
   static const Duration _openDelay = Duration(milliseconds: 350);
 
+  final _library = ContentLibrary();
+  final _visited = <int>{};
+  int _openGeneration = 0;
   int _currentIndex = tabHome;
   HodaContent _content = const HodaContent();
   bool _loading = true;
@@ -84,11 +88,50 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _openTimer;
 
   bool _shuffling = false;
+  Timer? _midnight;
+  DateTime? _contentDay;
+  DateTime _loadedDay = DateUtils.dateOnly(DateTime.now());
+
+  void _watchDay() {
+    _midnight?.cancel();
+    final now = DateTime.now();
+    final today = DateUtils.dateOnly(now);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(tomorrow.difference(now), _watchDay);
+    if (today == _loadedDay) return;
+    _loadedDay = today;
+    SalawatStore.refreshDay(now);
+    unawaited(_loadAndRestore());
+  }
+
+  Future<void> _loadAndRestore({HodaContent? selection}) async {
+    await _load(selection: selection);
+    if (!mounted) return;
+    // Start silent cancellation/re-arming once the daily cards can be painted.
+    // Launch-tap replay remains independent of the scheduling queue.
+    // If the app is backgrounded mid-load, frames may be suspended. Still
+    // clean up pre-upgrade notifications while the isolate is running.
+    await WidgetsBinding.instance.endOfFrame
+        .timeout(const Duration(seconds: 1), onTimeout: () {});
+    if (mounted) await NotificationService.restoreSchedule();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _watchDay();
+    } else if (state == AppLifecycleState.paused) {
+      _midnight?.cancel();
+      unawaited(SalawatStore.flush());
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addObserver(this);
+    _watchDay();
+    unawaited(_loadAndRestore());
 
     // A cold start can emit the launch payload before these listeners are
     // attached, so the current values are applied once up-front.
@@ -98,11 +141,14 @@ class _HomeScreenState extends State<HomeScreen> {
       NotificationService.onNotificationTap.value,
       viaSetState: false,
     );
+    _visited.add(_currentIndex);
     _requestOpen(NotificationService.onNotificationOpen.value);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
     NotificationService.onNotificationTap.removeListener(_onNotificationTap);
     NotificationService.onNotificationOpen.removeListener(_onNotificationOpen);
     _openTimer?.cancel();
@@ -110,7 +156,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onNotificationTap() {
-    _applyPayloadType(NotificationService.onNotificationTap.value);
+    final type = NotificationService.onNotificationTap.value;
+    if (type == null) return;
+    // A newer, legacy tab-only tap also supersedes an earlier pending detail.
+    _pendingUid = null;
+    _openGeneration++;
+    _openTimer?.cancel();
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _applyPayloadType(type);
   }
 
   void _onNotificationOpen() {
@@ -129,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     if (!mounted || _currentIndex == target) return;
-    setState(() => _currentIndex = target);
+    _selectTab(target);
   }
 
   /// Entry point for [NotificationService.onNotificationOpen]: remembers the
@@ -150,10 +203,20 @@ class _HomeScreenState extends State<HomeScreen> {
   /// [_applyPayloadType] selected.
   void _scheduleOpen(String uid) {
     _openTimer?.cancel();
-    _openTimer = Timer(_openDelay, () {
+    final generation = ++_openGeneration;
+    final delay =
+        MediaQuery.disableAnimationsOf(context) ? Duration.zero : _openDelay;
+    _openTimer = Timer(delay, () async {
       if (!mounted) return;
-      final DailyContent? item = _content.findByUid(uid);
-      if (item == null) return;
+      DailyContent? result;
+      try {
+        // Reuse the tab's read, even if this is a previous day's notification.
+        result = await _library.findByUid(uid);
+      } catch (_) {
+        // The tab offers a retry. Today's item may already be available.
+      }
+      final item = result ?? _content.findByUid(uid);
+      if (!mounted || generation != _openGeneration || item == null) return;
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ContentDetailScreen(content: item),
@@ -162,12 +225,13 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _load() async {
+  Future<void> _load({HodaContent? selection}) async {
+    final date = _loadedDay;
     HodaContent content = const HodaContent();
     String? error;
 
     try {
-      content = await ContentRepository.loadAll();
+      content = selection ?? await ContentRepository.loadDaily();
       if (content.isEmpty) error = 'محتوایی در دیتابیس یافت نشد';
     } catch (e) {
       error = e.toString();
@@ -178,14 +242,21 @@ class _HomeScreenState extends State<HomeScreen> {
     await SalawatStore.ensureLoaded();
     await FavoritesStore.ensureLoaded();
 
-    if (!mounted) return;
+    if (!mounted || date != _loadedDay) return;
     setState(() {
+      _contentDay = date;
       _content = content;
       _error = error;
       _loading = false;
       _shuffling = false;
     });
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && identical(content, _content) && date == _loadedDay) {
+        unawaited(DayLog.publish(date, content));
+        _remember();
+      }
+    });
     // Cold start: the notification uid arrived while this load was running.
     final String? pending = _pendingUid;
     _pendingUid = null;
@@ -198,13 +269,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _shuffleDaily() async {
     if (_shuffling) return;
     setState(() => _shuffling = true);
+    HodaContent? selection;
     try {
-      await ContentRepository.shuffleDaily();
-      await NotificationService.restoreSchedule();
+      selection = await ContentRepository.shuffleDaily();
+      if (selection.isEmpty) selection = null;
     } catch (_) {
       // Never let the refresh button break the shell.
     }
-    await _load();
+    if (mounted) await _loadAndRestore(selection: selection);
   }
 
   void _openSalawat() {
@@ -213,18 +285,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _openFavorites() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => FavoritesScreen(content: _content),
-      ),
-    );
-  }
+  void _openFavorites() => _openLibrary((all) => FavoritesScreen(content: all));
 
-  void _openSearch() {
+  void _openSearch() => _openLibrary((all) => SearchScreen(content: all));
+
+  void _openLibrary(Widget Function(HodaContent) buildPage) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SearchScreen(content: _content),
+        builder: (_) => _WhenLoaded<HodaContent>(
+          load: () => _library.loadAll(_content),
+          builder: buildPage,
+          route: true,
+        ),
       ),
     );
   }
@@ -235,9 +307,49 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _remember() {
+    if (mounted &&
+        _currentIndex == tabHome &&
+        ModalRoute.of(context)?.isCurrent == true &&
+        !_loading &&
+        _error == null &&
+        _contentDay == _loadedDay &&
+        DateUtils.isSameDay(DateTime.now(), _loadedDay)) {
+      unawaited(DayLog.record(_loadedDay, _content).catchError((Object _) {}));
+    }
+  }
+
   void _selectTab(int index) {
+    if (index == tabHome) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _remember());
+    }
     if (index == _currentIndex) return;
+    _openGeneration++;
+    _openTimer?.cancel();
+    _visited.add(index);
     setState(() => _currentIndex = index);
+  }
+
+  Widget _tab(int index, Widget Function() build) {
+    if (!_visited.contains(index)) return const SizedBox.shrink();
+    // Retain the search query, scroll position and counter state on return.
+    return TickerMode(enabled: index == _currentIndex, child: build());
+  }
+
+  Widget _collection(int index, String table, String heading, String emptyText,
+      ContentStyle style) {
+    return _tab(
+        index,
+        () => _WhenLoaded<List<DailyContent>>(
+              load: () => _library.items(table),
+              builder: (items) => ContentListView(
+                items: items,
+                heading: heading,
+                emptyText: emptyText,
+                style: style,
+                familiesOf: index == tabHadiths ? (item) => item.family : null,
+              ),
+            ));
   }
 
   @override
@@ -252,48 +364,31 @@ class _HomeScreenState extends State<HomeScreen> {
         child: IndexedStack(
           index: _currentIndex,
           children: <Widget>[
-            HomeTab(
-              content: _content,
-              onOpenVerses: () => _selectTab(tabVerses),
-              onOpenHadiths: () => _selectTab(tabHadiths),
-              onOpenMartyrs: () => _selectTab(tabMartyrs),
-              onOpenNahj: () => _selectTab(tabNahj),
-              onRefresh: _load,
-              onShuffle: _shuffleDaily,
-              onOpenSettings: _openSettings,
-              onOpenSalawat: _openSalawat,
-              onOpenFavorites: _openFavorites,
-              onOpenSearch: _openSearch,
-              shuffling: _shuffling,
-            ),
-            ContentListView(
-              items: _content.verses,
-              heading: 'آیات نورانی قرآن',
-              emptyText: 'آیه‌ای یافت نشد',
-              style: ContentStyle.verse,
-            ),
-            ContentListView(
-              items: _content.hadiths,
-              heading: 'احادیث معصومین (ع)',
-              emptyText: 'حدیثی یافت نشد',
-              style: ContentStyle.hadith,
-              familiesOf: (DailyContent item) => item.family,
-            ),
-            ContentListView(
-              items: _content.martyrs,
-              heading: 'وصایای شهدا',
-              emptyText: 'وصیتی یافت نشد',
-              style: ContentStyle.martyr,
-            ),
-            ContentListView(
-              items: _content.nahj,
-              heading: 'حکمت‌های نهج‌البلاغه',
-              emptyText: 'حکمتی یافت نشد',
-              style: ContentStyle.nahj,
-            ),
-            // Same counter widget as the full-screen page opened from the badge;
-            // both read and write the shared SalawatStore tally.
-            const SalawatCounterView(),
+            _tab(
+                tabHome,
+                () => HomeTab(
+                      content: _content,
+                      onOpenVerses: () => _selectTab(tabVerses),
+                      onOpenHadiths: () => _selectTab(tabHadiths),
+                      onOpenMartyrs: () => _selectTab(tabMartyrs),
+                      onOpenNahj: () => _selectTab(tabNahj),
+                      onRefresh: _load,
+                      onShuffle: _shuffleDaily,
+                      onOpenSettings: _openSettings,
+                      onOpenSalawat: _openSalawat,
+                      onOpenFavorites: _openFavorites,
+                      onOpenSearch: _openSearch,
+                      shuffling: _shuffling,
+                    )),
+            _collection(tabVerses, 'verses', 'آیات نورانی قرآن',
+                'آیه‌ای یافت نشد', ContentStyle.verse),
+            _collection(tabHadiths, 'hadiths', 'احادیث معصومین (ع)',
+                'حدیثی یافت نشد', ContentStyle.hadith),
+            _collection(tabMartyrs, 'martyrs', 'وصایای شهدا', 'وصیتی یافت نشد',
+                ContentStyle.martyr),
+            _collection(tabNahj, 'nahj_wisdoms', 'حکمت‌های نهج‌البلاغه',
+                'حکمتی یافت نشد', ContentStyle.nahj),
+            _tab(tabCounter, () => const SalawatCounterView()),
           ],
         ),
       ),
@@ -301,7 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: _currentIndex,
         onTap: _selectTab,
         items: <HodaNavItem>[
-          HodaNavItem(
+          const HodaNavItem(
             icon: Icons.home_outlined,
             activeIcon: Icons.home,
             label: 'خانه',
@@ -346,16 +441,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return HodaAppBar(
       leadingWidth: 78,
       leading: _SalawatBadge(onTap: _openSalawat),
-      title: Row(
+      title: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const HodaLogo(size: 30),
-          const SizedBox(width: 8),
+          HodaLogo(size: 30),
+          SizedBox(width: 8),
           // Only the calligraphy is nudged down: its glyph mass sits high in
           // the PNG frame, so at equal centering it reads top-heavy. The
           // circular logo stays put with the row's natural centering.
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 9),
             child: HodaWordmark(height: 34),
           ),
@@ -426,7 +521,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         _loading = true;
                         _error = null;
                       });
-                      _load();
+                      _loadAndRestore();
                     },
                     icon: const Icon(Icons.refresh),
                     label: const Text('تلاش دوباره'),
@@ -437,6 +532,45 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Start once when the tab or route is first visited. Never show an empty
+/// search result or bookmarks list while the complete data is still pending.
+class _WhenLoaded<T extends Object> extends StatefulWidget {
+  const _WhenLoaded(
+      {required this.load, required this.builder, this.route = false});
+
+  final Future<T> Function() load;
+  final Widget Function(T) builder;
+  final bool route;
+
+  @override
+  State<_WhenLoaded<T>> createState() => _WhenLoadedState<T>();
+}
+
+class _WhenLoadedState<T extends Object> extends State<_WhenLoaded<T>> {
+  late Future<T> _future = widget.load();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<T>(
+      future: _future,
+      builder: (context, snapshot) {
+        final data = snapshot.data;
+        if (data != null) return widget.builder(data);
+        final body = Center(
+          child: snapshot.hasError
+              ? FilledButton.icon(
+                  onPressed: () => setState(() => _future = widget.load()),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('خطا در بارگذاری محتوا — تلاش دوباره'),
+                )
+              : const CircularProgressIndicator(),
+        );
+        return widget.route ? Scaffold(appBar: AppBar(), body: body) : body;
+      },
     );
   }
 }
@@ -560,7 +694,7 @@ class _FavoritesAction extends StatelessWidget {
   }
 }
 
-/// Shimmering placeholder shell shown while the database loads — the app looks
+/// Lightweight placeholder shell shown while the database loads — the app looks
 /// like itself from the very first frame.
 class _LoadingShell extends StatelessWidget {
   const _LoadingShell();
@@ -568,15 +702,15 @@ class _LoadingShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HodaAppBar(
+      appBar: const HodaAppBar(
         automaticallyImplyLeading: false,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const HodaLogo(size: 30),
-            const SizedBox(width: 8),
-            const HodaWordmark(height: 34),
+            HodaLogo(size: 30),
+            SizedBox(width: 8),
+            HodaWordmark(height: 34),
           ],
         ),
       ),

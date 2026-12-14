@@ -28,7 +28,8 @@ class Dhikr {
   });
 
   bool get hasDetails =>
-      benefits.trim().isNotEmpty || instruction.trim().isNotEmpty ||
+      benefits.trim().isNotEmpty ||
+      instruction.trim().isNotEmpty ||
       source.trim().isNotEmpty;
 }
 
@@ -78,6 +79,7 @@ class SalawatCounts {
 class SalawatStore {
   SalawatStore._();
 
+  static const String _keySelected = 'hoda_dhikr_selected_v1';
   static const String _keyTotal = 'hoda_salawat_total';
   static const String _keyToday = 'hoda_salawat_today';
   static const String _keyDay = 'hoda_salawat_day';
@@ -99,6 +101,17 @@ class SalawatStore {
 
   static bool _loaded = false;
   static Timer? _debounce;
+  static String? _countDay;
+
+  /// A delayed save after midnight must not label old counts with a new day.
+  static void refreshDay(DateTime now) {
+    if (!_loaded) return;
+    final stamp = _dayStamp(now);
+    if (_countDay == stamp) return;
+    _countDay = stamp;
+    counts.value = counts.value
+        .map((id, c) => MapEntry(id, SalawatCounts(today: 0, total: c.total)));
+  }
 
   static SalawatCounts get value =>
       counts.value[selectedId.value] ?? SalawatCounts.zero;
@@ -146,6 +159,8 @@ class SalawatStore {
         map[1] = SalawatCounts(today: legacyToday, total: legacyTotal);
       }
 
+      _countDay = stamp;
+      selectedId.value = prefs.getInt(_keySelected) ?? 1;
       counts.value = map;
     } catch (_) {
       // Keep whatever is in memory; counting still works for this session.
@@ -163,7 +178,8 @@ class SalawatStore {
   }
 
   /// Loads the dhikr rows from the database into [dhikrs].
-  static Future<List<Dhikr>> loadDhikrs(Future<List<Map<String, dynamic>>> Function() query) async {
+  static Future<List<Dhikr>> loadDhikrs(
+      Future<List<Map<String, dynamic>>> Function() query) async {
     try {
       final rows = await query();
       final list = <Dhikr>[];
@@ -179,7 +195,7 @@ class SalawatStore {
         ));
       }
       dhikrs.value = list;
-      if (!selectedSetByUser && !list.any((d) => d.id == selectedId.value)) {
+      if (!list.any((d) => d.id == selectedId.value)) {
         selectedId.value = list.isEmpty ? 1 : list.first.id;
       }
     } catch (_) {
@@ -188,24 +204,25 @@ class SalawatStore {
     return dhikrs.value;
   }
 
-  /// True once the user picked a dhikr themselves (do not override it later).
-  static bool selectedSetByUser = false;
-
   static void select(int id) {
-    selectedSetByUser = true;
+    refreshDay(DateTime.now());
     selectedId.value = id;
     _schedulePersist();
   }
 
   /// [load]s once per process; later calls are cheap.
   static Future<Map<int, SalawatCounts>> ensureLoaded() {
-    if (_loaded) return Future<Map<int, SalawatCounts>>.value(counts.value);
+    if (_loaded) {
+      refreshDay(DateTime.now());
+      return Future<Map<int, SalawatCounts>>.value(counts.value);
+    }
     return load();
   }
 
   /// +1 on both counters of the selected dhikr, published immediately,
   /// persisted shortly after.
   static void increment() {
+    refreshDay(DateTime.now());
     final id = selectedId.value;
     final current = counts.value[id] ?? SalawatCounts.zero;
     final next = Map<int, SalawatCounts>.of(counts.value);
@@ -219,9 +236,10 @@ class SalawatStore {
   /// Wired to the «اصلاح» button next to the counter: a mis-tap used to be
   /// permanent, which is a bad thing to do to someone counting a dhikr.
   static void decrement() {
+    refreshDay(DateTime.now());
     final id = selectedId.value;
     final current = counts.value[id] ?? SalawatCounts.zero;
-    if (current.today == 0 && current.total == 0) return;
+    if (current.today == 0) return;
     final next = Map<int, SalawatCounts>.of(counts.value);
     next[id] = SalawatCounts(
       today: current.today > 0 ? current.today - 1 : 0,
@@ -235,7 +253,7 @@ class SalawatStore {
     _debounce?.cancel();
     _debounce = Timer(_persistDelay, () {
       _debounce = null;
-      unawaited(save(counts.value));
+      unawaited(flush());
     });
   }
 
@@ -243,6 +261,8 @@ class SalawatStore {
   static Future<void> flush() {
     _debounce?.cancel();
     _debounce = null;
+    if (!_loaded) return Future<void>.value();
+    refreshDay(DateTime.now());
     return save(counts.value);
   }
 
@@ -259,15 +279,18 @@ class SalawatStore {
   /// Clears only today's counter of the selected dhikr, keeping the lifetime
   /// total untouched. Wired to the «صفر کردن شمارنده امروز» button.
   static Future<void> resetToday() {
+    refreshDay(DateTime.now());
     final id = selectedId.value;
     final current = counts.value[id] ?? SalawatCounts.zero;
     final next = Map<int, SalawatCounts>.of(counts.value);
-    next[id] = SalawatCounts(today: 0, total: current.total - current.today);
+    next[id] = SalawatCounts(today: 0, total: current.total);
     counts.value = next;
     return flush();
   }
 
   static Future<void> save(Map<int, SalawatCounts> snapshot) async {
+    final stamp = _countDay ?? _dayStamp(DateTime.now());
+    final selected = selectedId.value;
     try {
       final prefs = await SharedPreferences.getInstance();
       final totals = <String>[];
@@ -278,7 +301,8 @@ class SalawatStore {
       });
       await prefs.setStringList(_keyPerTotal, totals);
       await prefs.setStringList(_keyPerToday, todays);
-      await prefs.setString(_keyDay, _dayStamp(DateTime.now()));
+      await prefs.setString(_keyDay, stamp);
+      await prefs.setInt(_keySelected, selected);
       // Keep the legacy keys in sync for dhikr 1 so older builds (or a
       // rollback) still show a sane number.
       final one = snapshot[1];

@@ -114,7 +114,9 @@ class _NavButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           AnimatedContainer(
-            duration: HodaMotion.medium,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : HodaMotion.medium,
             curve: HodaMotion.enter,
             padding: EdgeInsets.symmetric(
               horizontal: selected ? 14 : 8,
@@ -124,7 +126,9 @@ class _NavButton extends StatelessWidget {
               gradient: selected ? palette.tintGradient(item.color) : null,
               borderRadius: HodaRadius.all(HodaRadius.pill),
               border: Border.all(
-                color: selected ? item.color.withOpacity(0.32) : Colors.transparent,
+                color: selected
+                    ? item.color.withOpacity(0.32)
+                    : Colors.transparent,
               ),
             ),
             child: Icon(
@@ -135,7 +139,9 @@ class _NavButton extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           AnimatedDefaultTextStyle(
-            duration: HodaMotion.medium,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : HodaMotion.medium,
             style: (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
               fontSize: selected ? 10.5 : 10,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w400,

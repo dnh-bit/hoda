@@ -9,227 +9,194 @@ import 'package:sqflite/sqflite.dart';
 class DatabaseHelper {
   DatabaseHelper._();
 
-  static Database? _database;
+  static Future<Database>? _opening;
   static const String dbName = 'hoda.db';
   static const String assetPath = 'assets/hoda.db';
 
-  /// Content/schema stamp of the bundled database. Bump this whenever
-  /// `assets/hoda.db` changes structurally (new tables/columns) or wholesale
-  /// (v0.1.0 content refresh): existing installs then re-copy the bundled file
-  /// over their stale copy. Pure row additions don't need a bump.
-  ///
-  /// History: 2 = v0.1.0 refresh (185 verses, new salawat schema, tafsir +
-  /// notif_excerpt columns). 3 = v0.1.2 fixes (trailing citation numbers
-  /// stripped, hadith narrator column). 4 = v0.1.5-beta (hadith family column
-  /// for the topic filter). 5 = v0.2.0 content refresh (313 hadiths, 305
-  /// verses, 200 nahj wisdoms, 183 martyr wills, 2 istighfar dhikr entries).
-  static const int dbContentVersion = 5;
+  /// Revision 6 adds the source metadata and compatibility tables.
+  /// The stamp is an optimization. Check the installed schema too.
+  static const int dbContentVersion = 6;
 
   static const String _stampKey = 'hoda_db_content_version';
 
   static Future<Database> get database async {
-    return _database ??= await _initDatabase();
+    // Do not copy and open the file twice when startup requests overlap.
+    final opening = _opening ??= _initDatabase();
+    try {
+      return await opening;
+    } catch (_) {
+      if (identical(_opening, opening)) _opening = null;
+      rethrow;
+    }
   }
 
   static Future<Database> _initDatabase() async {
     final path = join(await getDatabasesPath(), dbName);
 
+    final fresh = !await File(path).exists();
+    if (fresh) await _copyAsset(path);
+    final db = await openDatabase(path, version: 1);
     try {
-      await _copyAssetIfMissing(path);
-      await _reCopyIfStale(path);
-      final db = await openDatabase(path, version: 1);
-      if (await _verseCount(db) > 0) return db;
-      // Present but empty/corrupt -> fall through and re-copy.
+      final prefs = await SharedPreferences.getInstance();
+      final stamp = prefs.getInt(_stampKey) ?? 0;
+      if (!fresh && (stamp < dbContentVersion || !await _ready(db))) {
+        await _refresh(db, path, earlier: stamp < 5);
+      }
+      if (fresh && !await _ready(db)) throw StateError('Invalid content asset');
+      if (stamp < dbContentVersion) {
+        await prefs.setInt(_stampKey, dbContentVersion);
+      }
+      return db;
+    } catch (_) {
       await db.close();
-    } catch (_) {
-      // Missing directory, corrupt file, partial copy: re-copy below.
+      rethrow;
     }
-
-    await _copyAsset(path, overwrite: true);
-    await _writeStamp();
-    return openDatabase(path, version: 1);
   }
 
-  /// Re-copies the bundled database when the install's stamp is older than
-  /// [dbContentVersion]. Runs before openDatabase so the new schema is what
-  /// gets opened. Best-effort: any failure keeps the existing file.
-  static Future<void> _reCopyIfStale(String path) async {
+  static Future<bool> _ready(DatabaseExecutor db) async {
+    final tables = await db.rawQuery(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('nahj_legacy','martyr_legacy','martyrs','nahj_wisdoms','verses')");
+    if (Sqflite.firstIntValue(tables) != 5) return false;
+    return Sqflite.firstIntValue(await db.rawQuery(
+            'SELECT EXISTS(SELECT 1 FROM verses) AND (SELECT COUNT(*) FROM nahj_wisdoms)=313 AND (SELECT COUNT(*) FROM martyrs)=313')) ==
+        1;
+  }
+
+  /// Only replace app-owned content. A failed import rolls back the entire
+  /// transaction, preserving rotation state, other tables and preferences.
+  static Future<void> _refresh(Database installed, String path,
+      {required bool earlier}) async {
+    final next = '$path.incoming';
+    await _copyAsset(next);
+    final source =
+        await openDatabase(next, readOnly: true, singleInstance: false);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final current = prefs.getInt(_stampKey) ?? 1;
-      if (current >= dbContentVersion) return;
-      await _copyAsset(path, overwrite: true);
-      await prefs.setInt(_stampKey, dbContentVersion);
-    } catch (_) {
-      // Stale-copy detection is an optimisation; never block start-up.
+      if (!await _ready(source)) throw StateError('Invalid upgrade asset');
+      await installed.transaction((txn) async {
+        for (final table in [
+          if (earlier) ...const ['verses', 'hadiths', 'zekr', 'salawat'],
+          'nahj_wisdoms',
+          'nahj_legacy',
+          'martyrs',
+          'martyr_legacy',
+        ]) {
+          final schema = await source.rawQuery(
+              "SELECT sql FROM sqlite_master WHERE tbl_name=? AND type IN ('table','index') AND sql IS NOT NULL ORDER BY type DESC",
+              [table]);
+          await txn.execute('DROP TABLE IF EXISTS $table');
+          for (final row in schema) {
+            await txn.execute(row['sql'] as String);
+          }
+          final batch = txn.batch();
+          for (final row in await source.query(table)) {
+            batch.insert(table, row);
+          }
+          await batch.commit(noResult: true);
+        }
+        if (!await _ready(txn)) throw StateError('Incomplete content upgrade');
+      });
+    } finally {
+      await source.close();
+      await deleteDatabase(next);
     }
   }
 
-  static Future<void> _writeStamp() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_stampKey, dbContentVersion);
-    } catch (_) {
-      // Best-effort.
-    }
-  }
-
-  static Future<int> _verseCount(Database db) async {
-    final rows = await db.rawQuery('SELECT COUNT(*) AS c FROM verses');
-    return Sqflite.firstIntValue(rows) ?? 0;
-  }
-
-  static Future<void> _copyAssetIfMissing(String path) async {
-    if (await File(path).exists()) return;
-    await _copyAsset(path, overwrite: false);
-  }
-
-  static Future<void> _copyAsset(String path,
-      {required bool overwrite}) async {
+  static Future<void> _copyAsset(String path) async {
     final file = File(path);
     await file.parent.create(recursive: true);
-    if (overwrite && await file.exists()) {
-      await file.delete();
-    }
     final data = await rootBundle.load(assetPath);
-    await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
+    final temp = File('$path.tmp');
+    await temp.writeAsBytes(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      flush: true,
+    );
+    await temp.rename(path);
   }
 
-  /// Index of today's row so content rotates once per day.
-  ///
-  /// Anchored to the **epoch-day count** (whole days since 1970-01-01 UTC)
-  /// rather than «day of year»: the latter wraps back to 0 on January 1st, so
-  /// Dec 31 → Jan 1 would repeat the same cards. Local days are used, and the
-  /// local-day instant is derived from [DateTime.now] so a device that sleeps
-  /// through midnight still lands on the new day the next time it checks.
+  /// Count dates rather than hours. Anchor the old convention at a fixed
+  /// local midnight so the Tehran rotation survives updating the app.
   static int _dayIndex([DateTime? now]) {
-    final today = now ?? DateTime.now();
-    final localDay = DateTime(today.year, today.month, today.day);
-    return localDay.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    final d = now ?? DateTime.now();
+    final anchor =
+        DateTime(2024).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    return anchor +
+        DateTime.utc(d.year, d.month, d.day)
+            .difference(DateTime.utc(2024))
+            .inDays;
   }
 
-  /// Picks today's row of [table] from a **no-repeat rotation**.
-  ///
-  /// The table's ids are shuffled with a deterministic per-table order (seeded
-  /// by the table name, stable for a given content set), then the deck is
-  /// sliced by an epoch counter that advances once per calendar day. A row is
-  /// therefore shown exactly once every `n` days before the deck restarts —
-  /// no repeats until every other row has had its turn. The epoch lives in the
-  /// bundled `shuffle_state` table so it is shared across devices and
-  /// re-installs.
-  ///
-  /// `forceSeed` (the «change content» button) shifts the deck start by one
-  /// *within the same day* and immediately re-shuffles with a new random seed,
-  /// so the user always sees fresh cards without breaking the daily cadence.
+  // Only the bundled row IDs are immutable. Read the user's rotation state
+  // and the selected body again for every pick, including notification previews.
+  static final _decks = <String, ({int seed, List<int> ids})>{};
+
+  static Map<String, int> get collectionSizes => Map.unmodifiable(
+      _decks.map((table, deck) => MapEntry(table, deck.ids.length)));
+
+  static Future<List<int>> _deck(
+      DatabaseExecutor db, String table, int seed) async {
+    final cached = _decks[table];
+    if (cached != null && cached.seed == seed) return cached.ids;
+    // Private, fixed table names only. Return a compact string per table
+    // across the platform channel. IDs have gaps, and order affects the shuffle.
+    final result = await db.rawQuery(
+      'SELECT group_concat(id) AS ids FROM (SELECT id FROM $table ORDER BY id)',
+    );
+    final raw = result.single['ids'] as String?;
+    final ids = raw == null ? <int>[] : raw.split(',').map(int.parse).toList();
+    final deck = _shuffledIds(ids, seed);
+    _decks[table] = (seed: seed, ids: deck);
+    return deck;
+  }
+
+  /// A scheduled preview and the home screen must use the same rotation.
+  /// Only the latter persists the epoch. Advancing the epoch keeps the same
+  /// permutation so the shuffle button cannot immediately repeat an item.
   static Future<Map<String, dynamic>?> _pickDaily(
-      Database db, String table,
-      {bool forceSeed = false}) async {
-    final rows = await db.query(table, orderBy: 'id');
-    if (rows.isEmpty) return null;
-
-    final ids = rows.map((r) => (r['id'] as num).toInt()).toList();
-
-    // Load (or create) the rotation state row for this table.
-    final stateRows =
-        await db.query('shuffle_state', where: 'table_name = ?', whereArgs: [table]);
-    int epoch = 0;
-    int seed = _stableSeed(table);
-    if (stateRows.isNotEmpty) {
-      final shown = (stateRows.first['shown_ids'] as String?) ?? '';
-      // `shown_ids` stores "<epoch>|<epoch-day it was written on>", so the
-      // deck advances once per calendar day even if the app never opens on
-      // the boundary — opening the app two days later still jumps two cards.
-      // A bare number is a pre-0.1.10 epoch: keep it and start day-tracking
-      // from today.
-      final parts = shown.split('|');
-      final parsed = int.tryParse(parts.first);
-      if (parsed != null && parsed >= 0) epoch = parsed;
-      final storedDay = parts.length > 1 ? int.tryParse(parts[1]) : null;
-      final todayIndex = _dayIndex();
-      if (storedDay != null && todayIndex > storedDay) {
-        epoch += todayIndex - storedDay;
-      }
-      final storedSeed = (stateRows.first['last_index'] as num?)?.toInt();
-      if (storedSeed != null && storedSeed > 0) seed = storedSeed;
-      if (forceSeed) {
-        seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-        epoch += 1; // next card in the deck, same-day override
-      }
-      await db.update(
-        'shuffle_state',
-        {'shown_ids': '$epoch|$todayIndex', 'last_index': seed},
-        where: 'table_name = ?',
-        whereArgs: [table],
-      );
-    } else {
-      // No stored state yet (first launch on this install): start from today's
-      // epoch-day so the deck position moves forward exactly one step per day.
-      final todayIndex = _dayIndex();
-      epoch = todayIndex;
-      if (forceSeed) {
-        seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-        epoch += 1;
-      }
-      await db.insert('shuffle_state',
-          {'table_name': table, 'shown_ids': '$epoch|$todayIndex', 'last_index': seed});
-    }
-
-    final deck = _shuffledIds(ids, seed);
-    final pickedId = deck[epoch % deck.length];
-    for (final r in rows) {
-      if ((r['id'] as num).toInt() == pickedId) return r;
-    }
-    return rows.first;
-  }
-
-  /// Read-only twin of [_pickDaily]: returns the row [table] will show on the
-  /// local calendar day of [day], **without writing any state**.
-  ///
-  /// Used to pre-render future days' notifications. It applies exactly the
-  /// arithmetic [_pickDaily] will apply when that day actually comes
-  /// (`epoch + (dayIndex − storedDay)`, same seed, same deck), so the
-  /// notification for a given day shows the very card the home screen will
-  /// show that day — even if the app is never opened in between.
-  ///
-  /// The «تغییر محتوا» button changes the seed/epoch; it re-arms the
-  /// notifications right after, so future days are recomputed from the new
-  /// state.
-  static Future<Map<String, dynamic>?> _peekDaily(
-      Database db, String table, DateTime day) async {
-    final rows = await db.query(table, orderBy: 'id');
-    if (rows.isEmpty) return null;
-    final ids = rows.map((r) => (r['id'] as num).toInt()).toList();
-
-    final targetIndex = _dayIndex(day);
-    final stateRows = await db
+    DatabaseExecutor db,
+    String table, {
+    required int day,
+    required bool persist,
+    bool advance = false,
+  }) async {
+    final rows = await db
         .query('shuffle_state', where: 'table_name = ?', whereArgs: [table]);
-    int epoch = targetIndex;
-    int seed = _stableSeed(table);
-    if (stateRows.isNotEmpty) {
-      final shown = (stateRows.first['shown_ids'] as String?) ?? '';
-      final parts = shown.split('|');
+    final state = rows.isEmpty ? null : rows.single;
+    final savedSeed = (state?['last_index'] as num?)?.toInt();
+    final seed =
+        savedSeed != null && savedSeed > 0 ? savedSeed : _stableSeed(table);
+    final deck = await _deck(db, table, seed);
+    if (deck.isEmpty) return null;
+
+    int epoch = day;
+    if (state != null) {
+      final parts = ((state['shown_ids'] as String?) ?? '').split('|');
       final parsed = int.tryParse(parts.first);
-      epoch = (parsed != null && parsed >= 0) ? parsed : 0;
-      // Legacy rows without a day stamp are stamped «today» by _pickDaily on
-      // the next open; mirror that assumption here.
-      final storedDay =
-          (parts.length > 1 ? int.tryParse(parts[1]) : null) ?? _dayIndex();
-      if (targetIndex > storedDay) epoch += targetIndex - storedDay;
-      final storedSeed = (stateRows.first['last_index'] as num?)?.toInt();
-      if (storedSeed != null && storedSeed > 0) seed = storedSeed;
+      epoch = parsed != null && parsed >= 0 ? parsed : 0;
+      // Treat a legacy bare epoch as stamped today, also for future previews.
+      final stamp = (parts.length > 1 ? int.tryParse(parts[1]) : null) ??
+          (persist ? day : _dayIndex());
+      if (day > stamp) epoch += day - stamp;
+    }
+    if (advance) epoch++;
+    if (persist) {
+      final shown = '$epoch|$day';
+      final values = {'shown_ids': shown, 'last_index': seed};
+      if (state == null) {
+        await db.insert('shuffle_state', {'table_name': table, ...values});
+      } else if (shown != state['shown_ids'] || savedSeed != seed) {
+        await db.update('shuffle_state', values,
+            where: 'table_name = ?', whereArgs: [table]);
+      }
     }
 
-    final deck = _shuffledIds(ids, seed);
-    final pickedId = deck[epoch % deck.length];
-    for (final r in rows) {
-      if ((r['id'] as num).toInt() == pickedId) return r;
-    }
-    return rows.first;
+    final selected = await db.query(table,
+        where: 'id = ?', whereArgs: [deck[epoch % deck.length]], limit: 1);
+    return selected.isEmpty ? null : selected.single;
   }
 
   /// The `zekr` row for the weekday of [day] (Persian week, Saturday first).
   static Future<Map<String, dynamic>?> _zekrFor(
-      Database db, DateTime day) async {
+      DatabaseExecutor db, DateTime day) async {
     const daysFa = [
       'شنبه',
       'یکشنبه',
@@ -257,23 +224,9 @@ class DatabaseHelper {
     return any.isNotEmpty ? any.first : null;
   }
 
-  /// The selection that will be shown on the local day of [day], computed
-  /// read-only (see [_peekDaily]). Returns `null` on failure.
-  static Future<Map<String, dynamic>?> getDailyContentForDay(
-      DateTime day) async {
-    try {
-      final db = await database;
-      return {
-        'verse': await _peekDaily(db, 'verses', day),
-        'hadith': await _peekDaily(db, 'hadiths', day),
-        'nahj': await _peekDaily(db, 'nahj_wisdoms', day),
-        'martyr': await _peekDaily(db, 'martyrs', day),
-        'zekr': await _zekrFor(db, day),
-      };
-    } catch (_) {
-      return null;
-    }
-  }
+  /// Preview without writing rotation state, even for a future date.
+  static Future<Map<String, dynamic>?> getDailyContentForDay(DateTime day) =>
+      _getDailyContentImpl(preview: day);
 
   /// Deterministic seed per table (stable across launches for the same content).
   static int _stableSeed(String table) {
@@ -314,7 +267,7 @@ class DatabaseHelper {
   /// Forces a fresh random pick for every daily slot and returns the new
   /// daily selection. Wired to the «تغییر محتوا» button on the home tab.
   static Future<Map<String, dynamic>?> getDailyContentShuffled() {
-    return _getDailyContentImpl(forceSeed: true);
+    return _getDailyContentImpl(advance: true);
   }
 
   /// Today's selection across all content tables. Returns `null` on failure so
@@ -323,41 +276,53 @@ class DatabaseHelper {
       _getDailyContentImpl();
 
   static Future<Map<String, dynamic>?> _getDailyContentImpl(
-      {bool forceSeed = false}) async {
+      {DateTime? preview, bool advance = false}) async {
     try {
       final db = await database;
 
-      final zekr = await _zekrFor(db, DateTime.now());
-
-      return {
-        'verse': await _pickDaily(db, 'verses', forceSeed: forceSeed),
-        'hadith': await _pickDaily(db, 'hadiths', forceSeed: forceSeed),
-        'nahj': await _pickDaily(db, 'nahj_wisdoms', forceSeed: forceSeed),
-        'martyr': await _pickDaily(db, 'martyrs', forceSeed: forceSeed),
-        'zekr': zekr,
-      };
+      final now = preview ?? DateTime.now();
+      final day = _dayIndex(now);
+      return await db.transaction((txn) async {
+        Future<Map<String, dynamic>?> pick(String table) => _pickDaily(
+              txn,
+              table,
+              day: day,
+              persist: preview == null,
+              advance: advance,
+            );
+        return {
+          'verse': await pick('verses'),
+          'hadith': await pick('hadiths'),
+          'nahj': await pick('nahj_wisdoms'),
+          'martyr': await pick('martyrs'),
+          'zekr': await _zekrFor(txn, now),
+        };
+      });
     } catch (_) {
       return null;
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getAllVerses() =>
-      _all('verses');
+  static Future<List<Map<String, dynamic>>> getAllVerses() => _all('verses');
 
-  static Future<List<Map<String, dynamic>>> getAllHadiths() =>
-      _all('hadiths');
+  static Future<List<Map<String, dynamic>>> getAllHadiths() => _all('hadiths');
 
-  static Future<List<Map<String, dynamic>>> getAllMartyrs() =>
-      _all('martyrs');
+  static Future<List<Map<String, dynamic>>> getAllMartyrs() => _all('martyrs');
 
-  static Future<List<Map<String, dynamic>>> getAllNahj() =>
-      _all('nahj_wisdoms');
+  static Future<List<Map<String, dynamic>>> getAllNahj() async =>
+      (await database).query('nahj_wisdoms', orderBy: 'number');
+
+  static Future<List<Map<String, dynamic>>> oldWisdoms() => _all('nahj_legacy');
+  static Future<List<Map<String, dynamic>>> oldWills() => _all('martyr_legacy');
+
+  static Future<List<Map<String, dynamic>>> getAllZekr() => _all('zekr');
 
   /// Rows for the dhikr counter: title, arabic, benefits, instruction,
   /// source and kind (salawat | dua). The salawat rows come first.
   static Future<List<Map<String, dynamic>>> getAllSalawat() async {
     final db = await database;
-    return db.query('salawat', orderBy: 'kind DESC, id');
+    return db.query('salawat',
+        orderBy: "CASE WHEN kind = 'salawat' THEN 0 ELSE 1 END, id");
   }
 
   static Future<List<Map<String, dynamic>>> _all(String table) async {

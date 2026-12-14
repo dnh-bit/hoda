@@ -1,0 +1,5 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/portion" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#095854" android:textColor="#FFFAE8" android:gravity="center"
+    android:textDirection="rtl" android:padding="10dp" android:textSize="16sp"
+    android:ellipsize="end" android:maxLines="6" android:text="برای دریافت لقمه، هُدا را باز کنید"/>

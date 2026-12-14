@@ -33,9 +33,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   /// 0 = همه, otherwise index+1 into the browsable families.
   int _kindIndex = 0;
 
-  List<ContentStyle> get _kinds => ContentStyle.all
-      .where((ContentStyle s) => s.kind != ContentKind.zekr)
-      .toList(growable: false);
+  List<ContentStyle> get _kinds => ContentStyle.all;
 
   /// Newest bookmark first.
   List<DailyContent> _items(Set<String> uids) {

@@ -47,6 +47,9 @@ class HodaLogo extends StatelessWidget {
       child: ClipOval(
         child: Image.asset(
           'assets/brand/app-profile.png',
+          cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+              .ceil()
+              .clamp(1, 1024),
           width: size,
           height: size,
           fit: BoxFit.cover,

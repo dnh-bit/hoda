@@ -1,3 +1,4 @@
+import 'day_log.dart';
 import 'dart:async';
 import 'dart:typed_data' show Int64List;
 import 'dart:ui' show DartPluginRegistrant;
@@ -14,6 +15,7 @@ import '../models/daily_content.dart';
 import '../models/notification_schedule.dart';
 import '../theme/hoda_theme.dart';
 import '../utils/fa_num.dart';
+import '../utils/notification_text.dart';
 import 'content_repository.dart';
 
 /// Entry point for taps that arrive while the Flutter engine is not running.
@@ -108,6 +110,10 @@ class NotificationService {
 
   /// JSON array of [NotificationSchedule]s.
   static const String _keySchedules = 'hoda_notif_schedules_v2';
+
+  // A user's 08:00 random choice is indistinguishable from the old placeholder.
+  // Only seed defaults for a new installation that hasn't edited its list.
+  static const _keyPlaceholder = 'hoda_notif_placeholder';
 
   /// Global on/off switch that gates every schedule.
   static const String _keyMaster = 'hoda_notif_master_v2';
@@ -325,9 +331,25 @@ class NotificationService {
   /// Replays a tap that started the app (cold start) or that was parked by the
   /// background isolate. Call once from the app bootstrap, after the first
   /// frame, so the shell is already listening.
+  static bool openWidget(String? uid) {
+    if (uid == null || !RegExp(r'^verses:[0-9]+$').hasMatch(uid)) return false;
+    _emitTap('verse|verse|$uid');
+    return true;
+  }
+
   static Future<void> handleAppLaunchTap() async {
+    DayLog.bridge.setMethodCallHandler((call) async {
+      if (call.method == 'open') openWidget(call.arguments as String?);
+    });
+    String? widget;
+    try {
+      widget = await DayLog.bridge.invokeMethod<String>('launch');
+    } catch (_) {}
+
     await _guard('handleAppLaunchTap', () async {
-      await _ensureReady();
+      // Replaying a tap needs the plugin, but no timezone tables. A plugin
+      // failure must still allow the parked payload to be consumed.
+      await _guard('ensurePlugin(launch)', _ensurePlugin);
       String? payload;
       try {
         final details = await _plugin.getNotificationAppLaunchDetails();
@@ -340,8 +362,9 @@ class NotificationService {
 
       // A parked background tap wins only when the cold start itself did not
       // carry a payload (the launch details are the fresher signal).
-      payload ??= await _takePendingTap();
-      if (payload != null) _emitTap(payload);
+      final parked = await _takePendingTap();
+      if (payload == null || payload.trim().isEmpty) payload = parked;
+      if (!openWidget(widget) && payload != null) _emitTap(payload);
     });
   }
 
@@ -423,6 +446,7 @@ class NotificationService {
       // A user who had the daily notification on keeps it on; a fresh install
       // starts with the master switch off and one ready-made 08:00 schedule.
       await prefs.setBool(_keyMaster, hadLegacy && enabled);
+      await prefs.setBool(_keyPlaceholder, !hadLegacy);
       for (final key in <String>[
         _legacyKeyEnabled,
         _legacyKeyHour,
@@ -447,6 +471,7 @@ class NotificationService {
         _keySchedules,
         NotificationSchedule.encodeList(list),
       );
+      await prefs.remove(_keyPlaceholder);
     } catch (error) {
       _lastPluginError = 'writeSchedules → $error';
       debugPrint('NotificationService: saving schedules failed → $error');
@@ -474,31 +499,22 @@ class NotificationService {
   /// enabled, so one tap gives a complete day of reminders. Users can then
   /// edit or disable each slot individually in the settings screen.
   static Future<Map<String, dynamic>> setMasterEnabled(bool enabled) async {
+    // Migrate first so a legacy value cannot override an explicit off.
+    await isMasterEnabled();
     if (!enabled) {
       await _writeMaster(false);
-      await cancelAllHoda();
-      return scheduleStatus();
+      return scheduleAll();
     }
 
     final granted = await ensurePermission();
     if (!granted) {
       await _writeMaster(false);
-      await cancelAllHoda();
-      return scheduleStatus();
+      return scheduleAll();
     }
 
-    // Seed the defaults for a fresh setup. Two cases count as «fresh»:
-    //  - an empty list, or
-    //  - the single 08:00 «random» placeholder that the 0.0.x legacy
-    //    migration creates on first run (user never configured anything).
-    // A list the user actually configured is respected untouched.
     final existing = await schedules();
-    final bool isFreshSetup = existing.isEmpty ||
-        (existing.length == 1 &&
-            existing.first.hour == 8 &&
-            existing.first.minute == 0 &&
-            existing.first.type == 'random');
-    if (isFreshSetup) {
+    final prefs = await SharedPreferences.getInstance();
+    if (existing.isEmpty || prefs.getBool(_keyPlaceholder) == true) {
       await _writeSchedules(NotificationSchedule.sorted(_defaultSchedules()));
     }
 
@@ -509,10 +525,14 @@ class NotificationService {
   /// The four pre-installed daily notifications:
   /// 07:00 آیه روز، 10:00 حدیث روز، 13:00 حکمت روز، 16:00 وصیت شهید.
   static List<NotificationSchedule> _defaultSchedules() => const [
-        NotificationSchedule(id: 0, enabled: true, hour: 7, minute: 0, type: 'verse'),
-        NotificationSchedule(id: 1, enabled: true, hour: 10, minute: 0, type: 'hadith'),
-        NotificationSchedule(id: 2, enabled: true, hour: 13, minute: 0, type: 'nahj'),
-        NotificationSchedule(id: 3, enabled: true, hour: 16, minute: 0, type: 'martyr'),
+        NotificationSchedule(
+            id: 0, enabled: true, hour: 7, minute: 0, type: 'verse'),
+        NotificationSchedule(
+            id: 1, enabled: true, hour: 10, minute: 0, type: 'hadith'),
+        NotificationSchedule(
+            id: 2, enabled: true, hour: 13, minute: 0, type: 'nahj'),
+        NotificationSchedule(
+            id: 3, enabled: true, hour: 16, minute: 0, type: 'martyr'),
       ];
 
   /// Adds or replaces the schedule with [schedule]'s id and re-arms.
@@ -533,16 +553,15 @@ class NotificationService {
     return scheduleAll(interactive: true);
   }
 
-  /// Drops the schedule with [id], cancelling its alarm first.
+  /// Drops the schedule with [id] and rebuilds the queue.
   static Future<Map<String, dynamic>> remove(int id) async {
     final list = List<NotificationSchedule>.of(await schedules())
       ..removeWhere((s) => s.id == id);
     await _writeSchedules(NotificationSchedule.sorted(list));
-    for (final pluginId in NotificationSchedule.idsForSlot(id)) {
-      await _guard('cancel($pluginId)', () => _plugin.cancel(pluginId));
-    }
     return scheduleAll();
   }
+
+  static Future<void> _queue = Future<void>.value();
 
   /// Cancels every Hoda schedule and re-arms the enabled ones.
   ///
@@ -551,16 +570,30 @@ class NotificationService {
   /// screen, so it must never happen during a silent boot re-arm).
   static Future<Map<String, dynamic>> scheduleAll({
     bool interactive = false,
-  }) async {
-    await _ensureReady();
+  }) {
+    return _enqueue(() async {
+      await _rebuild(interactive);
+      // A following restore must not cancel IDs mid-diagnostics.
+      return scheduleStatus();
+    });
+  }
+
+  static Future<T> _enqueue<T>(Future<T> Function() work) {
+    // A restore, a shuffle and a settings change can overlap. Finish one
+    // cancel/arm pass before the next reads the latest preferences.
+    final pass = _queue.then((_) => work());
+    _queue = pass.then<void>((_) {}, onError: (Object _) {});
+    return pass;
+  }
+
+  static Future<void> _rebuild(bool interactive) async {
     await cancelAllHoda();
 
     final master = await isMasterEnabled();
     final list = await schedules();
     final enabled = list.where((s) => s.enabled).toList();
-    if (!master || enabled.isEmpty) return scheduleStatus();
-
-    if (!await hasSystemPermission()) return scheduleStatus();
+    if (!master || enabled.isEmpty) return;
+    if (!await hasSystemPermission() || !await _ensureReady()) return;
 
     if (interactive && !await canScheduleExact()) {
       await requestExactAlarmPermission();
@@ -572,7 +605,6 @@ class NotificationService {
     for (final schedule in enabled) {
       await _armSchedule(schedule, exact: exact, dayCache: dayCache);
     }
-    return scheduleStatus();
   }
 
   /// Cancels every id the five schedule slots may own (legacy 1000..1004 and
@@ -587,10 +619,21 @@ class NotificationService {
   static Future<void> cancelAllHoda() async {
     if (!await _guard('ensurePlugin(cancel)', _ensurePlugin)) return;
 
+    // Avoid 155 serial plugin writes on every launch with no schedules.
+    // Rebuild known IDs if the queue cannot be inspected.
+    Set<int>? pending;
+    try {
+      pending = (await _plugin.pendingNotificationRequests())
+          .map((item) => item.id)
+          .toSet();
+    } catch (_) {
+      // Fall back to the full set below.
+    }
     var allOk = true;
     for (var slot = 0; slot < NotificationSchedule.maxCount; slot++) {
       // Legacy repeating id (≤0.2.0+20) plus every per-day id of the slot.
       for (final pluginId in NotificationSchedule.idsForSlot(slot)) {
+        if (pending != null && !pending.contains(pluginId)) continue;
         final ok = await _guard(
           'cancel($pluginId)',
           () => _plugin.cancel(pluginId),
@@ -611,13 +654,11 @@ class NotificationService {
   /// with today's content.
   static Future<void> restoreSchedule() async {
     try {
-      if (!await isMasterEnabled()) return;
-      if (!await hasSystemPermission()) {
-        // Permission was revoked from system settings; leave the prefs alone so
-        // the settings screen can explain the situation to the user.
-        return;
-      }
-      await scheduleAll();
+      // Clear pre-rendered legacy bodies even if notifications are now
+      // disabled. A subsequent grant must not revive a stale link.
+      // The settings diagnostics also load timezone data. Startup does
+      // not display them, so skip that work while preserving cancellation.
+      await _enqueue(() => _rebuild(false));
     } catch (_) {
       // Never let notification plumbing break app start-up.
     }
@@ -650,8 +691,8 @@ class NotificationService {
     }
   }
 
-  static AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
-      .resolvePlatformSpecificImplementation<
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
 
   /// Whether the OS currently lets us schedule *exact* alarms.
@@ -757,15 +798,6 @@ class NotificationService {
     return DateTime(now.year, now.month, now.day + 1, time.hour, time.minute);
   }
 
-  /// The same instant expressed in the timezone package's local location.
-  ///
-  /// [tz.TZDateTime.from] preserves the absolute instant, so the first fire is
-  /// correct even if zone resolution had to fall back to a zone with a
-  /// different offset; only the daily repeat depends on the zone being right.
-  static tz.TZDateTime _nextInstanceOf(TimeOfDay time, {DateTime? from}) {
-    return tz.TZDateTime.from(_nextLocalInstanceOf(time, from: from), tz.local);
-  }
-
   // ---------------- plugin plumbing ----------------
 
   /// Runs a plugin call that must never crash the UI.
@@ -800,9 +832,15 @@ class NotificationService {
     }
   }
 
-  static Future<void> _ensurePlugin() async {
-    if (_pluginReady) return;
+  static Future<void>? _starting;
 
+  static Future<void> _ensurePlugin() {
+    if (_pluginReady) return Future.value();
+    return _starting ??=
+        _initializePlugin().whenComplete(() => _starting = null);
+  }
+
+  static Future<void> _initializePlugin() async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosInit = DarwinInitializationSettings(
       requestAlertPermission: true,
@@ -1030,8 +1068,8 @@ class NotificationService {
         return firstOk;
       }
 
-      final dayKey = DateTime(local.year, local.month, local.day)
-          .millisecondsSinceEpoch;
+      final dayKey =
+          DateTime(local.year, local.month, local.day).millisecondsSinceEpoch;
       HodaContent? content = cache[dayKey];
       if (content == null) {
         try {
@@ -1104,7 +1142,7 @@ class NotificationService {
   /// Returns false when the plugin refused, so the UI can say so instead of
   /// claiming success. Uses the same styled path as the scheduled ones.
   static Future<bool> showTestNotification(String type) async {
-    await _ensureReady();
+    if (!await ensurePermission() || !await _ensureReady()) return false;
     final message = await _message(type);
     const suffix = '(تست)';
     return _guard(
@@ -1113,7 +1151,7 @@ class NotificationService {
         _testNotificationId,
         _rtl('${message.title} $suffix'),
         message.body,
-        _details(message, titleSuffix: suffix),
+        _details(message, reminder: true, titleSuffix: suffix),
         payload: _payloadFor(type, message.resolvedType, message.uid),
       ),
     );
@@ -1122,7 +1160,7 @@ class NotificationService {
   /// Instant sample of what [schedule] will look like, on the low-importance
   /// «یادآوری‌ها» channel so a burst of previews cannot become annoying.
   static Future<bool> showPreview(NotificationSchedule schedule) async {
-    await _ensureReady();
+    if (!await ensurePermission() || !await _ensureReady()) return false;
     final message = await _message(schedule.type, variant: schedule.id);
     final suffix = '(پیش‌نمایش ${schedule.timeLabelFa})';
     return _guard(
@@ -1183,11 +1221,6 @@ class NotificationService {
       debugPrint('NotificationService: cannot read pending queue → $e');
     }
 
-    // When the queue is unreadable we cannot prove the alarms are armed, but
-    // the prefs say they should be — show the expected fire times rather than a
-    // scary «not registered», and let the summary explain the uncertainty.
-    final assumeArmed = master && notificationsAllowed && !queueReadable;
-
     final now = DateTime.now();
     DateTime? soonest;
     var armedCount = 0;
@@ -1195,7 +1228,8 @@ class NotificationService {
 
     for (final schedule in list) {
       final armed = schedule.allNotificationIds.any(armedIds.contains);
-      final active = master && schedule.enabled && (armed || assumeArmed);
+      final active =
+          master && notificationsAllowed && schedule.enabled && armed;
       if (active) armedCount++;
       final next =
           active ? _nextLocalInstanceOf(schedule.time, from: now) : null;
@@ -1279,8 +1313,7 @@ class NotificationService {
         : 'زمان‌بندی تقریبی — ممکن است با کمی تأخیر برسد';
     final countLabel = '${FaNum.number(enabledCount)} اعلان فعال';
     if (!queueReadable) {
-      return '$countLabel؛ فهرست زمان‌بندی‌های سیستم خوانده نشد، '
-          'اما اعلان بعدی روی ${nextLabel ?? '—'} تنظیم است ($precision).';
+      return 'فهرست زمان‌بندی‌های سیستم خوانده نشد. ثبت اعلان‌ها تأیید نشد.';
     }
     if (armedCount == 0 || nextLabel == null) {
       return 'اعلان‌ها روشن‌اند اما در سیستم ثبت نشده؛ '
@@ -1308,8 +1341,7 @@ class NotificationService {
 
   /// Builds the notification text for [requestedType].
   ///
-  /// [variant] shifts the `random` rotation so five «تصادفی» schedules on the
-  /// same day pick five different items instead of repeating one.
+  /// [variant] shifts the `random` rotation across the four available categories.
   ///
   /// The result carries the picked item's [DailyContent.uid] so the payload can
   /// point a tap at that exact card; see [_armSchedule] for why the pick made
@@ -1332,25 +1364,19 @@ class NotificationService {
       final item = picked.value;
       // Notification texts prefer the dedicated short excerpt (martyr wills
       // carry one in `notif_excerpt`); the full text stays behind the tap.
-      final bodyText =
-          (item.notifPersian?.trim().isNotEmpty ?? false)
-              ? item.notifPersian!.trim()
-              : item.persian.trim();
-      final arabic = item.hasArabic ? _clip(item.arabic.trim(), 200) : '';
-      final persian = bodyText.isNotEmpty ? _clip(bodyText, 240) : '';
+      // Check both the new asset and already-installed databases. No
+      // wholesale re-copy is needed, so shuffle state and row IDs survive.
+      final bodyText = NotificationText.body(item.notifPersian, item.persian);
+      final arabic = _clip(NotificationText.field(item.arabic), 200);
+      final persian = _clip(bodyText, 240);
       if (arabic.isEmpty && persian.isEmpty) return _fallbackMessage;
-      // Third line of the card: «بقره ۲۵۵», «الکافی», the martyr's name…
-      final source = item.hasSource ? _clip(item.source.trim(), 90) : '';
-
-      final plainTitle = item.title.trim().isEmpty
-          ? _fallbackTitleFa
-          : '$_appNameFa 🌿 — ${item.title.trim()}';
-
-      // Heads-up ticker label: the item's own title, or the type's short
-      // Persian label when the row has none.
-      final tickerLabel = item.title.trim().isEmpty
+      final source = _clip(NotificationText.field(item.source), 90);
+      final title = NotificationText.field(item.title);
+      final plainTitle =
+          title.isEmpty ? _fallbackTitleFa : '$_appNameFa 🌿 — $title';
+      final tickerLabel = title.isEmpty
           ? NotificationSchedule.shortLabelForType(picked.key)
-          : item.title.trim();
+          : title;
 
       // Plain body for the collapsed line and for iOS. Each line is wrapped on
       // its own: `\n` ends a bidi paragraph, which would drop a single wrapper
@@ -1393,9 +1419,9 @@ class NotificationService {
   /// what ends up in the payload and therefore drives tab routing.
   ///
   /// `random` picks a *different type* every day (rotating through the type
-  /// list by day-of-year + variant), so the daily notification doesn't always
+  /// list by calendar day + variant), so the daily notification doesn't always
   /// show the same category. The concrete item within the type still rotates
-  /// daily via [DatabaseHelper.getDailyContent]'s day-of-year index.
+  /// daily via [DatabaseHelper.getDailyContent]'s day index.
   static MapEntry<String, DailyContent>? _select(
     HodaContent content,
     String type, {
@@ -1412,10 +1438,10 @@ class NotificationService {
     }
     if (typed.isEmpty) return null;
     final now = day ?? DateTime.now();
-    final dayOfYear = DateTime(now.year, now.month, now.day)
-        .difference(DateTime(now.year, 1, 1))
+    final dayNumber = DateTime.utc(now.year, now.month, now.day)
+        .difference(DateTime.utc(1970))
         .inDays;
-    return typed[(dayOfYear + variant) % typed.length];
+    return typed[(dayNumber + variant) % typed.length];
   }
 
   /// Today's items in a fixed order, each tagged with its content type.

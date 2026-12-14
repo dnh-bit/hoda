@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +11,11 @@ import 'services/theme_controller.dart';
 import 'utils/app_error.dart';
 
 Future<void> main() async {
+  // Flutter bindings and runApp must live in the same zone.
+  await runZonedGuarded(_start, AppError.record);
+}
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Surface build errors as readable text instead of a gray box.
@@ -44,27 +48,17 @@ Future<void> main() async {
     return true;
   };
 
-  await runZonedGuarded(() async {
-    // Three tiny preference reads; all of them are needed for the very first
-    // frame to be correct (theme, reader size, bookmark icons).
-    await ThemeController.load();
-    await ReaderSettings.ensureLoaded();
-    await FavoritesStore.ensureLoaded();
-    runApp(const HodaApp());
+  // Three tiny preference reads; all of them are needed for the very first
+  // frame to be correct (theme, reader size, bookmark icons).
+  await ThemeController.load();
+  await ReaderSettings.ensureLoaded();
+  await FavoritesStore.ensureLoaded();
+  runApp(const HodaApp());
 
-    // Re-arm every enabled daily notification after a reboot, an app update or
-    // a force-stop (AlarmManager drops alarms in all three cases). Deliberately
-    // not awaited so it never delays the first frame; it swallows its own
-    // errors internally.
-    unawaited(NotificationService.restoreSchedule());
-
-    // Cold start from a notification tap: replay the payload once the shell is
-    // mounted and listening, so it can switch to the matching tab. Also drains
-    // a tap that the background isolate parked while the app was dead.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(NotificationService.handleAppLaunchTap());
-    });
-  }, (error, stack) {
-    AppError.record(error, stack);
+  // Cold start from a notification tap: replay the payload once the shell is
+  // mounted and listening, so it can switch to the matching tab. Also drains
+  // a tap that the background isolate parked while the app was dead.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(NotificationService.handleAppLaunchTap());
   });
 }

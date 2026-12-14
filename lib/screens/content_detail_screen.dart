@@ -1,3 +1,4 @@
+import 'picture_card.dart';
 import 'package:flutter/material.dart';
 
 import '../models/daily_content.dart';
@@ -107,6 +108,15 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                               ),
                             ),
                           ],
+                          if (content.uid?.startsWith('verses:') == true ||
+                              content.uid?.startsWith('nahj_wisdoms:') == true)
+                            OutlinedButton.icon(
+                                icon: const Icon(Icons.image_outlined),
+                                label: const Text('ساخت کارت تصویری'),
+                                onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                        builder: (_) => PictureCard(content)))),
                           if (content.hasNote) ...<Widget>[
                             const SizedBox(height: 14),
                             Reveal(
@@ -530,7 +540,7 @@ class _NoteCard extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: SelectableText(
               text.trim(),
               style: theme.textTheme.bodyMedium,
             ),
@@ -779,8 +789,9 @@ class _ReaderSheet extends StatelessWidget {
                   children: <Widget>[
                     IconButton(
                       tooltip: 'کوچک‌تر',
-                      onPressed:
-                          ReaderSettings.canShrink ? ReaderSettings.shrink : null,
+                      onPressed: ReaderSettings.canShrink
+                          ? ReaderSettings.shrink
+                          : null,
                       icon: const Icon(Icons.remove_circle_outline),
                     ),
                     Expanded(

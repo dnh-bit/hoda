@@ -34,9 +34,7 @@ class DayLog {
       'day': key(day),
       'label': JalaliDate.dateFa(day),
       'uid': item.uid!,
-      'text': text.runes.length > 110
-          ? '${String.fromCharCodes(text.runes.take(109))}…'
-          : text
+      'text': text, // The launcher knows its own width and font scale.
     };
   }
 

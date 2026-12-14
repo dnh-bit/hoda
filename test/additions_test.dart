@@ -50,6 +50,18 @@ void main() {
     expect(await DayLog.read(days.first), all.dailyItems.map((e) => e.uid));
     expect(await DayLog.read(days.last), isEmpty);
   });
+  test(
+      'launcher receives the complete verse before fitting the available width',
+      () {
+    final body = 'متن بلند و کامل ' * 25;
+    final row = DayLog.entry(
+        DateTime(2026, 1, 1),
+        HodaContent(
+            dailyVerse:
+                DailyContent(uid: 'verses:15', title: 'آیه', persian: body)));
+    expect(row!['text'], body.trim());
+    expect(row['uid'], 'verses:15');
+  });
   test('widget date, validated warm UID and cold launch replay', () async {
     final row = DayLog.entry(DateTime(2026, 1, 1), all)!;
     expect(row['day'], '2026-01-01');

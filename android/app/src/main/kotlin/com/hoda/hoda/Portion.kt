@@ -6,6 +6,12 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
+import android.text.TextPaint
+import android.util.TypedValue
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -13,6 +19,11 @@ import java.util.Locale
 
 class Portion : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        refresh(context)
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager,
+            appWidgetId: Int, newOptions: Bundle) {
         refresh(context)
     }
 
@@ -45,20 +56,67 @@ class Portion : AppWidgetProvider() {
             if (ids.isEmpty()) return false
             val prefs = context.getSharedPreferences("portion", 0)
             val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-            val uid = prefs.getString(day + "uid", null)
-            // Always show an absolute date, even if the launcher misses midnight.
-            val body = if (uid == null) "برای دریافت لقمه، هُدا را باز کنید"
-                else prefs.getString(day + "label", day) + "\n" + prefs.getString(day + "text", "")
+            val text = prefs.getString(day + "text", null).orEmpty().trim()
+            val uid = prefs.getString(day + "uid", null)?.takeIf {
+                it.matches(Regex("verses:[0-9]+")) && text.isNotBlank()
+            }
+            val date = prefs.getString(day + "label", null) ?: day
+            for (id in ids) {
+                val options = manager.getAppWidgetOptions(id)
+                // Both minima are safe across launcher orientation changes.
+                val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 210)
+                val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+                manager.updateAppWidget(id, render(context, width, height, uid, date, text))
+            }
+            return true
+        }
+
+        internal fun render(context: Context, width: Int, height: Int, uid: String?,
+                            date: String, text: String): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.portion)
-            views.setTextViewText(R.id.portion, body)
+            val metrics = context.resources.displayMetrics
+            val dp = metrics.density
+            val roomy = height >= 166 && width >= 260
+            val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                if (roomy) 17f else 14f, metrics).coerceAtMost(dp * (if (roomy) 23f else 19f))
+            val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = size }
+            val available = ((width - 36) * dp).toInt().coerceAtLeast(1)
+            fun fits(value: String): Boolean {
+                val layout = StaticLayout.Builder.obtain(value, 0, value.length, paint, available)
+                    .setTextDirection(TextDirectionHeuristics.RTL)
+                    .setIncludePad(false).setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE).build()
+                return layout.height <= (height - 67) * dp
+            }
+            val body = if (uid == null) "هُدا را باز کنید" else excerpt(text, ::fits)
+            // Absolute date remains visible even if midnight updates are delayed.
+            val label = if (uid == null) "آیهٔ قرآن" else "آیه  ·  $date"
+            views.setTextViewText(R.id.portion_date, label)
+            views.setTextViewTextSize(R.id.portion_body, TypedValue.COMPLEX_UNIT_PX, size)
+            views.setTextViewText(R.id.portion_body, body)
             val open = Intent(context, MainActivity::class.java).setAction(OPEN)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra("verse", uid)
             val tap = PendingIntent.getActivity(context, uid?.hashCode() ?: 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.portion, tap)
-            manager.updateAppWidget(ids, views)
-            return true
+            return views
+        }
+
+        internal fun excerpt(text: String, fits: (String) -> Boolean): String {
+            // Older caches may already end in a sliced word.
+            val clean = if (text.endsWith("…")) text.substringBeforeLast(' ', "") else text
+            if (clean == text && fits(text)) return text
+            var sentence = ""
+            var words = ""
+            for (match in Regex("""\S+""").findAll(clean)) {
+                val prefix = clean.substring(0, match.range.last + 1)
+                val candidate = "$prefix …"
+                if (!fits(candidate)) break
+                if (prefix.last() in ".؟!") sentence = candidate
+                words = candidate
+            }
+            return sentence.ifEmpty { words.ifEmpty { "متن آیه" } }
         }
     }
 }

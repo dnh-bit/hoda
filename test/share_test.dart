@@ -16,7 +16,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late DailyContent wisdom, short, long;
+  late DailyContent wisdom, short, long, verse;
   const dir = String.fromEnvironment('HODA_QA_DIR');
   const screen = ValueKey('qa-screen');
   Future<void> capture(WidgetTester t, String name) async {
@@ -49,6 +49,9 @@ void main() {
         ContentRepository.nahjFrom((await db.query('nahj_wisdoms',
                 where: 'reference_number=?', whereArgs: [n]))
             .single);
+    verse = ContentRepository.verseFrom(
+        (await db.query("verses", where: "id=12")).single,
+        title: "آیهٔ قرآن");
     wisdom = await get(38);
     short = await get(1);
     long = await get(147);
@@ -99,7 +102,8 @@ void main() {
     for (final (name, item, fa) in [
       ('hoda-38', wisdom, false),
       ('hoda-38-fa', wisdom, true),
-      ('hoda-1', short, false)
+      ('hoda-1', short, false),
+      ('hoda-verse', verse, false)
     ]) {
       final png = await PictureCard.render(item, onlyPersian: fa);
       final codec = await ui.instantiateImageCodec(png);
@@ -221,6 +225,7 @@ void main() {
     await t.tap(find.text('پیش‌نمایش تصویر'));
     await t.pump();
     await ready(t);
+    await capture(t, 'long-147');
     expect(find.textContaining('بلند است'), findsOneWidget);
     await t.tap(find.text('اشتراک متن'));
     await t.pump();

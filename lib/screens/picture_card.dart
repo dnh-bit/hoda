@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/daily_content.dart';
 import '../services/day_log.dart';
 import '../utils/content_actions.dart';
+import '../utils/fa_num.dart';
 
 Future<void> _send(BuildContext context, DailyContent item,
     [Uint8List? png]) async {
@@ -56,18 +57,18 @@ class PictureCard extends StatefulWidget {
   static List<(String, double, bool)> lines(DailyContent item,
           {bool onlyPersian = false}) =>
       [
-        (item.title, 38.0, false),
-        if (!onlyPersian) (item.arabic, 56.0, true),
+        (item.title, 46.0, false),
+        if (!onlyPersian) (item.arabic, 58.0, true),
         (
           item.hasPersian ? item.persian : 'مفهوم • ${item.tafsir!}',
-          43.0,
+          46.0,
           false
         ),
         if (item.translationCredit != null)
-          (item.translationCredit!, 34.0, false),
+          (item.translationCredit!, 38.0, false),
         (
           item.hasSource ? 'منبع • ${item.source}' : 'منبع ثبت نشده است',
-          34.0,
+          38.0,
           false
         ),
       ];
@@ -78,10 +79,12 @@ class PictureCard extends StatefulWidget {
       throw StateError('missing text');
     }
     const green = Color(0xff005d54);
-    const gold = Color(0xffb89c54);
+    const gold = Color(0xffcfac62);
+    const pine = Color(0xff073d39);
+    const paper = Color(0xfffffaed);
     final painters = <TextPainter>[];
     TextPainter paragraph(String text, double size, bool arabic,
-        {double width = 900}) {
+        {double width = 884, Color? color, bool center = false}) {
       final p = TextPainter(
           text: TextSpan(
               text: text,
@@ -89,23 +92,36 @@ class PictureCard extends StatefulWidget {
                   fontFamily: arabic ? 'Amiri' : 'Vazirmatn',
                   fontSize: size,
                   height: arabic ? 1.85 : 1.65,
-                  color: arabic ? green : const Color(0xff17383a))),
+                  color: color ?? (arabic ? green : const Color(0xff17383a)))),
           textDirection: TextDirection.rtl,
-          textAlign: TextAlign.right);
+          textAlign: center ? TextAlign.center : TextAlign.right);
       painters.add(p);
       return p..layout(minWidth: width, maxWidth: width);
     }
 
     ui.Image? logo;
     try {
-      final blocks = [
-        for (final (text, size, ar) in lines(item, onlyPersian: onlyPersian))
-          paragraph(text, size, ar)
-      ];
-      final name = paragraph('هُدا؛ همراه معنوی روزانه', 40, false, width: 728);
-      final motto = paragraph('هر روز یک لقمهٔ معنوی', 34, false, width: 728);
-      final footer = blocks.fold<double>(74, (y, p) => y + p.height + 32);
-      final height = (footer + 38 + name.height + motto.height + 80).ceil();
+      final parts = lines(item, onlyPersian: onlyPersian);
+      final title = paragraph(
+          FaNum.digits(parts.first.$1), parts.first.$2, false,
+          width: 720, color: paper, center: true);
+      final ar = onlyPersian ? null : paragraph(item.arabic, 58, true);
+      final fa = paragraph(parts[onlyPersian ? 1 : 2].$1, 46, false);
+      final source =
+          paragraph(FaNum.digits(parts.last.$1), 38, false, color: green);
+      final credit = item.translationCredit == null
+          ? null
+          : paragraph(item.translationCredit!, 38, false,
+              color: const Color(0xff715730));
+      final name = paragraph('هُدا؛ همراه معنوی روزانه', 40, false,
+          width: 728, color: paper);
+      final motto = paragraph('هر روز یک لقمهٔ معنوی', 34, false,
+          width: 728, color: const Color(0xffffda90));
+      final head = title.height + 108;
+      final faTop = head + 66 + (ar == null ? 0 : ar.height + 78);
+      final meta = faTop + fa.height + 68;
+      final footer = meta + source.height + (credit?.height ?? 0) + 58;
+      final height = (footer + 244).ceil();
       if (height > 4096) throw RangeError('long');
 
       final data = await rootBundle.load('assets/brand/app-profile.png');
@@ -118,26 +134,64 @@ class PictureCard extends StatefulWidget {
       }
       final rec = ui.PictureRecorder();
       final canvas = Canvas(rec);
-      canvas.drawColor(const Color(0xfffffbef), BlendMode.src);
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(28, 28, 1024, height - 56.0),
-              const Radius.circular(40)),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5
-            ..color = gold);
-      double y = 74;
-      for (final p in blocks) {
-        p.paint(canvas, Offset(90, y));
-        y += p.height + 32;
+      canvas.drawColor(pine, BlendMode.src);
+      final pen = Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5;
+      void star(double x, double y, double radius, {bool faint = false}) {
+        canvas.save();
+        canvas.translate(x, y);
+        final paint = faint
+            ? (Paint()
+              ..color = gold.withOpacity(.22)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2)
+            : pen;
+        for (int i = 0; i < 2; i++) {
+          canvas.drawRect(
+              Rect.fromCenter(
+                  center: Offset.zero,
+                  width: radius * 1.414,
+                  height: radius * 1.414),
+              paint);
+          canvas.rotate(.7853981634);
+        }
+        canvas.drawCircle(Offset.zero, radius * .39, paint);
+        canvas.restore();
       }
-      canvas.drawLine(
-          Offset(90, footer),
-          Offset(990, footer),
-          Paint()
-            ..color = gold
-            ..strokeWidth = 3);
-      final badge = Rect.fromLTWH(854, footer + 35, 136, 136);
+
+      for (final x in [0.0, 1080.0]) {
+        for (final y in [0.0, head, footer, height.toDouble()]) {
+          star(x, y, 124, faint: true);
+          star(x, y, 78, faint: true);
+        }
+      }
+      title.paint(canvas, const Offset(180, 54));
+      star(116, head / 2, 35);
+      star(964, head / 2, 35);
+      final page = RRect.fromRectAndRadius(
+          Rect.fromLTRB(38, head, 1042, footer), const Radius.circular(46));
+      canvas.drawRRect(page, Paint()..color = paper);
+      canvas.drawRRect(page.deflate(13), pen);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(21, 21, 1038, height - 42.0),
+              const Radius.circular(52)),
+          pen);
+      if (ar != null) {
+        ar.paint(canvas, Offset(98, head + 66));
+        final y = faTop - 39;
+        canvas.drawLine(Offset(322, y), Offset(501, y), pen);
+        star(540, y, 20);
+        canvas.drawLine(Offset(579, y), Offset(758, y), pen);
+      }
+      fa.paint(canvas, Offset(98, faTop));
+      canvas.drawLine(Offset(98, meta - 33), Offset(982, meta - 33), pen);
+      source.paint(canvas, Offset(98, meta));
+      credit?.paint(canvas, Offset(98, meta + source.height));
+      final badge = Rect.fromLTWH(854, footer + 46, 136, 136);
+      canvas.drawOval(badge.inflate(7), pen);
+      canvas.drawOval(badge, Paint()..color = paper);
       canvas.save();
       canvas.clipPath(Path()..addOval(badge));
       canvas.drawImageRect(
@@ -146,8 +200,8 @@ class PictureCard extends StatefulWidget {
           badge,
           Paint()..filterQuality = FilterQuality.high);
       canvas.restore();
-      name.paint(canvas, Offset(90, footer + 38));
-      motto.paint(canvas, Offset(90, footer + 38 + name.height));
+      name.paint(canvas, Offset(90, footer + 51));
+      motto.paint(canvas, Offset(90, footer + 51 + name.height));
       final pic = rec.endRecording();
       try {
         final img = await pic.toImage(1080, height);

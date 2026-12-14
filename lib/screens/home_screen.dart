@@ -25,7 +25,7 @@ import 'salawat_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 
-/// App shell: owns the navigation (خانه، آیات، حدیث، وصایا، حکمت، ذکر) and the
+/// App shell: owns the navigation (خانه، آیات، حدیث، حکمت، وصایا، ذکر) and the
 /// loaded content snapshot.
 ///
 /// The salawat tally lives in [SalawatStore]; it is shown as a compact badge in
@@ -54,8 +54,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const int tabHome = 0;
   static const int tabVerses = 1;
   static const int tabHadiths = 2;
-  static const int tabMartyrs = 3;
-  static const int tabNahj = 4;
+  static const int tabMartyrs = 4;
+  static const int tabNahj = 3;
   static const int tabCounter = 5;
 
   /// Notification payload type -> tab. Anything missing (including `random`
@@ -384,10 +384,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 'آیه‌ای یافت نشد', ContentStyle.verse),
             _collection(tabHadiths, 'hadiths', 'احادیث معصومین (ع)',
                 'حدیثی یافت نشد', ContentStyle.hadith),
-            _collection(tabMartyrs, 'martyrs', 'وصایای شهدا', 'وصیتی یافت نشد',
-                ContentStyle.martyr),
             _collection(tabNahj, 'nahj_wisdoms', 'حکمت‌های نهج‌البلاغه',
                 'حکمتی یافت نشد', ContentStyle.nahj),
+            _collection(tabMartyrs, 'martyrs', 'وصایای شهدا', 'وصیتی یافت نشد',
+                ContentStyle.martyr),
             _tab(tabCounter, () => const SalawatCounterView()),
           ],
         ),
@@ -415,16 +415,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             color: ContentStyle.hadith.colorOf(context),
           ),
           HodaNavItem(
-            icon: ContentStyle.martyr.iconOutlined,
-            activeIcon: ContentStyle.martyr.icon,
-            label: 'وصایا',
-            color: ContentStyle.martyr.colorOf(context),
-          ),
-          HodaNavItem(
             icon: ContentStyle.nahj.iconOutlined,
             activeIcon: ContentStyle.nahj.icon,
             label: 'حکمت',
             color: ContentStyle.nahj.colorOf(context),
+          ),
+          HodaNavItem(
+            icon: ContentStyle.martyr.iconOutlined,
+            activeIcon: ContentStyle.martyr.icon,
+            label: 'وصایا',
+            color: ContentStyle.martyr.colorOf(context),
           ),
           const HodaNavItem(
             icon: Icons.touch_app_outlined,

@@ -19,6 +19,8 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    testOptions.unitTests.includeAndroidResources = true
+
     compileOptions {
         // flutter_local_notifications uses java.time on Android 6 and 7.
         coreLibraryDesugaringEnabled true
@@ -54,8 +56,8 @@ android {
         def patchDigits = vParts[2].replaceAll('[^0-9].*\$', '')
         versionCode = (vParts[0] + vParts[1] + patchDigits).toInteger()
         // Only this preview needs an in-place upgrade from the first 0.2.2 APK.
-        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '23') {
-            versionCode = 23
+        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '24') {
+            versionCode = 24
         }
     }
 
@@ -89,6 +91,8 @@ android {
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.12.2'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.2'
 }
 

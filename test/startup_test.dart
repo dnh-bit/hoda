@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
+import 'package:hoda/services/theme_controller.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -60,6 +63,35 @@ void main() {
   testWidgets(
       'home displays daily cards immediately, then loads tabs, search and saved rows offline',
       (tester) async {
+    const output = String.fromEnvironment('HODA_QA_DIR');
+    const screen = ValueKey('qa-screen');
+    Future<void> capture(WidgetTester t, String name) async {
+      if (output.isEmpty) return;
+      final boundary =
+          t.renderObject<RenderRepaintBoundary>(find.byKey(screen));
+      await t.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2);
+        try {
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File('$output/$name.png')
+              .writeAsBytes(Uint8List.sublistView(bytes!));
+        } finally {
+          image.dispose();
+        }
+      });
+    }
+
+    if (output.isNotEmpty) {
+      await tester.runAsync(() async {
+        for (final family in ['MaterialIcons', 'Vazirmatn', 'Amiri']) {
+          await (FontLoader(family)
+                ..addFont(rootBundle.load(family == 'MaterialIcons'
+                    ? 'fonts/MaterialIcons-Regular.otf'
+                    : 'assets/fonts/$family-Regular.ttf')))
+              .load();
+        }
+      });
+    }
     final dir = Directory.systemTemp.createTempSync('hoda-home-');
     addTearDown(() => dir.deleteSync(recursive: true));
     sqfliteFfiInit();
@@ -126,7 +158,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.pumpWidget(const HodaApp());
+    await tester
+        .pumpWidget(const RepaintBoundary(key: screen, child: HodaApp()));
     await until(() => home.evaluate().isNotEmpty);
     expect(Directionality.of(tester.element(home)), TextDirection.rtl);
     final initial = tester.widget<HomeTab>(home).content;
@@ -178,6 +211,47 @@ void main() {
         () => find.text(initial.dailyVerse!.persian).evaluate().isNotEmpty);
     await tester.pumpAndSettle();
     expect(find.byType(HistoryPage), findsOneWidget);
+
+    final entries = [
+      initial.dailyVerse!,
+      initial.dailyHadith!,
+      initial.dailyNahj!,
+      initial.dailyMartyr!
+    ];
+    final positions = entries
+        .map((v) => tester.getTopLeft(find.text(v.persian).first).dy)
+        .toList();
+    expect(positions, orderedEquals([...positions]..sort()));
+    for (final dark in [false, true]) {
+      ThemeController.mode.value = dark ? ThemeMode.dark : ThemeMode.light;
+      await tester.pumpAndSettle();
+      final bar = tester.widget<AppBar>(find.byType(AppBar));
+      for (final color in [bar.titleTextStyle!.color!, bar.iconTheme!.color!]) {
+        final lum = [
+          color.computeLuminance(),
+          bar.backgroundColor!.computeLuminance()
+        ]..sort();
+        expect((lum.last + .05) / (lum.first + .05), greaterThanOrEqualTo(4.5));
+      }
+      await capture(tester, dark ? 'history-dark' : 'history-light');
+    }
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpAndSettle();
+    await capture(tester, 'history-small');
+    await tester.ensureVisible(find.text(initial.dailyMartyr!.persian));
+    await tester.pumpAndSettle();
+    await capture(tester, 'history-small-bottom');
+    await tester.ensureVisible(find.byType(ExpansionTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('دیروز  ·'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ExpansionTile).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('برای این روز سابقه‌ای ثبت نشده است'), findsOneWidget);
+    await capture(tester, 'history-empty');
+    await tester.tap(find.byType(ExpansionTile).first);
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(initial.dailyVerse!.persian));
     await tester.pumpAndSettle();
     expect(
@@ -187,7 +261,9 @@ void main() {
             .uid,
         initial.dailyVerse!.uid);
     await back();
-    await back();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(home, findsOneWidget);
     final tiles = find.byType(QuickTile);
     await tester.scrollUntilVisible(
         find.byWidgetPredicate((w) => w is QuickTile && w.title == 'آیات'), 400,
@@ -202,12 +278,42 @@ void main() {
     expect(find.byType(ContentListView, skipOffstage: false), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'طه');
     await tester.pump(const Duration(milliseconds: 300));
+
+    final nav = find.byType(HodaNavBar);
+    double x(String name) => tester
+        .getCenter(find.descendant(of: nav, matching: find.text(name)))
+        .dx;
+    expect(x('حکمت'), greaterThan(x('وصایا')));
+    await tab('وصایا');
+    await until(() => lists.evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(tester.widget<HodaNavBar>(nav).currentIndex, 4);
+    expect(tester.widget<ContentListView>(lists).items.first.uid,
+        startsWith('martyrs:'));
+    await capture(tester, 'nav-wills-dark');
+    ThemeController.mode.value = ThemeMode.light;
     await tab('حکمت');
     await until(() => lists.evaluate().isNotEmpty);
     expect(tester.widget<ContentListView>(lists).items, hasLength(313));
+    await tester.pumpAndSettle();
+    expect(tester.widget<HodaNavBar>(nav).currentIndex, 3);
+    expect(tester.widget<ContentListView>(lists).items.first.uid,
+        startsWith('nahj_wisdoms:'));
+    await capture(tester, 'nav-wisdom-light');
     await tab('آیات');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'طه');
+
+    expect(NotificationService.openWidget('verses:12'), isTrue);
+    await until(() => find.byType(ContentDetailScreen).evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(
+        tester
+            .widget<ContentDetailScreen>(find.byType(ContentDetailScreen))
+            .content
+            .uid,
+        'verses:12');
+    await back();
 
     // This UID belongs to a different day and an unvisited list.
     final oldUid =

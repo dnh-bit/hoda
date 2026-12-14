@@ -68,6 +68,23 @@ class MainActivity : FlutterActivity() {
                 "launch" -> result.success(takeVerse())
                 "today" -> result.success(Portion.save(this, listOf(call.arguments), true))
                 "future" -> result.success(Portion.save(this, call.arguments as List<*>, false))
+                "shareText" -> {
+                    val text = call.arguments as? String
+                    if (text.isNullOrBlank()) {
+                        result.error("bad_args", "Missing text", null)
+                    } else {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        try {
+                            startActivity(Intent.createChooser(send, "اشتراک متن"))
+                            result.success(null)
+                        } catch (e: Exception) {
+                            result.error("share", "No chooser", null)
+                        }
+                    }
+                }
                 "share" -> share(call.arguments as ByteArray, result)
                 else -> result.notImplemented()
             }

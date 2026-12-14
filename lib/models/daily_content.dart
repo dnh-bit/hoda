@@ -45,6 +45,11 @@ class DailyContent {
     this.uid,
   });
 
+  bool get isWisdom => uid?.startsWith('nahj_wisdoms:') ?? false;
+  bool get supportsImage => isWisdom || (uid?.startsWith('verses:') ?? false);
+  String? get translationCredit =>
+      isWisdom && hasNote && hasPersian ? note.trim() : null;
+
   bool get hasArabic => arabic.trim().isNotEmpty;
   bool get hasPersian => persian.trim().isNotEmpty;
   bool get hasSource => source.trim().isNotEmpty;

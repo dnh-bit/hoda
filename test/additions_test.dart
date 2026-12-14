@@ -92,14 +92,15 @@ void main() {
     await tester.pumpWidget(
         MaterialApp(home: ContentDetailScreen(content: all.dailyVerse!)));
     await tester.pumpAndSettle();
-    final button = find.text('ساخت کارت تصویری');
+    expect(find.textContaining('کارت تصویری'), findsNothing);
+    final button = find.byTooltip('اشتراک‌گذاری');
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('پیش‌نمایش تصویر'));
     await tester.pump();
-    for (var i = 0;
-        i < 150 && find.text('اشتراک تصویر').evaluate().isEmpty;
-        i++) {
+    for (var i = 0; i < 150 && find.byType(Image).evaluate().isEmpty; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 5)));
       await tester.pump(const Duration(milliseconds: 50));
@@ -108,7 +109,7 @@ void main() {
     await tester.tap(find.text('اشتراک تصویر'));
     await tester.pump();
     expect(sent!.take(4), [137, 80, 78, 71]);
-    expect(
-        sent, await tester.widget<PictureCard>(find.byType(PictureCard)).image);
+    expect(sent,
+        (tester.widget<Image>(find.byType(Image)).image as MemoryImage).bytes);
   });
 }

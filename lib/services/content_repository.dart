@@ -186,7 +186,9 @@ class ContentRepository {
       source: archived ? 'بایگانی هُدا • شمارهٔ قبلی' : 'نهج‌البلاغه',
       note: _s(row['translator']).isEmpty
           ? ''
-          : 'ترجمه: ${_s(row['translator'])}',
+          : _s(row['translator']) == 'برگردان پیشنهادی هُدا'
+              ? 'متن فارسی • برگردان پیشنهادی هُدا'
+              : 'ترجمه: ${_s(row['translator'])}',
       tafsir: tafsir.isEmpty ? null : tafsir,
       uid: _uid('nahj_wisdoms', row, '$number|${_s(row['arabic'])}'),
     );

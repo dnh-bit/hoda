@@ -16,6 +16,10 @@ class ContentActions {
     final List<String> parts = <String>[
       if (content.hasArabic) content.arabic.trim(),
       if (content.hasPersian) content.persian.trim(),
+      if (!content.hasPersian && content.hasTafsir)
+        'مفهوم • ${content.tafsir!.trim()}',
+      if (content.translationCredit != null) content.translationCredit!,
+      if (content.isWisdom) content.title,
       if (content.hasSource) '— ${content.source.trim()}',
     ];
     return parts.join('\n\n');
@@ -58,8 +62,7 @@ class ContentActions {
     DailyContent content,
   ) async {
     if (content.uid == null || content.uid!.isEmpty) {
-      toast(context, 'این مورد قابل نشان‌گذاری نیست',
-          icon: Icons.info_outline);
+      toast(context, 'این مورد قابل نشان‌گذاری نیست', icon: Icons.info_outline);
       return;
     }
     final bool added = await FavoritesStore.toggle(content.uid);

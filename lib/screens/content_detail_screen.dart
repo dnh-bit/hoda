@@ -90,7 +90,11 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                                 color: color,
                                 scale: scale,
                                 justify: justify,
-                                label: content.hasArabic ? 'ترجمه' : 'متن',
+                                label: content.isWisdom
+                                    ? 'متن فارسی'
+                                    : content.hasArabic
+                                        ? 'ترجمه'
+                                        : 'متن',
                               ),
                             ),
                           ],
@@ -108,15 +112,6 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                               ),
                             ),
                           ],
-                          if (content.uid?.startsWith('verses:') == true ||
-                              content.uid?.startsWith('nahj_wisdoms:') == true)
-                            OutlinedButton.icon(
-                                icon: const Icon(Icons.image_outlined),
-                                label: const Text('ساخت کارت تصویری'),
-                                onPressed: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                        builder: (_) => PictureCard(content)))),
                           if (content.hasNote) ...<Widget>[
                             const SizedBox(height: 14),
                             Reveal(
@@ -194,6 +189,11 @@ class _DetailAppBar extends StatelessWidget {
       elevation: 0,
       actions: <Widget>[
         IconButton(
+          tooltip: 'اشتراک‌گذاری',
+          icon: const Icon(Icons.share_outlined),
+          onPressed: () => showShareOptions(context, content),
+        ),
+        IconButton(
           tooltip: 'اندازه متن',
           padding: const EdgeInsets.symmetric(horizontal: 6),
           constraints: const BoxConstraints(minWidth: 42),
@@ -254,36 +254,43 @@ class _DetailAppBar extends StatelessWidget {
               ),
             ),
           ),
-          FlexibleSpaceBar(
-            titlePadding: const EdgeInsetsDirectional.only(
-              start: 18,
-              end: 18,
-              bottom: 14,
-            ),
-            title: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  content.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  style.plural,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: HodaColors.goldGlow.withOpacity(0.9),
-                    fontWeight: FontWeight.w400,
+          LayoutBuilder(builder: (context, constraints) {
+            // Keep the expanded title clear of the pinned buttons.
+            if (constraints.maxHeight <
+                MediaQuery.paddingOf(context).top + 128) {
+              return const SizedBox.shrink();
+            }
+            return FlexibleSpaceBar(
+              titlePadding: const EdgeInsetsDirectional.only(
+                start: 18,
+                end: 18,
+                bottom: 14,
+              ),
+              title: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    content.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(color: Colors.white),
                   ),
-                ),
-              ],
-            ),
-          ),
+                  const SizedBox(height: 2),
+                  Text(
+                    style.plural,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: HodaColors.goldGlow.withOpacity(0.9),
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );

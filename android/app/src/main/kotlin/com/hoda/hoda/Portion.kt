@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.text.Layout
 import android.text.StaticLayout
@@ -71,9 +73,39 @@ class Portion : AppWidgetProvider() {
             return true
         }
 
+        // One tiny ARGB bitmap per density. Cut the four corners in the
+        // bitmap itself so even older RemoteViews hosts show the panel below.
+        @Volatile private var cachedMark: Bitmap? = null
+
+        private fun widgetMark(context: Context): Bitmap {
+            val resources = context.resources
+            cachedMark?.let { if (it.density == resources.displayMetrics.densityDpi) return it }
+            val options = BitmapFactory.Options().apply {
+                inMutable = true
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val mark = requireNotNull(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher, options))
+            mark.setHasAlpha(true)
+            val cut = (minOf(mark.width, mark.height) + 5) / 10
+            for (x in 0 until cut) {
+                for (y in 0 until cut - x) {
+                    // Half coverage where the diagonal bisects a pixel.
+                    val mask = if (x + y == cut - 1) 0x7fffffff else 0x00ffffff
+                    for (i in intArrayOf(x, mark.width - 1 - x)) {
+                        for (j in intArrayOf(y, mark.height - 1 - y)) {
+                            mark.setPixel(i, j, mark.getPixel(i, j) and mask)
+                        }
+                    }
+                }
+            }
+            cachedMark = mark
+            return mark
+        }
+
         internal fun render(context: Context, width: Int, height: Int, uid: String?,
                             date: String, text: String): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.portion)
+            views.setImageViewBitmap(R.id.portion_mark, widgetMark(context))
             val metrics = context.resources.displayMetrics
             val dp = metrics.density
             val roomy = height >= 166 && width >= 260

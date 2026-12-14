@@ -4,11 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/hoda_theme.dart';
 
-/// Paints a seamless islamic star tessellation (an eight-point *khatam* grid).
-///
-/// Everything is drawn with strokes at very low opacity, so it reads as texture
-/// rather than decoration: it gives every surface of the app a hand-crafted
-/// feel without shipping a single image asset.
+/// Alternating eight-point stars and cross-shaped tiles, drawn as one lattice.
 class HodaPatternPainter extends CustomPainter {
   const HodaPatternPainter({
     required this.color,
@@ -24,51 +20,78 @@ class HodaPatternPainter extends CustomPainter {
   final bool drawStars;
   final bool drawGrid;
 
+  // One immutable path per configuration, shared by all card sizes and themes.
+  static final _motifs = <(bool, bool), Path>{};
+  Path get _motif => _motifs.putIfAbsent((drawStars, drawGrid), () {
+        final path = Path();
+        if (drawStars) {
+          for (var i = 0; i < 16; i++) {
+            final r =
+                i.isEven ? 42.0 : 42.0 / math.sqrt2 / math.cos(math.pi / 8);
+            final x = math.cos(i * math.pi / 8) * r;
+            final y = math.sin(i * math.pi / 8) * r;
+            if (i == 0) {
+              path.moveTo(x, y);
+            } else {
+              path.lineTo(x, y);
+            }
+          }
+          path.close();
+        }
+        if (drawGrid) {
+          // A cross lies halfway to the next star. Its four tips meet the
+          // surrounding frames. Each diagonal bridge belongs to its upper star.
+          for (var i = 0; i < 4; i++) {
+            final q = Path()
+              ..moveTo(64, 0)
+              ..lineTo(48, 16)
+              ..lineTo(48, 48)
+              ..lineTo(16, 48)
+              ..lineTo(0, 64);
+            final arm = Path()
+              ..moveTo(48, 0)
+              ..lineTo(32, 16)
+              ..lineTo(16, 16)
+              ..lineTo(16, 32)
+              ..lineTo(0, 48);
+            final rotation = Matrix4.rotationZ(i * math.pi / 2).storage;
+            path.addPath(q.transform(rotation), Offset.zero);
+            path.addPath(arm.transform(rotation), const Offset(112, 0));
+          }
+          path
+            ..moveTo(48, 48)
+            ..lineTo(64, 64)
+            ..moveTo(-48, 48)
+            ..lineTo(-64, 64);
+        }
+        return path;
+      });
+
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint stroke = Paint()
-      ..color = color
+    if (size.isEmpty || tile <= 0) return;
+    final step = tile * 0.92;
+    final scale = step / 112;
+    final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    final double half = tile / 2;
-    final double r = tile * 0.40;
-
-    // Reuse three paths per paint, preserving the separate translucent
-    // strokes where the two squares cross. Move the canvas for each tile.
-    final center = Offset(half, half);
-    final square = _polygon(center, r, 4, math.pi / 4);
-    final diamond = _polygon(center, r, 4, 0);
-    final knot = _polygon(Offset.zero, tile * 0.10, 4, 0);
-    for (double y = -tile; y < size.height + tile; y += tile) {
-      for (double x = -tile; x < size.width + tile; x += tile) {
-        canvas.save();
-        canvas.translate(x, y);
-        if (drawStars) {
-          canvas.drawPath(square, stroke);
-          canvas.drawPath(diamond, stroke);
-          canvas.drawCircle(center, r * 0.34, stroke);
-        }
-        if (drawGrid) canvas.drawPath(knot, stroke);
-        canvas.restore();
+      ..color = color
+      ..strokeWidth = strokeWidth / scale
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final motif = _motif;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.scale(scale);
+    for (var row = -1; row <= (size.height / step).ceil(); row++) {
+      canvas.save();
+      canvas.translate(row.isEven ? -168 : -56, row * 112 + 56);
+      for (var x = -1; x <= (size.width / (2 * step)).ceil(); x++) {
+        canvas.drawPath(motif, stroke);
+        canvas.translate(224, 0);
       }
+      canvas.restore();
     }
-  }
-
-  Path _polygon(Offset c, double r, int sides, double rotation) {
-    final Path path = Path();
-    for (int i = 0; i < sides; i++) {
-      final double a = rotation + (i * 2 * math.pi / sides);
-      final Offset p = Offset(c.dx + r * math.cos(a), c.dy + r * math.sin(a));
-      if (i == 0) {
-        path.moveTo(p.dx, p.dy);
-      } else {
-        path.lineTo(p.dx, p.dy);
-      }
-    }
-    path.close();
-    return path;
+    canvas.restore();
   }
 
   @override
@@ -107,7 +130,8 @@ class PatternLayer extends StatelessWidget {
               ((color ?? palette.pattern).opacity * opacity).clamp(0.0, 1.0),
             ),
             tile: tile,
-            drawGrid: drawGrid,
+            drawGrid: true,
+            strokeWidth: drawGrid ? 1.05 : 0.8,
           ),
         ),
       ),

@@ -83,12 +83,20 @@ void main() {
 
     if (output.isNotEmpty) {
       await tester.runAsync(() async {
-        for (final family in ['MaterialIcons', 'Vazirmatn', 'Amiri']) {
-          await (FontLoader(family)
-                ..addFont(rootBundle.load(family == 'MaterialIcons'
-                    ? 'fonts/MaterialIcons-Regular.otf'
-                    : 'assets/fonts/$family-Regular.ttf')))
-              .load();
+        for (final family in [
+          'MaterialIcons',
+          'Vazirmatn',
+          'Amiri',
+          'Lalezar'
+        ]) {
+          final loader = (FontLoader(family)
+            ..addFont(rootBundle.load(family == 'MaterialIcons'
+                ? 'fonts/MaterialIcons-Regular.otf'
+                : 'assets/fonts/$family-Regular.ttf')));
+          if (family == 'Vazirmatn' || family == 'Amiri') {
+            loader.addFont(rootBundle.load('assets/fonts/$family-Bold.ttf'));
+          }
+          await loader.load();
         }
       });
     }
@@ -185,6 +193,39 @@ void main() {
         initial.dailyZekr!.uid);
     await back();
 
+    Future<void> pair(String page) async {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        ThemeController.mode.value = mode;
+        await tester.pumpAndSettle();
+        await capture(tester, 'tile-$page-${mode.name}');
+      }
+    }
+
+    if (output.isNotEmpty && const bool.fromEnvironment('MOSAIC')) {
+      await tester.runAsync(() async {
+        for (final w in tester.widgetList<Image>(find.byType(Image))) {
+          await precacheImage(w.image, tester.element(home));
+        }
+      });
+      await tester.pumpAndSettle();
+      await pair('home');
+      await tab('حکمت');
+      await until(() => lists.evaluate().isNotEmpty);
+      await tester.pumpAndSettle();
+      await pair('wisdom');
+      await tester.tap(cards.first);
+      await tester.pumpAndSettle();
+      expect(find.byType(ContentDetailScreen), findsOneWidget);
+      await pair('detail');
+      await back();
+      await tab('ذکر');
+      await tester.pumpAndSettle();
+      await pair('counter');
+      await tab('خانه');
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      return;
+    }
     final yesterday = DayLog.previous(DateTime.now()).first;
     expect(await DayLog.read(DateTime.now()),
         initial.dailyItems.map((e) => e.uid));

@@ -79,7 +79,12 @@ class Portion : AppWidgetProvider() {
             val roomy = height >= 166 && width >= 260
             val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
                 if (roomy) 17f else 14f, metrics).coerceAtMost(dp * (if (roomy) 23f else 19f))
-            val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = size }
+            val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = size
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    typeface = context.resources.getFont(R.font.vazirmatn_regular)
+                }
+            }
             val available = ((width - 36) * dp).toInt().coerceAtLeast(1)
             fun fits(value: String): Boolean {
                 val layout = StaticLayout.Builder.obtain(value, 0, value.length, paint, available)

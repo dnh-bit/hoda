@@ -1,0 +1,10 @@
+<resources>
+    <style name="PortionTitle">
+        <item name="android:fontFamily">@font/vazirmatn_bold</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="PortionBody">
+        <item name="android:fontFamily">@font/vazirmatn_regular</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>

@@ -1,7 +1,7 @@
 name: hoda
 description: "هُدا - اپلیکیشن معنوی روزانه"
 publish_to: 'none'
-version: 0.2.2+24
+version: 0.2.2+25
 
 environment:
   sdk: ^3.5.4
@@ -35,6 +35,7 @@ flutter:
     - assets/hoda.db
     # Shipped so the SIL Open Font License text travels with the Amiri font.
     - assets/fonts/Amiri-OFL.txt
+    - assets/fonts/Vazirmatn-OFL.txt
   fonts:
     - family: Vazirmatn
       fonts:

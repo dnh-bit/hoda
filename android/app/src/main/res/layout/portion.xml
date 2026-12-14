@@ -1,14 +1,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/portion" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/portion_panel" android:orientation="vertical"
-    android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="8dp"
+    android:paddingLeft="16dp" android:paddingRight="13dp" android:paddingTop="8dp"
     android:paddingBottom="8dp" android:layoutDirection="ltr">
     <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
         android:gravity="center_vertical" android:orientation="horizontal" android:layoutDirection="ltr">
         <ImageView android:layout_width="16dp" android:layout_height="16dp"
             android:src="@drawable/portion_star" android:importantForAccessibility="no"/>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:orientation="vertical" android:paddingRight="8dp" android:gravity="center_vertical">
+            android:orientation="vertical" android:paddingRight="5dp" android:gravity="center_vertical">
             <TextView style="@style/PortionTitle" android:id="@+id/portion_title" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:gravity="right" android:textDirection="rtl" android:includeFontPadding="false"
                 android:textSize="14dp" android:textColor="#073D39" android:text="یک لقمهٔ امروز"/>
@@ -16,13 +16,16 @@
                 android:gravity="right" android:textDirection="rtl" android:includeFontPadding="false"
                 android:textSize="12dp" android:textColor="#74551C" android:text="آیهٔ قرآن"/>
         </LinearLayout>
-        <ImageView android:layout_width="36dp" android:layout_height="36dp"
+        <!-- The branches touch the original corners. Round the backing, never mask the artwork.
+             The extra 3dp on each side comes from the two adjacent gaps. -->
+        <ImageView android:id="@+id/portion_mark" android:layout_width="42dp" android:layout_height="42dp"
+            android:background="@drawable/portion_mark_back" android:padding="3dp"
             android:src="@mipmap/ic_launcher" android:contentDescription="هُدا"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="1dp"
-        android:layout_marginTop="4dp" android:background="#CFAC62" android:orientation="horizontal"/>
+        android:layout_marginTop="4dp" android:layout_marginRight="3dp" android:background="#CFAC62" android:orientation="horizontal"/>
     <TextView style="@style/PortionBody" android:id="@+id/portion_body" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="right|center_vertical" android:textDirection="rtl"
+        android:layout_weight="1" android:layout_marginRight="3dp" android:gravity="right|center_vertical" android:textDirection="rtl"
         android:breakStrategy="simple" android:hyphenationFrequency="none" android:includeFontPadding="false"
         android:textSize="14sp" android:textColor="#17383A" android:text="برای دریافت لقمه، هُدا را باز کنید"/>
 </LinearLayout>

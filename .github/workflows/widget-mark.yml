@@ -35,8 +35,11 @@ jobs:
 
       - name: Prepare unit test dependencies
         run: |
+          flutter precache --android
+          cp "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/gradlew" android/
+          cp "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/
           flutter pub get --enforce-lockfile
-          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$ANDROID_HOME" > android/local.properties
+          printf 'flutter.sdk=%s\nsdk.dir=%s\nflutter.versionName=0.2.2\nflutter.versionCode=25\n' "$FLUTTER_ROOT" "$ANDROID_HOME" > android/local.properties
           # Runner-local Google mirror for Maven Central, including Flutter's Gradle build.
           init="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
           mkdir -p "$init"

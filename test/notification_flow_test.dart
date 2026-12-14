@@ -124,12 +124,14 @@ void main() {
     return (state['shown_ids'] as String).split('|').last;
   }
 
+  // With seed 1, row 223 sits at index 289 of the 313-entry deck.
+  const legacyIndex = 289;
   Future<void> useLegacyRow() async {
     await ContentRepository.loadDaily();
     final today = await storedDay();
     await db.rawInsert(
         "INSERT OR REPLACE INTO shuffle_state (table_name,shown_ids,last_index) VALUES ('martyrs',?,1)",
-        ['289|$today']);
+        ['$legacyIndex|$today']);
     final existing = (await db.query('martyrs', where: 'id = 223')).single;
     if (existing['notif_excerpt'] == null) {
       await db.update('martyrs', {'notif_excerpt': _link}, where: 'id = 223');
@@ -238,7 +240,7 @@ void main() {
     final now = DateTime.now();
     if (now.hour >= _slot.hour) {
       final today = await storedDay();
-      await db.update('shuffle_state', {'shown_ids': '153|$today'},
+      await db.update('shuffle_state', {'shown_ids': '${legacyIndex - 1}|$today'},
           where: "table_name='martyrs'");
     }
     await NotificationService.restoreSchedule();

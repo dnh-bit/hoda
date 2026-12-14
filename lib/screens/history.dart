@@ -78,14 +78,17 @@ class _HistoryState extends State<HistoryPage> {
                                         future: pages.putIfAbsent(
                                             day, () => load(day)),
                                         builder: (_, s) {
-                                          if (s.hasError)
+                                          if (s.hasError) {
                                             return const _Notice(
                                                 'خواندن سابقه ممکن نشد');
-                                          if (!s.hasData)
+                                          }
+                                          if (!s.hasData) {
                                             return const LinearProgressIndicator();
-                                          if (s.data!.isEmpty)
+                                          }
+                                          if (s.data!.isEmpty) {
                                             return const _Notice(
                                                 'برای این روز سابقه‌ای ثبت نشده است');
+                                          }
                                           return Column(children: [
                                             for (final item in s.data!)
                                               if (item == null)

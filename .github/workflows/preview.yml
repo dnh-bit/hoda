@@ -65,7 +65,7 @@ jobs:
           flutter build apk --release --no-pub
           git diff --exit-code -- pubspec.lock
 
-      - name: Sign and verify final APK
+      - name: Sign APK and check upload certificate
         env:
           HODA_UPLOAD_KEYSTORE_B64: ${{ secrets.HODA_UPLOAD_KEYSTORE_B64 }}
           HODA_KEYSTORE_PASSWORD: ${{ secrets.HODA_KEYSTORE_PASSWORD }}
@@ -86,13 +86,37 @@ jobs:
             --ks-pass env:HODA_KEYSTORE_PASSWORD --key-pass env:HODA_KEYSTORE_PASSWORD \
             --v4-signing-enabled false --out "dist/$apk" build/app/outputs/flutter-apk/app-release.apk
           unset HODA_KEYSTORE_PASSWORD
-          cd dist
-          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$tmp/verified"
+          echo "Signing command completed"
           digest=$(sha256sum "$tmp/cert.der" | cut -d' ' -f1)
-          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$tmp/verified")" = "$digest"
-          "$tools/aapt" dump badging "$apk" > "$tmp/badging"
-          grep -Fq "package: name='com.hoda.hoda' versionCode='22' versionName='0.2.2'" "$tmp/badging"
-          test "$(unzip -p "$apk" assets/flutter_assets/assets/hoda.db | sha256sum | cut -d' ' -f1)" = "$DB_HASH"
+          test "$digest" = c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714 || { echo "::error::Upload certificate differs from 0.2.1"; exit 1; }
+
+      - name: Verify signature against the 0.2.1 certificate
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          cd dist
+          apk=hoda-v0.2.2.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/verified"
+          grep -E 'Verified using|Number of signers|certificate SHA-256 digest:' "$RUNNER_TEMP/verified" || true
+          expected=c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714
+          digest=$(awk '/certificate SHA-256 digest:/ && !/Source Stamp/ {print tolower($NF)}' "$RUNNER_TEMP/verified" | sort -u)
+          test "$digest" = "$expected" || { echo "::error::APK certificate mismatch"; exit 1; }
+
+      - name: Verify Android manifest, database and provenance
+        run: |
+          set -euo pipefail
+          cd dist
+          apk=hoda-v0.2.2.apk
+          digest=c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          id=$("$analyzer" manifest application-id "$apk")
+          code=$("$analyzer" manifest version-code "$apk")
+          version=$("$analyzer" manifest version-name "$apk")
+          echo "package=$id code=$code version=$version"
+          test "$id" = com.hoda.hoda && test "$code" = 22 && test "$version" = 0.2.2 || exit 1
+          bundled=$(unzip -p "$apk" assets/flutter_assets/assets/hoda.db | sha256sum | cut -d' ' -f1)
+          echo "Database SHA-256 $bundled"
+          test "$bundled" = "$DB_HASH"
           printf 'commit=%s\nrun=%s\nattempt=%s\ncertificate_sha256=%s\n' \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$digest" > provenance.txt
           sha256sum "$apk" > SHA256SUMS

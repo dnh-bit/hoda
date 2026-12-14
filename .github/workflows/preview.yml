@@ -1,14 +1,14 @@
 name: Hoda 0.2.2 preview APK
 on:
   push:
-    branches: ['preview/0.2.2']
+    branches: ['preview/0.2.2-share-23']
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/preview/0.2.2' && github.event.deleted == false
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/preview/0.2.2-share-23' && github.event.deleted == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq 'version: 0.2.2+22' pubspec.yaml
+          grep -Fxq 'version: 0.2.2+23' pubspec.yaml
           printf '%s  assets/hoda.db\n' "$DB_HASH" | sha256sum -c -
           python3 tool/audit_content.py
           python3 - <<'PY'
@@ -113,7 +113,7 @@ jobs:
           code=$("$analyzer" manifest version-code "$apk")
           version=$("$analyzer" manifest version-name "$apk")
           echo "package=$id code=$code version=$version"
-          test "$id" = com.hoda.hoda && test "$code" = 22 && test "$version" = 0.2.2 || exit 1
+          test "$id" = com.hoda.hoda && test "$code" = 23 && test "$version" = 0.2.2 || exit 1
           bundled=$(unzip -p "$apk" assets/flutter_assets/assets/hoda.db | sha256sum | cut -d' ' -f1)
           echo "Database SHA-256 $bundled"
           test "$bundled" = "$DB_HASH"

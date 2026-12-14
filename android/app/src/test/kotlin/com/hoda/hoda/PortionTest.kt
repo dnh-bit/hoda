@@ -65,15 +65,19 @@ class PortionTest {
             assertNotNull(mark.drawable)
             val bitmap = Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888)
             root.draw(Canvas(bitmap))
-            val xy = IntArray(2)
-            mark.getLocationInWindow(xy)
+            // RemoteViews.apply returns a detached tree. The bitmap uses root coordinates.
+            val bounds = android.graphics.Rect()
+            mark.getDrawingRect(bounds)
+            (root as android.view.ViewGroup).offsetDescendantRectToMyCoords(mark, bounds)
+            assertEquals(root.width - (16 * density).toInt(), bounds.right - mark.paddingRight)
+            assertEquals((11 * density).toInt(), bounds.top + mark.paddingTop)
             // The cream panel should show through the four corners of the white backing.
-            for (x in listOf(xy[0], xy[0] + mark.width - 1)) {
-                for (y in listOf(xy[1], xy[1] + mark.height - 1)) {
+            for (x in listOf(bounds.left, bounds.right - 1)) {
+                for (y in listOf(bounds.top, bounds.bottom - 1)) {
                     assertNotEquals(android.graphics.Color.WHITE, bitmap.getPixel(x, y))
                 }
             }
-            assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(xy[0] + mark.width / 2, xy[1] + 2))
+            assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(bounds.centerX(), bounds.top + 2))
             System.getenv("HODA_WIDGET_DIR")?.let { folder ->
                 File(folder,if (arabic) "portion-scaled-$width.png" else "portion-$width.png").outputStream().use {
                     bitmap.compress(Bitmap.CompressFormat.PNG,100,it)

@@ -15,6 +15,8 @@ jobs:
         run: |
           set -eu
           sudo setfacl -m u:"$USER":rw /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager "system-images;android-33;default;x86_64" "emulator" </dev/null
           echo no | avdmanager create avd -n hoda -k "system-images;android-33;default;x86_64" --device pixel_4
           "$ANDROID_HOME/emulator/emulator" -avd hoda -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/bootlog" 2>&1 &

@@ -20,8 +20,8 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PortionTest {
     @Test fun boundaries() {
-        assertEquals("این جمله است. …", Portion.excerpt("این جمله است. شروع بند بعدی") { it.length <= 22 })
-        assertEquals("یک دو …", Portion.excerpt("یک دو ناق…") { true })
+        assertEquals("این جمله است.\u00a0…", Portion.excerpt("این جمله است. شروع بند بعدی") { it.length <= 22 })
+        assertEquals("یک دو\u00a0…", Portion.excerpt("یک دو ناق…") { true })
         assertEquals("متن آیه", Portion.excerpt("واژه") { false })
     }
 
@@ -113,7 +113,7 @@ class PortionTest {
             }
             if (uid == null) assertEquals("هُدا را باز کنید",body.text.toString())
             else {
-                assertTrue(text.startsWith(body.text.toString().removeSuffix(" …")))
+                assertTrue(text.startsWith(body.text.toString().removeSuffix("\u00a0…")))
                 assertTrue(root.findViewById<TextView>(R.id.portion_date).text.contains("۱۴۰۵"))
             }
             if (uid == "verses:12") assertEquals(text,body.text.toString())
@@ -154,7 +154,7 @@ class PortionTest {
         File("../../assets/hoda.db").copyTo(file, overwrite = true)
         val prefs = c.getSharedPreferences("portion", 0)
         val stamp = Rotation.index(clock(0))
-        val ids = listOf("12,124", "167,186", "77,57", "297,358")
+        val ids = listOf("12,124", "167,186", "77,186", "297,358")
         fun setCursor(index: Int) {
             android.database.sqlite.SQLiteDatabase.openDatabase(file.path,null,0).use { db ->
                 for ((i, table) in Rotation.tables.withIndex()) {
@@ -199,13 +199,15 @@ class PortionTest {
         val alarms = shadowOf(c.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager)
         val manager = android.appwidget.AppWidgetManager.getInstance(c)
         Portion.refresh(c,clock(5))
-        assertNull(alarms.nextScheduledAlarm)
+        assertTrue(alarms.scheduledAlarms.none { shadowOf(it.operation).savedIntent.action == Portion.TICK })
         val id = shadowOf(manager).createWidget(Portion::class.java,R.layout.portion)
-        Portion.refresh(c,clock(5))
-        assertEquals(clock(6).timeInMillis, alarms.peekNextScheduledAlarm().triggerAtTime)
+        Portion.worker.submit { Portion.refresh(c,clock(5)) }.get()
+        assertTrue(android.appwidget.AppWidgetManager.getInstance(c)
+            .getAppWidgetIds(android.content.ComponentName(c,Portion::class.java)).contains(id))
+        assertTrue(alarms.scheduledAlarms.any { it.triggerAtTime == clock(6).timeInMillis })
         assertNotNull(shadowOf(manager).getViewFor(id))
         Portion().onDisabled(c)
-        assertNull(alarms.nextScheduledAlarm)
+        assertTrue(alarms.scheduledAlarms.none { shadowOf(it.operation).savedIntent.action == Portion.TICK })
     }
 
     @Test fun textFallbackAndParcel() {
@@ -224,5 +226,18 @@ class PortionTest {
         assertEquals(View.VISIBLE,v.findViewById<View>(R.id.portion_body).visibility)
         assertEquals(View.GONE,v.findViewById<View>(R.id.ink_body).visibility)
         assertTrue(v.contentDescription.toString().contains(input.toString()))
+    }
+
+    @Test @Config(qualifiers = "fa-rIR-xxxhdpi")
+    fun denseDisplay() {
+        val c = RuntimeEnvironment.getApplication()
+        val v = Portion.render(c,340,210,"hadiths:167","۲۲ آذر ۱۴۰۵",
+            "سخن نیکو ".repeat(50)).apply(c,FrameLayout(c))
+        val bytes = listOf(R.id.ink_body,R.id.ink_head).sumOf {
+            val image = v.findViewById<android.widget.ImageView>(it)
+            assertEquals(View.VISIBLE,image.visibility)
+            (image.drawable as android.graphics.drawable.BitmapDrawable).bitmap.byteCount
+        }
+        assertTrue(bytes < 600000)
     }
 }

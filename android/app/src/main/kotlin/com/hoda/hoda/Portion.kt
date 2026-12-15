@@ -48,7 +48,7 @@ class Portion : AppWidgetProvider() {
         // Preserve the installed widget action and extra through upgrades.
         const val OPEN = "com.hoda.hoda.OPEN_VERSE"
         internal const val TICK = "com.hoda.hoda.NEXT_PORTION"
-        private val worker = Executors.newSingleThreadExecutor()
+        internal val worker = Executors.newSingleThreadExecutor()
 
         fun publish(context: Context, data: Map<*, *>) {
             worker.execute {
@@ -183,16 +183,20 @@ class Portion : AppWidgetProvider() {
                 val headHeight = line1.height + line2.height
                 val paragraph = lines(body, paint, available)
                 val pixels = headWidth.toLong() * headHeight + available.toLong() * paragraph.height
-                if (pixels <= 150000 && headWidth <= (width - 92) * dp &&
+                // Cap IPC cost even at xxxhdpi. Preserve the intrinsic dp dimensions.
+                val scale = minOf(1f, kotlin.math.sqrt(145000.0 / pixels).toFloat())
+                if (scale >= 0.4f && headWidth <= (width - 92) * dp &&
                     headHeight <= 42 * dp && paragraph.height <= maxHeight) {
-                    fun sheet(w: Int, h: Int) = Bitmap.createBitmap(metrics, w, h, Bitmap.Config.ARGB_8888)
+                    fun sheet(w: Int, h: Int) = Bitmap.createBitmap(metrics,
+                        kotlin.math.ceil(w * scale).toInt(), kotlin.math.ceil(h * scale).toInt(),
+                        Bitmap.Config.ARGB_8888).apply { density = (metrics.densityDpi * scale).toInt() }
                     val head = sheet(headWidth, headHeight)
                     val content = sheet(available, paragraph.height)
-                    val canvas = Canvas(head)
+                    val canvas = Canvas(head).apply { scale(scale, scale) }
                     line1.draw(canvas)
                     canvas.translate(0f, line1.height.toFloat())
                     line2.draw(canvas)
-                    paragraph.draw(Canvas(content))
+                    paragraph.draw(Canvas(content).apply { scale(scale, scale) })
                     views.setImageViewBitmap(R.id.ink_head, head)
                     views.setImageViewBitmap(R.id.ink_body, content)
                     val gap = (height - 63) * dp - paragraph.height
@@ -221,7 +225,7 @@ class Portion : AppWidgetProvider() {
             var words = ""
             for (match in Regex("""\S+""").findAll(clean)) {
                 val prefix = clean.substring(0, match.range.last + 1)
-                val candidate = "$prefix …"
+                val candidate = "$prefix\u00a0…"
                 if (!fits(candidate)) break
                 if (prefix.last() in ".؟!") sentence = candidate
                 words = candidate

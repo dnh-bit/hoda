@@ -1,0 +1,109 @@
+name: Hoda signed Android checks
+on:
+  push:
+    branches: ['qa/0.2.2-install-22']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/qa/0.2.2-install-22' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Start disposable Android 13 with existing SDK licenses
+        run: |
+          set -eu
+          sudo setfacl -m u:"$USER":rw /dev/kvm
+          sdkmanager "system-images;android-33;default;x86_64" "emulator" </dev/null
+          echo no | avdmanager create avd -n hoda -k "system-images;android-33;default;x86_64" --device pixel_4
+          "$ANDROID_HOME/emulator/emulator" -avd hoda -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/bootlog" 2>&1 &
+          timeout 180 adb wait-for-device || { tail "$RUNNER_TEMP/bootlog"; exit 1; }
+          for i in {1..95}; do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi; sleep 2; done
+          adb shell input keyevent 82
+          adb shell getprop ro.build.version.sdk
+      - name: Retrieve approved signed binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          curl --fail -LsS 'https://github.com/dnh-bit/hoda/releases/download/v0.2.1%2B21/hoda-v0.2.1.apk' -o old.apk
+          echo 'd3cdd21ba4f845ba2c744903b1522ba4812ff77828c4485a5530827be7a0c559  old.apk' | sha256sum -c -
+          gh run download 49482061918 -R dnh-bit/hoda -n hoda-preview-b0847ed74d10aa645c8553fca2ddbec2b6e168bb-49482061918-1 -D newer
+          echo '0b8bdc1810ba317d981946b9151a806398cb36ffae0003c59249ff4bcb50fec5  newer/hoda-v0.2.2.apk' | sha256sum -c -
+          for i in {1..50}; do
+            if gh run download 49520276982 -R dnh-bit/hoda -n hoda-preview-c91e2e97425df4ae3ac7d8cfc995fac6b2e9d176-49520276982-1 -D stable; then break; fi
+            sleep 10
+          done
+          cd stable
+          sha256sum -c SHA256SUMS
+          sha256sum hoda-v0.2.2.apk
+          grep -Fx 'commit=c91e2e97425df4ae3ac7d8cfc995fac6b2e9d176' provenance.txt
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs hoda-v0.2.2.apk | grep 'certificate SHA-256 digest: c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714'
+      - name: Install, launch through Android, exercise UI and test downgrade
+        run: |
+          set -eu
+          mkdir shots
+          cat >smoke.py <<'PY'
+          import subprocess as sp,time,re,xml.etree.ElementTree as ET
+          pkg='com.hoda.hoda'
+          def adb(*args):
+              return sp.check_output(['adb',*map(str,args)],timeout=60).decode().strip()
+          def sh(*args):return adb('shell',*args)
+          def ui(tag):
+              time.sleep(2)
+              with open('shots/'+tag+'.png','wb') as f:sp.run(['adb','exec-out','screencap','-p'],stdout=f,check=True)
+              sh('uiautomator','dump','/sdcard/screen.xml')
+              root=ET.fromstring(sh('cat','/sdcard/screen.xml'))
+              nodes=[((n.get('text','')+' '+n.get('content-desc','')).strip(),n.get('bounds')) for n in root.iter('node')]
+              print(tag,[a[:48] for a,b in nodes if a][:20],flush=True)
+              return nodes
+          def tap(nodes,label):
+              for a,b in nodes:
+                  if label in a:
+                      x,y,r,d=map(int,re.findall(r'\d+',b));sh('input','tap',(x+r)//2,(y+d)//2);return True
+              return False
+          def launch(tag):
+              print(sh('am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',pkg+'/.MainActivity'))
+              time.sleep(3)
+              nodes=ui(tag)
+              if tap(nodes,'رد شدن'):nodes=ui(tag+'-home')
+              assert sh('pidof',pkg)
+              return nodes
+          apk='stable/hoda-v0.2.2.apk'
+          print(adb('install','old.apk'))
+          old=launch('old')
+          sh('am','force-stop',pkg)
+          print(adb('install','-r',apk))
+          upgraded=launch('upgraded')
+          assert not any('رد شدن' in a for a,b in upgraded)
+          print(sh('dumpsys','package',pkg).split('versionCode=')[1][:32])
+          sh('am','force-stop',pkg)
+          sh('am','start','-W','-n',pkg+'/.MainActivity','-a','com.hoda.hoda.OPEN_VERSE','--es','verse','hadiths:167')
+          time.sleep(3)
+          n=ui('widget-intent')
+          if tap(n,'اشتراک'):
+              n=ui('options')
+              if tap(n,'پیش‌نمایش'):
+                  n=ui('preview')
+                  if tap(n,'اشتراک تصویر'):ui('chooser')
+          print(adb('uninstall',pkg))
+          print(adb('install',apk))
+          fresh=launch('fresh')
+          print(sh('dumpsys','package',pkg).split('POST_NOTIFICATIONS: granted=')[-1][:10])
+          print(adb('install','-r','newer/hoda-v0.2.2.apk'))
+          launch('newer')
+          p=sp.run(['adb','install','-r',apk],capture_output=True,text=True)
+          print(p.stdout,p.stderr)
+          assert p.returncode and 'VERSION_DOWNGRADE' in p.stderr+p.stdout
+          assert not sh('logcat','-b','crash','-d').count('Process: com.hoda.hoda')
+          PY
+          python -u smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: emulator-qa
+          path: shots/*.png
+          if-no-files-found: warn
+          retention-days: 3

@@ -67,7 +67,7 @@ jobs:
               sh('uiautomator','dump','/sdcard/screen.xml')
               root=ET.fromstring(sh('cat','/sdcard/screen.xml'))
               nodes=[((n.get('text','')+' '+n.get('content-desc','')).strip(),n.get('bounds')) for n in root.iter('node')]
-              print(tag,[a[:48] for a,b in nodes if a][:20],flush=True)
+              print(tag,[a[:70] for a,b in nodes if a][:32],flush=True)
               return nodes
           def tap(nodes,label):
               for a,b in nodes:
@@ -89,15 +89,59 @@ jobs:
           upgraded=launch('upgraded')
           assert not any('رد شدن' in a for a,b in upgraded)
           print(sh('dumpsys','package',pkg).split('versionCode=')[1][:32])
+          def swipe():sh('input','swipe',520,1620,520,640,480)
+          sh('input','keyevent',3)
+          time.sleep(2)
+          sh('input','swipe',500,770,500,770,900)
+          menu=ui('launcher-menu')
+          if tap(menu,'Widgets'):
+              for k in range(5):
+                  picker=ui('picker'+str(k))
+                  if tap(picker,'هُدا') or tap(picker,'لقمه'):
+                      expanded=ui('expanded')
+                      for a,b in expanded:
+                          if 'لقمه' in a:
+                              x,y,r,d=map(int,re.findall(r'\d+',b))
+                              sh('input','draganddrop',(x+r)//2,(y+d)//2,525,650,1400)
+                              time.sleep(3)
+                              break
+                      host=ui('host')
+                      if tap(host,'لقمه'):ui('host-click')
+                      break
+                  swipe()
+          home=launch('return')
+          if not tap(home,'حدیث'):
+              sh('input','keyevent',4)
+              home=ui('back')
+              tap(home,'حدیث')
+          n=ui('list')
+          if len(n)>2:
+              sh('input','tap',500,820)
+              n=ui('detail')
+              if tap(n,'اشتراک'):
+                  n=ui('options')
+                  if tap(n,'پیش‌نمایش'):
+                      n=ui('preview')
+                      if tap(n,'اشتراک تصویر'):
+                          ui('chooser')
+                          sh('input','keyevent',4)
           sh('am','force-stop',pkg)
-          sh('am','start','-W','-n',pkg+'/.MainActivity','-a','com.hoda.hoda.OPEN_VERSE','--es','verse','hadiths:167')
-          time.sleep(3)
-          n=ui('widget-intent')
-          if tap(n,'اشتراک'):
-              n=ui('options')
-              if tap(n,'پیش‌نمایش'):
-                  n=ui('preview')
-                  if tap(n,'اشتراک تصویر'):ui('chooser')
+          home=launch('before-notification')
+          if tap(home,'تنظیم اعلان'):
+              for k in range(4):
+                  n=ui('settings'+str(k))
+                  if any('کلید اصلی اعلان' in a and 'غیرفعال' in a for a,b in n):
+                      tap(n,'کلید اصلی اعلان')
+                      n=ui('permission')
+                      if tap(n,'Allow'):n=ui('allowed')
+                  if tap(n,'ارسال اعلان تستی'):
+                      time.sleep(2)
+                      sh('cmd','statusbar','expand-notifications')
+                      n=ui('shade')
+                      if tap(n,'هُدا'):ui('after-notification')
+                      sh('cmd','statusbar','collapse')
+                      break
+                  swipe()
           print(adb('uninstall',pkg))
           print(adb('install',apk))
           fresh=launch('fresh')

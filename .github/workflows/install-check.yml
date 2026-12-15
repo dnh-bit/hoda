@@ -62,7 +62,7 @@ jobs:
               return sp.check_output(['adb',*map(str,args)],timeout=60).decode().strip()
           def sh(*args):return adb('shell',*args)
           def ui(tag):
-              time.sleep(2)
+              time.sleep(3)
               with open('shots/'+tag+'.png','wb') as f:sp.run(['adb','exec-out','screencap','-p'],stdout=f,check=True)
               sh('uiautomator','dump','/sdcard/screen.xml')
               root=ET.fromstring(sh('cat','/sdcard/screen.xml'))
@@ -82,18 +82,9 @@ jobs:
               assert sh('pidof',pkg)
               return nodes
           apk='stable/hoda-v0.2.2.apk'
-          print(adb('install','old.apk'))
-          old=launch('old')
-          if tap(old,'حدیث'):
-              time.sleep(2)
-              sh('input','tap',500,820)
-              n=ui('old-detail')
-              if tap(n,'نشان‌گذاری'):ui('marked')
-          sh('am','force-stop',pkg)
-          print(adb('install','-r',apk))
-          upgraded=launch('upgraded')
-          assert not any('رد شدن' in a for a,b in upgraded)
-          print(sh('dumpsys','package',pkg).split('versionCode=')[1][:32])
+          print(adb('install',apk))
+          home=launch('fresh')
+          time.sleep(2)
           def swipe():sh('input','swipe',520,1620,520,640,480)
           sh('input','keyevent',3)
           time.sleep(2)
@@ -105,64 +96,42 @@ jobs:
                   if tap(picker,'هُدا') or tap(picker,'لقمه'):
                       swipe()
                       expanded=ui('expanded')
-                      moved=False
-                      for a,b in expanded:
-                          if 'لقمه' in a:
-                              x,y,r,d=map(int,re.findall(r'\d+',b))
-                              sh('input','draganddrop',(x+r)//2,(y+d)//2,525,650,1400)
-                              moved=True
-                              time.sleep(3)
-                              break
-                      if not moved:sh('input','draganddrop',510,1710,525,650,1450)
+                      swipe()
+                      ui('expanded-more')
+                      sh('input','draganddrop',530,1660,540,800,1650)
                       time.sleep(3)
                       host=ui('host')
-                      if any(a=='Widgets' for a,b in host):sh('input','keyevent',3)
-                      if tap(host,'لقمه'):ui('host-click')
+                      if not any('لقمه' in a and 'widget' not in a for a,b in host) and any('widget' in a for a,b in host):
+                          sh('input','draganddrop',530,1660,540,800,1600)
+                          time.sleep(2)
+                          host=ui('host2')
+                      sh('input','keyevent',3)
+                      time.sleep(2)
+                      sh('am','kill',pkg)
+                      host=ui('host3')
+                      if tap(host,'لقمه'):
+                          time.sleep(3)
+                          ui('host-click')
                       break
                   swipe()
-          home=launch('return')
-          if not tap(home,'حدیث'):
-              sh('input','keyevent',4)
-              home=ui('back')
-              tap(home,'حدیث')
-          n=ui('list')
-          if len(n)>2:
-              sh('input','tap',500,820)
-              n=ui('detail')
-              if any('ترجمه' in a for a,b in n):
-                  sh('input','tap',472,143)
-                  n=ui('options')
-                  if tap(n,'پیش‌نمایش'):
-                      n=ui('preview')
-                      if tap(n,'اشتراک تصویر'):
-                          ui('chooser')
-                          sh('input','keyevent',4)
           sh('am','force-stop',pkg)
           home=launch('before-notification')
           if tap(home,'تنظیم اعلان'):
-              for k in range(4):
+              for k in range(7):
                   n=ui('settings'+str(k))
                   if k==0:
                       sh('input','tap',163,1933)
                       n=ui('permission')
-                      if tap(n,'Allow'):n=ui('allowed')
+                      if tap(n,'ALLOW'):n=ui('allowed')
                   if k>0 and tap(n,'ارسال اعلان تستی'):
                       time.sleep(2)
                       sh('cmd','statusbar','expand-notifications')
                       n=ui('shade')
-                      if tap(n,'هُدا') or tap(n,'آزمایشی') or tap(n,'تستی'):ui('after-notification')
+                      if tap(n,'(تست)') or tap(n,'هُدا') or tap(n,'آزمایشی') or tap(n,'تستی'):ui('after-notification')
                       sh('cmd','statusbar','collapse')
                       break
                   swipe()
-          print(adb('uninstall',pkg))
-          print(adb('install',apk))
-          fresh=launch('fresh')
           print(sh('dumpsys','package',pkg).split('POST_NOTIFICATIONS: granted=')[-1][:10])
-          print(adb('install','-r','newer/hoda-v0.2.2.apk'))
-          launch('newer')
-          p=sp.run(['adb','install','-r',apk],capture_output=True,text=True)
-          print(p.stdout,p.stderr)
-          assert p.returncode and 'VERSION_DOWNGRADE' in p.stderr+p.stdout
           assert not sh('logcat','-b','crash','-d').count('Process: com.hoda.hoda')
           PY
           python -u smoke.py

@@ -7,6 +7,8 @@ class DailyContent {
   final String arabic;
   final String persian;
   final String source;
+  final String referenceId;
+  final String referenceUrl;
 
   /// Optional extra note (e.g. place/year for a martyr, translator for Nahj).
   final String note;
@@ -38,6 +40,8 @@ class DailyContent {
     this.arabic = '',
     required this.persian,
     this.source = '',
+    this.referenceId = '',
+    this.referenceUrl = '',
     this.note = '',
     this.notifPersian,
     this.tafsir,
@@ -46,7 +50,22 @@ class DailyContent {
   });
 
   bool get isWisdom => uid?.startsWith('nahj_wisdoms:') ?? false;
-  bool get supportsImage => isWisdom || (uid?.startsWith('verses:') ?? false);
+  bool get isWill => uid?.startsWith('martyrs:') ?? false;
+  bool get supportsImage =>
+      isWisdom ||
+      isWill ||
+      (uid?.startsWith('verses:') ?? false) ||
+      (uid?.startsWith('hadiths:') ?? false);
+
+  String get imageReference {
+    if (!isWill) return source;
+    final match =
+        RegExp(r'^(navideshahed|tasnim):([0-9]+)$').firstMatch(referenceId);
+    if (match == null) return Uri.tryParse(referenceUrl)?.host ?? '';
+    final publisher = match[1] == 'tasnim' ? 'تسنیم' : 'نوید شاهد';
+    return '$publisher، شناسهٔ ${match[2]}';
+  }
+
   String? get translationCredit =>
       isWisdom && hasNote && hasPersian ? note.trim() : null;
 

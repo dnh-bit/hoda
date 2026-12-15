@@ -16,7 +16,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late DailyContent wisdom, short, long, verse;
+  late DailyContent wisdom, short, long, verse, hadith, lengthy, will, noSource;
   const dir = String.fromEnvironment('HODA_QA_DIR');
   const screen = ValueKey('qa-screen');
   Future<void> capture(WidgetTester t, String name) async {
@@ -55,6 +55,14 @@ void main() {
     wisdom = await get(38);
     short = await get(1);
     long = await get(147);
+    hadith = ContentRepository.hadithFrom(
+        (await db.query('hadiths', where: 'id=167')).single);
+    lengthy = ContentRepository.hadithFrom(
+        (await db.query('hadiths', where: 'id=87')).single);
+    will = ContentRepository.martyrFrom(
+        (await db.query('martyrs', where: 'id=297')).single);
+    noSource = ContentRepository.martyrFrom(
+        (await db.query('martyrs', where: 'id=43')).single);
     await db.close();
     for (final family in ['Amiri', 'Vazirmatn']) {
       await (FontLoader(family)
@@ -93,7 +101,7 @@ void main() {
     const other = DailyContent(
         uid: 'martyrs:1', title: 'نام', note: 'محل', persian: 'نمونه');
     expect(other.translationCredit, isNull);
-    expect(other.supportsImage, isFalse);
+    expect(other.supportsImage, isTrue);
     expect(PictureCard.lines(other).last.$1, 'منبع ثبت نشده است');
   });
 
@@ -103,7 +111,12 @@ void main() {
       ('hoda-38', wisdom, false),
       ('hoda-38-fa', wisdom, true),
       ('hoda-1', short, false),
-      ('hoda-verse', verse, false)
+      ('hoda-verse', verse, false),
+      ('hadith-167', hadith, false),
+      ('hadith-87', lengthy, false),
+      ('hadith-fa', hadith, true),
+      ('will-297', will, false),
+      ('will-43', noSource, false)
     ]) {
       final png = await PictureCard.render(item, onlyPersian: fa);
       final codec = await ui.instantiateImageCodec(png);
@@ -231,5 +244,54 @@ void main() {
     await t.pump();
     expect(calls.single.arguments, contains(long.persian));
     expect(calls.single.arguments, contains(long.arabic));
+  });
+
+  test('will summary, author and reference stay separate, no URL in PNG',
+      () async {
+    final parts = PictureCard.lines(will).map((e) => e.$1).toList();
+    expect(parts.first, contains(will.source));
+    expect(parts[1], startsWith('خلاصهٔ'));
+    expect(parts.last, contains('نوید شاهد'));
+    expect(parts.last, contains('634835'));
+    expect(parts.join(), isNot(contains('http')));
+    expect(ContentActions.plainText(will), contains(will.referenceUrl));
+    expect(PictureCard.lines(noSource).last.$1, 'منبع ثبت نشده است');
+    expect(PictureCard.lines(hadith).last.$1, contains(hadith.source));
+    expect(PictureCard.lines(hadith, onlyPersian: true).map((e) => e.$1),
+        isNot(contains(hadith.arabic)));
+    const fa =
+        DailyContent(uid: 'hadiths:1', title: 'حدیث', persian: 'متن آزمون');
+    expect(PictureCard.lines(fa).length, 3);
+    expect(await PictureCard.render(fa), isNotEmpty);
+  });
+  for (final isWill in [true, false]) {
+    testWidgets('detail to exact PNG through Android channel, will=$isWill',
+        (t) async {
+      final item = isWill ? will : hadith;
+      await enter(t, item, HodaTheme.light);
+      await t.tap(find.text('پیش‌نمایش تصویر'));
+      await t.pump();
+      await ready(t);
+      expect(find.text('فقط فارسی'), isWill ? findsNothing : findsOneWidget);
+      final current = t.widget<Image>(find.byType(Image));
+      expect(current.semanticLabel, contains(item.persian));
+      await t.tap(find.text('اشتراک تصویر'));
+      await t.pump();
+      expect(calls.single.method, 'share');
+      expect(calls.single.arguments, (current.image as MemoryImage).bytes);
+    });
+  }
+  testWidgets('long will sends the entire text after explicit fallback',
+      (t) async {
+    final item = DailyContent(
+        uid: 'martyrs:1', title: 'آزمون', persian: will.persian * 40);
+    await enter(t, item, HodaTheme.dark);
+    await t.tap(find.text('پیش‌نمایش تصویر'));
+    await t.pump();
+    await ready(t);
+    expect(find.textContaining('بلند است'), findsOneWidget);
+    await t.tap(find.text('اشتراک متن'));
+    await t.pump();
+    expect(calls.single.arguments, contains(item.persian));
   });
 }

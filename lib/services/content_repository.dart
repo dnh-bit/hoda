@@ -206,6 +206,8 @@ class ContentRepository {
       title: title ?? (name.isEmpty ? 'وصیت شهید' : name),
       persian: _s(row['excerpt']),
       source: name,
+      referenceId: _s(row['source_id']),
+      referenceUrl: _s(row['source_url']),
       note: [
         meta,
         if (_s(row['source_url']).isNotEmpty)

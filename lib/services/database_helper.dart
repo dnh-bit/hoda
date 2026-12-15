@@ -129,6 +129,13 @@ class DatabaseHelper {
   // and the selected body again for every pick, including notification previews.
   static final _decks = <String, ({int seed, List<int> ids})>{};
 
+  // Share only the permutation. The widget reads the current cursor from
+  // SQLite, including changes made by a manual shuffle, even after process exit.
+  static Map<String, String> get widgetDecks => {
+        for (final entry in _decks.entries)
+          entry.key: '${entry.value.seed}|${entry.value.ids.join(',')}',
+      };
+
   static Map<String, int> get collectionSizes => Map.unmodifiable(
       _decks.map((table, deck) => MapEntry(table, deck.ids.length)));
 

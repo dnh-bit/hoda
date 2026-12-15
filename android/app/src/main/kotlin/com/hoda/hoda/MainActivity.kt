@@ -19,7 +19,7 @@ class MainActivity : FlutterActivity() {
 
     private var cards: MethodChannel? = null
 
-    private fun takeVerse(): String? {
+    private fun takePortion(): String? {
         if (intent.action != Portion.OPEN) return null
         val value = intent.getStringExtra("verse")
         intent.removeExtra("verse")
@@ -29,7 +29,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(next: Intent) {
         super.onNewIntent(next)
         setIntent(next)
-        if (next.action == Portion.OPEN) cards?.invokeMethod("open", takeVerse())
+        if (next.action == Portion.OPEN) cards?.invokeMethod("open", takePortion())
     }
 
     private fun share(bytes: ByteArray, result: MethodChannel.Result) {
@@ -65,9 +65,11 @@ class MainActivity : FlutterActivity() {
         cards = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hoda/cards")
         cards?.setMethodCallHandler { call, result ->
             when (call.method) {
-                "launch" -> result.success(takeVerse())
-                "today" -> result.success(Portion.save(this, listOf(call.arguments), true))
-                "future" -> result.success(Portion.save(this, call.arguments as List<*>, false))
+                "launch" -> result.success(takePortion())
+                "rotation" -> {
+                    Portion.publish(applicationContext, call.arguments as Map<*, *>)
+                    result.success(null)
+                }
                 "shareText" -> {
                     val text = call.arguments as? String
                     if (text.isNullOrBlank()) {

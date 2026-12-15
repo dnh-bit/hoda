@@ -255,6 +255,34 @@ void main() {
         contains('martyrs:223'));
   });
 
+  test('shared deck follows today, manual shuffle and future across all tables',
+      () async {
+    final now = DateTime.now();
+    for (final shuffle in [false, true]) {
+      final day = shuffle
+          ? await ContentRepository.shuffleDaily()
+          : await ContentRepository.loadDaily();
+      final decks = DatabaseHelper.widgetDecks;
+      expect(decks.length, 4);
+      for (final item in day.dailyItems) {
+        final table = item.uid!.split(':').first;
+        final state = (await db.query('shuffle_state',
+                where: 'table_name=?', whereArgs: [table]))
+            .single;
+        final packed = decks[table]!.split('|');
+        expect(packed.first, state['last_index'].toString());
+        final deck = packed.last.split(',');
+        final cursor =
+            int.parse(state['shown_ids'].toString().split('|').first);
+        expect(item.uid, '$table:${deck[cursor % deck.length]}');
+        final future = await ContentRepository.loadDailyFor(
+            DateTime(now.year, now.month, now.day + 12));
+        expect(future.dailyItems.map((v) => v.uid),
+            contains('$table:${deck[(cursor + 12) % deck.length]}'));
+      }
+    }
+  });
+
   test('bookmarks resolve every weekday and survive persistence', () async {
     await FavoritesStore.ensureLoaded();
     final c = await ContentRepository.loadAll();

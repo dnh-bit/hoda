@@ -20,8 +20,8 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PortionTest {
     @Test fun boundaries() {
-        assertEquals("این جمله است. …", Portion.excerpt("این جمله است. شروع بند بعدی") { it.length <= 22 })
-        assertEquals("یک دو …", Portion.excerpt("یک دو ناق…") { true })
+        assertEquals("این جمله است.\u00a0…", Portion.excerpt("این جمله است. شروع بند بعدی") { it.length <= 22 })
+        assertEquals("یک دو\u00a0…", Portion.excerpt("یک دو ناق…") { true })
         assertEquals("متن آیه", Portion.excerpt("واژه") { false })
     }
 
@@ -96,6 +96,8 @@ class PortionTest {
                     bitmap.compress(Bitmap.CompressFormat.PNG,100,it)
                 }
             }
+            assertEquals(View.VISIBLE,root.findViewById<View>(R.id.ink_body).visibility)
+            assertEquals(View.VISIBLE,root.findViewById<View>(R.id.ink_head).visibility)
             val body = root.findViewById<TextView>(R.id.portion_body)
             for ((id, font) in listOf(R.id.portion_title to R.font.vazirmatn_bold,
                     R.id.portion_date to R.font.vazirmatn_regular,
@@ -111,7 +113,7 @@ class PortionTest {
             }
             if (uid == null) assertEquals("هُدا را باز کنید",body.text.toString())
             else {
-                assertTrue(text.startsWith(body.text.toString().removeSuffix(" …")))
+                assertTrue(text.startsWith(body.text.toString().removeSuffix("\u00a0…")))
                 assertTrue(root.findViewById<TextView>(R.id.portion_date).text.contains("۱۴۰۵"))
             }
             if (uid == "verses:12") assertEquals(text,body.text.toString())
@@ -120,5 +122,122 @@ class PortionTest {
             assertEquals(Portion.OPEN,intent.action)
             assertEquals(uid,intent.getStringExtra("verse"))
         }
+    }
+
+    private fun clock(hour: Int, minute: Int = 0, zone: String = "Asia/Tehran") =
+        java.util.GregorianCalendar(java.util.TimeZone.getTimeZone(zone), java.util.Locale.US).apply {
+            clear()
+            set(2026, 11, 13, hour, minute)
+        }
+
+    @Test fun civilBoundariesAndZoneChange() {
+        for (hour in 0..23) {
+            val instant = clock(hour,59)
+            assertEquals(hour / 6, Rotation.slot(instant))
+            val expected = clock((hour / 6 + 1) * 6)
+            assertEquals(expected.timeInMillis, Rotation.next(instant))
+            assertEquals((hour / 6 + 1) % 4, Rotation.slot(expected))
+        }
+        val local = clock(1)
+        val utc = clock(0,0,"UTC").apply { timeInMillis = local.timeInMillis }
+        assertEquals(3, Rotation.slot(utc))
+        assertEquals(0, Rotation.slot(local))
+        assertTrue(Rotation.label(local).contains("۱۴۰۵"))
+        assertEquals(Rotation.index(local) + 1, Rotation.index(clock(24)))
+    }
+
+    @Test fun realDatabaseRotationAfterExitAndShuffle() {
+        val c = RuntimeEnvironment.getApplication()
+        val file = c.getDatabasePath("hoda.db")
+        file.parentFile!!.mkdirs()
+        assertNull(Rotation.read(c,clock(0)))
+        File("../../assets/hoda.db").copyTo(file, overwrite = true)
+        val prefs = c.getSharedPreferences("portion", 0)
+        val stamp = Rotation.index(clock(0))
+        val ids = listOf("12,124", "167,186", "77,186", "297,358")
+        fun setCursor(index: Int) {
+            android.database.sqlite.SQLiteDatabase.openDatabase(file.path,null,0).use { db ->
+                for ((i, table) in Rotation.tables.withIndex()) {
+                    db.execSQL("INSERT OR REPLACE INTO shuffle_state VALUES(?,?,?)",
+                        arrayOf<Any>(table, "$index|$stamp", 17))
+                    prefs.edit().putString(table,"17|" + ids[i]).commit()
+                }
+            }
+        }
+        setCursor(0)
+        for (i in 0..3) {
+            val item = Rotation.read(c,clock(i*6))!!
+            assertEquals(Rotation.tables[i] + ":" + ids[i].substringBefore(','),item.uid)
+            assertEquals(item,Rotation.read(c,clock(i*6+5,59)))
+            assertEquals(Rotation.tables[i] + ":" + ids[i].substringAfter(','),
+                Rotation.read(c,clock(i*6+24))!!.uid)
+            val views = Portion.render(c,340,210,item.uid,"۲۲ آذر ۱۴۰۵",item.text)
+            val v = views.apply(c, FrameLayout(c))
+            assertTrue(v.contentDescription.toString().contains(Rotation.names[i]))
+            assertTrue(v.performClick())
+            assertEquals(item.uid,shadowOf(c).nextStartedActivity.getStringExtra("verse"))
+            val w = (340*c.resources.displayMetrics.density).toInt()
+            val h = (210*c.resources.displayMetrics.density).toInt()
+            v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY))
+            v.layout(0,0,w,h)
+            val bitmap = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
+            v.draw(Canvas(bitmap))
+            System.getenv("HODA_WIDGET_DIR")?.let { dir ->
+                File(dir,"portion-slot-$i.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+            }
+        }
+        setCursor(1)
+        assertEquals("hadiths:186", Rotation.read(c,clock(6))!!.uid)
+        assertEquals("hadiths:167", Rotation.read(c,clock(30))!!.uid)
+        prefs.edit().putString("hadiths","23|167,186").commit()
+        assertNull(Rotation.read(c,clock(6)))
+    }
+
+    @Test fun scheduleOnlyForInstalledWidget() {
+        val c = RuntimeEnvironment.getApplication()
+        val alarms = shadowOf(c.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager)
+        val manager = android.appwidget.AppWidgetManager.getInstance(c)
+        Portion.refresh(c,clock(5))
+        assertTrue(alarms.scheduledAlarms.none { shadowOf(it.operation).savedIntent.action == Portion.TICK })
+        val id = shadowOf(manager).createWidget(Portion::class.java,R.layout.portion)
+        Portion.worker.submit { Portion.refresh(c,clock(5)) }.get()
+        assertTrue(android.appwidget.AppWidgetManager.getInstance(c)
+            .getAppWidgetIds(android.content.ComponentName(c,Portion::class.java)).contains(id))
+        assertTrue(alarms.scheduledAlarms.any { it.triggerAtTime == clock(6).timeInMillis })
+        assertNotNull(shadowOf(manager).getViewFor(id))
+        Portion().onDisabled(c)
+        assertTrue(alarms.scheduledAlarms.none { shadowOf(it.operation).savedIntent.action == Portion.TICK })
+    }
+
+    @Test fun textFallbackAndParcel() {
+        val c = RuntimeEnvironment.getApplication()
+        val input = android.text.SpannableString("فقط متن")
+        input.setSpan(android.text.style.TypefaceSpan(c.resources.getFont(R.font.vazirmatn_regular)),
+            0,input.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val parcel = android.os.Parcel.obtain()
+        try {
+            android.text.TextUtils.writeToParcel(input,parcel,0)
+            parcel.setDataPosition(0)
+            assertEquals(input.toString(),android.text.TextUtils.CHAR_SEQUENCE_CREATOR.createFromParcel(parcel).toString())
+        } finally { parcel.recycle() }
+        val v = Portion.render(c,230,120,"hadiths:167","۲۲ آذر ۱۴۰۵",input.toString(),false)
+            .apply(c,FrameLayout(c))
+        assertEquals(View.VISIBLE,v.findViewById<View>(R.id.portion_body).visibility)
+        assertEquals(View.GONE,v.findViewById<View>(R.id.ink_body).visibility)
+        assertTrue(v.contentDescription.toString().contains(input.toString()))
+    }
+
+    @Test @Config(qualifiers = "fa-rIR-xxxhdpi")
+    fun denseDisplay() {
+        val c = RuntimeEnvironment.getApplication()
+        val v = Portion.render(c,340,210,"hadiths:167","۲۲ آذر ۱۴۰۵",
+            "سخن نیکو ".repeat(50)).apply(c,FrameLayout(c))
+        val bytes = listOf(R.id.ink_body,R.id.ink_head).sumOf {
+            val image = v.findViewById<android.widget.ImageView>(it)
+            assertEquals(View.VISIBLE,image.visibility)
+            (image.drawable as android.graphics.drawable.BitmapDrawable).bitmap.byteCount
+        }
+        assertTrue(bytes < 600000)
     }
 }

@@ -57,8 +57,14 @@ class PictureCard extends StatefulWidget {
   static List<(String, double, bool)> lines(DailyContent item,
           {bool onlyPersian = false}) =>
       [
-        (item.title, 46.0, false),
-        if (!onlyPersian) (item.arabic, 58.0, true),
+        (
+          item.isWill
+              ? (item.hasSource ? 'وصیت • ${item.source}' : item.title)
+              : item.title,
+          46.0,
+          false
+        ),
+        if (!onlyPersian && item.hasArabic) (item.arabic, 58.0, true),
         (
           item.hasPersian ? item.persian : 'مفهوم • ${item.tafsir!}',
           46.0,
@@ -67,7 +73,9 @@ class PictureCard extends StatefulWidget {
         if (item.translationCredit != null)
           (item.translationCredit!, 38.0, false),
         (
-          item.hasSource ? 'منبع • ${item.source}' : 'منبع ثبت نشده است',
+          item.imageReference.isNotEmpty
+              ? 'منبع • ${item.imageReference}'
+              : 'منبع ثبت نشده است',
           38.0,
           false
         ),
@@ -75,7 +83,7 @@ class PictureCard extends StatefulWidget {
 
   static Future<Uint8List> render(DailyContent item,
       {bool onlyPersian = false}) async {
-    if (!item.hasArabic || (!item.hasPersian && !item.hasTafsir)) {
+    if (!item.hasPersian && !item.hasTafsir) {
       throw StateError('missing text');
     }
     const green = Color(0xff005d54);
@@ -105,8 +113,10 @@ class PictureCard extends StatefulWidget {
       final title = paragraph(
           FaNum.digits(parts.first.$1), parts.first.$2, false,
           width: 720, color: paper, center: true);
-      final ar = onlyPersian ? null : paragraph(item.arabic, 58, true);
-      final fa = paragraph(parts[onlyPersian ? 1 : 2].$1, 46, false);
+      final ar = onlyPersian || !item.hasArabic
+          ? null
+          : paragraph(item.arabic, 58, true);
+      final fa = paragraph(parts[ar == null ? 1 : 2].$1, 46, false);
       final source =
           paragraph(FaNum.digits(parts.last.$1), 38, false, color: green);
       final credit = item.translationCredit == null

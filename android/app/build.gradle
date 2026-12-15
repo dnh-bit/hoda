@@ -56,8 +56,8 @@ android {
         def patchDigits = vParts[2].replaceAll('[^0-9].*\$', '')
         versionCode = (vParts[0] + vParts[1] + patchDigits).toInteger()
         // Only this preview needs an in-place upgrade from the first 0.2.2 APK.
-        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '26') {
-            versionCode = 26
+        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '27') {
+            versionCode = 27
         }
     }
 

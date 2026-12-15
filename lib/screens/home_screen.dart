@@ -253,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && identical(content, _content) && date == _loadedDay) {
-        unawaited(DayLog.publish(date, content));
+        unawaited(DayLog.publish());
         _remember();
       }
     });

@@ -84,8 +84,9 @@ void main() {
     expect(content.nahj, hasLength(313));
     expect(content.martyrs, hasLength(313));
     expect(content.legacy, hasLength(49));
-    final widgetUid = DayLog.entry(day, daily)!['uid']!;
-    expect((await library.findByUid(widgetUid))!.uid, daily.dailyVerse!.uid);
+    for (final entry in daily.dailyItems) {
+      expect((await library.findByUid(entry.uid!))!.uid, entry.uid);
+    }
     for (final uid in [
       ...ids,
       for (var i = 41; i <= 240; i++) 'nahj_wisdoms:$i',

@@ -160,6 +160,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 22),
             reveal(_notificationsSection()),
             const SizedBox(height: 22),
+            reveal(const ListTile(
+              leading: Icon(Icons.widgets_outlined),
+              title: Text('ویجت «یک لقمهٔ امروز»'),
+              subtitle: Text(
+                  'روی فضای خالی صفحهٔ اصلی گوشی نگه دارید و از ویجت‌ها، هُدا را اضافه کنید. برای تغییر اندازه، خود ویجت را نگه دارید.\n'
+                  'به وقت گوشی، از نیمه‌شب آیه، از ۶ صبح حدیث، از ۱۲ ظهر حکمت و از ۶ عصر وصیت نمایش داده می‌شود. ممکن است اندروید به‌روزرسانی را کمی عقب بیندازد.'),
+            )),
+            const SizedBox(height: 22),
             reveal(const _SavedSection()),
             const SizedBox(height: 22),
             reveal(const _EitaaSection()),

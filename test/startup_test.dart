@@ -122,6 +122,13 @@ void main() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+    final published = <Map<String, String>>[];
+    messenger.setMockMethodCallHandler(DayLog.bridge, (call) async {
+      if (call.method == 'rotation') {
+        published.add(Map<String, String>.from(call.arguments as Map));
+      }
+      return null;
+    });
     final cancellations = <int>[];
     final checkedAfterHome = <bool>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -181,6 +188,9 @@ void main() {
     await until(() => cancellations.isNotEmpty);
     expect(cancellations, [1000]);
     expect(checkedAfterHome, [true]);
+    await until(() => published.isNotEmpty);
+    expect(published.single, DatabaseHelper.widgetDecks);
+    expect(published.single.length, 4);
 
     // Exercise the first visible card before settling any entrance animations.
     await tester.tap(cards.first);
@@ -235,6 +245,8 @@ void main() {
         tester.widget<HomeTab>(home).content.dailyVerse!.uid !=
         initial.dailyVerse!.uid);
     final fresh = tester.widget<HomeTab>(home).content;
+    await until(() => published.length >= 2);
+    expect(published.last, published.first);
     for (int i = 0; i < 4; i++) {
       expect(fresh.dailyItems[i].uid, isNot(initial.dailyItems[i].uid));
     }
@@ -345,17 +357,23 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'طه');
 
-    expect(NotificationService.openWidget('verses:12'), isTrue);
-    await until(() => find.byType(ContentDetailScreen).evaluate().isNotEmpty);
-    await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<ContentDetailScreen>(find.byType(ContentDetailScreen))
-            .content
-            .uid,
-        'verses:12');
-    await back();
-
+    for (final entry in [
+      'verses:12',
+      'hadiths:167',
+      'nahj_wisdoms:77',
+      'martyrs:297'
+    ]) {
+      expect(NotificationService.openWidget(entry), isTrue);
+      await until(() => find.byType(ContentDetailScreen).evaluate().isNotEmpty);
+      await tester.pumpAndSettle();
+      expect(
+          tester
+              .widget<ContentDetailScreen>(find.byType(ContentDetailScreen))
+              .content
+              .uid,
+          entry);
+      await back();
+    }
     // This UID belongs to a different day and an unvisited list.
     final oldUid =
         fresh.dailyMartyr!.uid == 'martyrs:223' ? 'martyrs:41' : 'martyrs:223';

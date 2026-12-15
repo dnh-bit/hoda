@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'content_repository.dart';
-import '../utils/jalali_date.dart';
+import 'database_helper.dart';
 
 class DayLog {
   static const bridge = MethodChannel('hoda/cards');
@@ -26,33 +26,15 @@ class DayLog {
       (await SharedPreferences.getInstance())
           .getStringList('seen.${key(day)}') ??
       [];
-  static Map<String, String>? entry(DateTime day, HodaContent c) {
-    final item = c.dailyVerse;
-    if (item == null || item.uid == null || !item.hasPersian) return null;
-    final text = item.persian.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return {
-      'day': key(day),
-      'label': JalaliDate.dateFa(day),
-      'uid': item.uid!,
-      'text': text, // The launcher knows its own width and font scale.
-    };
-  }
 
-  static int _version = 0;
-  static Future<void> publish(DateTime day, HodaContent c) async {
-    final version = ++_version;
+  static Future<void> publish() async {
     try {
-      final today = entry(day, c);
-      final active = await bridge.invokeMethod<bool>('today', today);
-      if (active != true) return;
-      final rows = <Map<String, String>>[];
-      for (var i = 1; i <= 7; i++) {
-        final date = DateTime(day.year, day.month, day.day + i);
-        final row = entry(date, await ContentRepository.loadDailyFor(date));
-        if (version != _version) return;
-        if (row != null) rows.add(row);
-      }
-      await bridge.invokeMethod('future', rows);
-    } catch (_) {/* Optional launcher integration. */}
+      final decks = DatabaseHelper.widgetDecks;
+      if (decks.length == 4) await bridge.invokeMethod('rotation', decks);
+    } on PlatformException {
+      // A launcher failure must never block the home screen.
+    } on MissingPluginException {
+      // The widget is Android-only.
+    }
   }
 }

@@ -50,23 +50,30 @@ void main() {
     expect(await DayLog.read(days.first), all.dailyItems.map((e) => e.uid));
     expect(await DayLog.read(days.last), isEmpty);
   });
-  test(
-      'launcher receives the complete verse before fitting the available width',
+  test('widget routes all four tables and rejects foreign or malformed IDs',
       () {
-    final body = 'متن بلند و کامل ' * 25;
-    final row = DayLog.entry(
-        DateTime(2026, 1, 1),
-        HodaContent(
-            dailyVerse:
-                DailyContent(uid: 'verses:15', title: 'آیه', persian: body)));
-    expect(row!['text'], body.trim());
-    expect(row['uid'], 'verses:15');
+    for (final e in {
+      'verses:12': 'verse',
+      'hadiths:167': 'hadith',
+      'nahj_wisdoms:77': 'nahj',
+      'martyrs:297': 'martyr'
+    }.entries) {
+      expect(NotificationService.openWidget(e.key), isTrue);
+      expect(NotificationService.onNotificationTap.value, e.value);
+      expect(NotificationService.onNotificationOpen.value, e.key);
+    }
+    for (final id in [
+      null,
+      'zekr:3',
+      'martyrs:0',
+      'hadiths:1|x',
+      'verses:-1'
+    ]) {
+      expect(NotificationService.openWidget(id), isFalse);
+    }
   });
-  test('widget date, validated warm UID and cold launch replay', () async {
-    final row = DayLog.entry(DateTime(2026, 1, 1), all)!;
-    expect(row['day'], '2026-01-01');
-    expect(DayLog.entry(DateTime.now(), const HodaContent()), isNull);
-    expect(NotificationService.openWidget('martyrs:223'), isFalse);
+  test('widget validated warm UID and cold launch replay', () async {
+    final row = {'uid': all.dailyVerse!.uid};
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(

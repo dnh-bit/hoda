@@ -332,8 +332,18 @@ class NotificationService {
   /// background isolate. Call once from the app bootstrap, after the first
   /// frame, so the shell is already listening.
   static bool openWidget(String? uid) {
-    if (uid == null || !RegExp(r'^verses:[0-9]+$').hasMatch(uid)) return false;
-    _emitTap('verse|verse|$uid');
+    if (uid == null || !RegExp(r'^[a-z_]+:[1-9][0-9]*$').hasMatch(uid)) {
+      return false;
+    }
+    const kinds = {
+      'verses': 'verse',
+      'hadiths': 'hadith',
+      'nahj_wisdoms': 'nahj',
+      'martyrs': 'martyr'
+    };
+    final kind = kinds[uid.split(':').first];
+    if (kind == null) return false;
+    _emitTap(_payloadFor(kind, kind, uid));
     return true;
   }
 

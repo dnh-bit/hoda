@@ -21,6 +21,8 @@ class ContentActions {
       if (content.translationCredit != null) content.translationCredit!,
       if (content.isWisdom) content.title,
       if (content.hasSource) '— ${content.source.trim()}',
+      if (content.isWill && content.referenceUrl.isNotEmpty)
+        content.referenceUrl,
     ];
     return parts.join('\n\n');
   }

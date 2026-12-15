@@ -1,0 +1,79 @@
+name: Widget mark rendering tests
+on:
+  push:
+    branches: ['qa/portions-27']
+
+permissions:
+  contents: read
+
+jobs:
+  rendering:
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/qa/portions-27' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Tehran
+      DB_HASH: 30d0c73f755068e19428b41d619097895440dd0cb456c994feb5fbcf79e550fe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.24.5'
+          cache: false
+
+      - name: Prepare unit test dependencies
+        run: |
+          flutter precache --android
+          cp "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/gradlew" android/
+          cp "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/
+          flutter pub get --enforce-lockfile
+          printf 'flutter.sdk=%s\nsdk.dir=%s\nflutter.versionName=0.2.2\nflutter.versionCode=25\n' "$FLUTTER_ROOT" "$ANDROID_HOME" > android/local.properties
+          # Runner-local Google mirror for Maven Central, including Flutter's Gradle build.
+          init="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+          mkdir -p "$init"
+          cat > "$init/hoda-central.gradle" <<'GRADLE'
+          def central = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def mirror = { repos ->
+              repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url?.host == 'repo.maven.apache.org') repo.setUrl(central)
+              }
+          }
+          beforeSettings { settings ->
+              mirror(settings.dependencyResolutionManagement.repositories)
+              mirror(settings.pluginManagement.repositories)
+          }
+          beforeProject { p ->
+              mirror(p.repositories)
+              mirror(p.buildscript.repositories)
+              p.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                  systemProperty 'robolectric.dependency.repo.url', central
+              }
+          }
+          GRADLE
+      - name: Exercise RemoteViews and tap intents on Android API 33 via Robolectric
+        working-directory: android
+        run: |
+          set -euo pipefail
+          export HODA_WIDGET_DIR="$RUNNER_TEMP/widget"
+          mkdir -p "$HODA_WIDGET_DIR"
+          bash gradlew :app:testDebugUnitTest --tests com.hoda.hoda.PortionTest --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: widget-qa-${{ github.sha }}
+          path: ${{ runner.temp }}/widget/portion-*.png
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7

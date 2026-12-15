@@ -55,9 +55,9 @@ android {
         // prereleases and stables are acceptable — user decision 2026-09).
         def patchDigits = vParts[2].replaceAll('[^0-9].*\$', '')
         versionCode = (vParts[0] + vParts[1] + patchDigits).toInteger()
-        // Only this preview needs an in-place upgrade from the first 0.2.2 APK.
-        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '27') {
-            versionCode = 27
+        // Stable Android code follows the original 0.2.2 numbering.
+        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '22') {
+            versionCode = 22
         }
     }
 

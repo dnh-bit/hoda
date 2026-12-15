@@ -18,9 +18,17 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager "system-images;android-33;default;x86_64" "emulator" </dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n hoda -k "system-images;android-33;default;x86_64" --device pixel_4
+          avdmanager list avd
+          if [ ! -f "$ANDROID_AVD_HOME/hoda.ini" ]; then
+            export ANDROID_AVD_HOME="$(dirname "$(find "$HOME" -name hoda.ini -print -quit)")"
+          fi
+          test -f "$ANDROID_AVD_HOME/hoda.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           "$ANDROID_HOME/emulator/emulator" -avd hoda -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/bootlog" 2>&1 &
-          timeout 180 adb wait-for-device || { tail "$RUNNER_TEMP/bootlog"; exit 1; }
+          timeout 80 adb wait-for-device || { tail "$RUNNER_TEMP/bootlog"; exit 1; }
           for i in {1..95}; do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi; sleep 2; done
           adb shell input keyevent 82
           adb shell getprop ro.build.version.sdk

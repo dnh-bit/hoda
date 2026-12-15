@@ -1,79 +1,83 @@
-# هُدا · Hoda
+<div align="center" dir="rtl">
+  <img src="assets/brand/app-profile.png" width="112" alt="نشان هُدا، هدهد" />
+  <h1>هُدا</h1>
+  <p><strong>همراه آفلاین فارسی برای اندروید</strong></p>
+  <p>چهار لقمه در کمتر از یک دقیقه<br />یک آیه، یک حدیث، یک حکمت از نهج‌البلاغه و یک گزیده از وصیت‌نامه</p>
+  <p><strong><a href="https://github.com/dnh-bit/hoda/releases/download/v0.2.2/hoda-v0.2.2.apk">دانلود مستقیم APK امضاشدهٔ هُدا ۰٫۲٫۲</a></strong></p>
+  <p>بیلد ۲۲ · اندروید ۶ به بالا</p>
+  <p><a href="https://github.com/dnh-bit/hoda/releases/tag/v0.2.2">یادداشت‌های نسخه</a> · <a href="https://github.com/dnh-bit/hoda/releases/latest">آخرین نسخهٔ پایدار</a> · <a href="https://github.com/dnh-bit/hoda/issues">گزارش مشکل</a></p>
+</div>
 
-Offline Shia Islamic companion app for Android, built with Flutter: selected Quran
-verses, hadiths of the Fourteen Infallibles, wills of martyrs, wisdoms of
-Nahj al-Balagha, the dhikr of the day and a dhikr counter — all bundled in a
-local SQLite database, with no network permission at all.
+<div dir="rtl">
 
-* Persian (fa-IR), fully right-to-left.
-* No accounts, no analytics, no ads, no internet.
-* Flutter 3.24.5 · Dart SDK ^3.5.4 · target `com.hoda.hoda`.
+## نصب و به‌روزرسانی
 
-## v0.2.0 — the UI rebuild
+- **نصب اول** — فایل `hoda-v0.2.2.apk` را روی گوشی باز کنید و مراحل نصب اندروید را دنبال کنید. فایل‌های «Source code» برای بررسی کد هستند.
+- **ارتقا از ۰٫۲٫۱، بیلد ۲۱** — فایل را روی برنامهٔ قبلی نصب کنید تا نشان‌ها، تنظیمات و شمارنده حفظ شوند. پس از نصب، هُدا را یک بار تا نمایش چهار لقمهٔ روز باز کنید تا ویجت هم همگام شود.
+- **اگر بیلد آزمایشی ۲۳ تا ۲۷ دارید** — اندروید نصب عادی بیلد ۲۲ را روی این نسخه‌ها رد می‌کند. حذف برنامه ممکن است داده‌های محلی را پاک کند. برای حفظ آن‌ها منتظر بیلد بالاتر بمانید.
 
-Version 0.2.0 is a complete redesign of the presentation layer. The colour
-identity (deep green · turquoise · gold · cream) is preserved; everything around
-it was rebuilt as a proper design system. No new dependencies were added.
+## یک روز با هُدا
 
-Highlights:
+چهار لقمهٔ امروز در خانه آماده‌اند. برای خواندن، جست‌وجو و نشان‌کردن مطالب به اینترنت یا حساب کاربری نیاز ندارید. متن‌ها روی گوشی ذخیره می‌شوند و در هر دو حالت روشن و تیره می‌توانید اندازه و چینش متن را تنظیم کنید.
 
-* **Design tokens** — colours, radii, spacing and motion live in
-  `lib/theme/hoda_theme.dart` and are exposed through a `HodaPalette`
-  `ThemeExtension`, so widgets never branch on light/dark themselves.
-* **Islamic geometric ornament** — an eight-point star tessellation painted with
-  a `CustomPainter` (`lib/widgets/hoda_pattern.dart`), used behind headers,
-  scripture panels and the ambient page background. Zero image assets.
-* **Content identity system** — `lib/theme/content_style.dart` gives every
-  family (verse / hadith / wisdom / will / dhikr) one colour, one icon and one
-  label, reused by cards, chips, the nav bar, the notification editor and search.
-* **Dashboard home** — time-of-day greeting, Jalali date, live stat strip,
-  today's content with family badges, and a quick-explore grid with item counts.
-* **Floating pill nav bar** — `HodaNavBar`, animated and RTL-safe by
-  construction (plain `Expanded` items, no mirrored offsets).
-* **Unified search** — `lib/screens/search_screen.dart` with diacritic- and
-  orthography-insensitive matching (`lib/utils/fa_search.dart`): «نماز» matches
-  «نَماز», Arabic yeh/kaf fold onto Persian, Persian digits fold to ASCII.
-* **Real bookmarks** — `FavoritesStore` persists uids; the favourites screen
-  resolves them from the loaded snapshot, with type filters and clear-all.
-* **Reading screen** — collapsing gradient header, framed scripture panel,
-  collapsible «مفهوم», and a persistent text-size / justification control
-  (`ReaderSettings`).
-* **Dhikr counter** — progress ring with a daily goal, pulse feedback on every
-  tap, graduated haptics, today/total stats and a −1 correction button.
-* **Appearance** — light, dark or follow-system (`ThemeController`, migrating the
-  old boolean preference).
-* **Polish** — staggered entrance animations, press-scale feedback, shimmer
-  skeletons instead of bare spinners, and clamped text scaling so large system
-  fonts cannot break the layout.
+- **دیروز چی بود؟** لقمه‌های ثبت‌شدهٔ هفت روز گذشته را مرور کنید. روزی که سابقه‌ای ندارد خالی می‌ماند.
+- **اشتراک‌گذاری** — از بالای صفحهٔ آیه، حدیث، حکمت یا وصیت، متن را بفرستید یا پیش‌نمایش تصویر را ببینید. اگر هر دو زبان موجود باشند، می‌توانید فقط فارسی یا عربی و فارسی را انتخاب کنید. ساخت تصویر آفلاین است.
+- **ذکرشمار و یادآورها** — ذکر روز را بخوانید، تعداد امروز و مجموع را ببینید و در تنظیمات، ساعت و نوع یادآورها را انتخاب کنید. برای دریافت اعلان، دسترسی اعلان‌های هُدا را در اندروید فعال کنید.
 
-## Project layout
+### ویجت «یک لقمهٔ امروز»
 
-```
-lib/
-  theme/        design tokens, ThemeData, content identity
-  widgets/      reusable UI: cards, pattern, nav bar, app bar, motion, chips
-  screens/      home shell + tabs, detail, search, favourites, counter, settings
-  services/     database, content repository, notifications, stores
-  models/       DailyContent, NotificationSchedule
-  utils/        Persian digits, Jalali date, search folding, content actions
-assets/
-  hoda.db       bundled content database
-  fonts/        Vazirmatn (UI), Lalezar (display), Amiri (Arabic scripture)
+روی فضای خالی صفحهٔ اصلی گوشی نگه دارید، فهرست ویجت‌ها را باز کنید و هُدا را اضافه کنید. برای تغییر اندازه روی ویجت نگه دارید. لمس آن همان مطلب را در برنامه باز می‌کند.
+
+| ساعت محلی گوشی | لقمهٔ امروز |
+| --- | --- |
+| نیمه‌شب تا ۶ صبح | آیه |
+| ۶ صبح تا ۱۲ ظهر | حدیث |
+| ۱۲ ظهر تا ۶ عصر | حکمت |
+| ۶ عصر تا نیمه‌شب | وصیت |
+
+در حالت صرفه‌جویی باتری، اندروید ممکن است به‌روزرسانی ویجت را به تأخیر بیندازد.
+
+## محتوا و منابع
+
+نسخهٔ ۰٫۲٫۲ شامل ۳۰۵ مدخل قرآنی، ۳۱۴ حدیث، ۳۱۳ حکمت و ۳۱۳ گزیده از وصیت‌نامه‌های شهداست. متن عربی حکمت، برگردان فارسی و توضیح از هم جدا هستند. بعضی وصیت‌ها با برچسب «خلاصه» آمده‌اند و «برداشت کوتاه» در اعلان نقل‌قول مستقیم نیست. برای ۱۳۵ وصیت پیوند منبع ثبت شده است. برخی گزیده‌های قدیمی پیوند ندارند.
+
+[منابع محتوا](https://github.com/dnh-bit/hoda/blob/v0.2.2/content/revision22/SOURCES_FA.md) · [راهنمای شماره‌گذاری حکمت‌ها](https://github.com/dnh-bit/hoda/blob/v0.2.2/content/revision22/MAPPING_FA.md)
+
+## بررسی فایل نصب
+
+[گزارش VirusTotal برای همین APK](https://www.virustotal.com/gui/file/76c307ed56c25751e23e5546e230e9c80377e8b2f047bdca02be24b2f2ef292e) را می‌توانید ببینید. نتیجهٔ این گزارش مستقل از Google Play Protect است. برای بررسی یکسان بودن فایل، مقدار SHA-256 دانلودتان را با مقدار زیر مقایسه کنید.
+
+</div>
+
+```text
+76c307ed56c25751e23e5546e230e9c80377e8b2f047bdca02be24b2f2ef292e
 ```
 
-## Build
+<div dir="rtl">
+
+## گزارش مشکل یا اصلاح محتوا
+
+در [گزارش‌های موجود](https://github.com/dnh-bit/hoda/issues) جست‌وجو کنید و اگر مورد مشابهی نبود، [گزارش تازه‌ای بنویسید](https://github.com/dnh-bit/hoda/issues/new). نسخه و بیلد هُدا، مدل گوشی، نسخهٔ اندروید، مراحل تکرار و نتیجهٔ مورد انتظار را بنویسید. برای اصلاح محتوا، نام یا شمارهٔ مطلب و ارجاع معتبر را هم بفرستید. اطلاعات شخصی را از تصویر و متن گزارش حذف کنید.
+
+## توسعه و اجرای محلی
+
+**برای کد همین APK از [تگ v0.2.2](https://github.com/dnh-bit/hoda/tree/v0.2.2) استفاده کنید.** هنگام انتشار، کد برنامه در شاخهٔ `main` مربوط به ۰٫۲٫۱ بود. شناسهٔ بسته `com.hoda.hoda` است. برای ساخت اندروید، Flutter 3.24.5 با Dart 3.5.4، ‏JDK 17 و Android SDK را آماده کنید.
+
+</div>
 
 ```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter build apk --release
+git clone --branch v0.2.2 --single-branch https://github.com/dnh-bit/hoda.git
+cd hoda
+flutter pub get --enforce-lockfile
+flutter analyze --no-pub
+flutter test --no-pub
+flutter build apk --debug
 ```
 
-CI (`.github/workflows/build.yml`) builds a signed release APK on every push to
-`main` and publishes it to GitHub Releases as `hoda-vX.Y.Z.apk`.
+<div dir="rtl">
 
-## Fonts & licences
+پایگاه SQLite در `assets/hoda.db` قرار دارد. در لینوکس برای آزمون‌های دیتابیس، کتابخانهٔ `libsqlite3.so` باید در دسترس باشد. برای آزمایش بیلد توسعه از امولاتور یا دستگاه جدا استفاده کنید چون امضای آن با نسخهٔ رسمی متفاوت است. تغییرات را روی شاخهٔ جدا بررسی کنید. پوش به `main` می‌تواند انتشار خودکار را فعال کند.
 
-Vazirmatn and Lalezar for Persian UI, Amiri (© Khaled Hosny) for Arabic
-scripture — SIL Open Font License 1.1, full text in `assets/fonts/Amiri-OFL.txt`.
+مجوزهای [وزیرمتن](https://github.com/dnh-bit/hoda/blob/v0.2.2/assets/fonts/Vazirmatn-OFL.txt) و [امیری](https://github.com/dnh-bit/hoda/blob/v0.2.2/assets/fonts/Amiri-OFL.txt) مربوط به همان قلم‌ها هستند. برای کل پروژه مجوز عمومی جداگانه‌ای در مخزن ثبت نشده است.
+
+</div>

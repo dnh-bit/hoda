@@ -1,0 +1,302 @@
+name: Hoda 23 signed Android 13 checks
+on:
+  push:
+    branches: ['qa/0.2.3-install-23-ui']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/qa/0.2.3-install-23-ui' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - name: Start disposable Android 13 with existing SDK licenses
+        run: |
+          set -eu
+          sudo setfacl -m u:"$USER":rw /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager "system-images;android-33;default;x86_64" "emulator" </dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n hoda -k "system-images;android-33;default;x86_64" --device pixel_4
+          avdmanager list avd
+          if [ ! -f "$ANDROID_AVD_HOME/hoda.ini" ]; then
+            export ANDROID_AVD_HOME="$(dirname "$(find "$HOME" -name hoda.ini -print -quit)")"
+          fi
+          test -f "$ANDROID_AVD_HOME/hoda.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -avd hoda -no-window -timezone Etc/UTC -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/bootlog" 2>&1 &
+          timeout 80 adb wait-for-device || { tail "$RUNNER_TEMP/bootlog"; exit 1; }
+          for i in {1..95}; do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi; sleep 2; done
+          adb shell input keyevent 82
+          adb shell getprop ro.build.version.sdk
+      - name: Retrieve approved signed binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          curl -fsSL https://github.com/dnh-bit/hoda/releases/download/v0.2.2/hoda-v0.2.2.apk -o old.apk
+          gh api repos/dnh-bit/hoda/actions/artifacts/17923154131/zip > candidate.zip
+          echo '1907c121ff71f20e12f526fe3f6f26c478cea83b21495cecfed6d9369c7ab740  candidate.zip' | sha256sum -c -
+          unzip -p candidate.zip provenance.txt | grep -Fx 'commit=39f20573945c087c4e87033e285db1dec017bfcb'
+          unzip -p candidate.zip hoda-v0.2.3.apk > new.apk
+          test "$(stat -c%s new.apk)" = 57189251
+          echo '76c307ed56c25751e23e5546e230e9c80377e8b2f047bdca02be24b2f2ef292e  old.apk' | sha256sum -c -
+          echo '53de70f75439387d4f60df40d67e43a94573f471da35e7b0189eddd2bb72daf7  new.apk' | sha256sum -c -
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          for apk in old.apk new.apk; do
+            "$tools/apksigner" verify --print-certs "$apk" > cert.txt
+            grep 'certificate SHA-256 digest: c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714' cert.txt
+          done
+          unzip -p new.apk assets/flutter_assets/assets/hoda.db > content.db
+          echo 'fe55a3009726237d2baa71c293e95ec94a495665391361a863696169b08b103f  content.db' | sha256sum -c -
+      - name: User journeys on disposable emulator
+        run: |
+          mkdir shots
+          cat >smoke.py <<'PY'
+          import subprocess as sp, time, re, xml.etree.ElementTree as ET, sqlite3, datetime as dt, json, traceback, pathlib
+          pkg='com.hoda.hoda'
+          out=pathlib.Path('shots')
+          results={}
+          def check(name,ok,detail=''):
+              results[name]=bool(ok)
+              print('CHECK',name,bool(ok),detail)
+              (out/'results.json').write_text(json.dumps(results,indent=2))
+          def adb(*a):
+              return sp.check_output(['adb',*map(str,a)],timeout=100).decode().strip()
+          def sh(*a):return adb('shell',*a)
+          def pid():return sh('pidof',pkg,'||','true')
+          def key(n):sh('input','keyevent',n)
+          def touch(x,y):sh('input','tap',x,y)
+          def swipe():sh('input','swipe',520,1620,520,640,480)
+          def norm(t):return re.sub(r'[\s\u200c-\u200f\u202a-\u202e\u2066-\u2069]','',t)
+          def ui(tag,delay=1.5):
+              time.sleep(delay)
+              for retry in range(3):
+                  try:
+                      sh('uiautomator','dump','/sdcard/screen.xml')
+                      xml=sh('cat','/sdcard/screen.xml')
+                      root=ET.fromstring(xml)
+                      break
+                  except Exception:
+                      if retry==2:raise
+                      time.sleep(1)
+              (out/(tag+'.xml')).write_text(xml)
+              (out/(tag+'.png')).write_bytes(sp.check_output(['adb','exec-out','screencap','-p']))
+              nodes=[((n.get('text','')+' '+n.get('content-desc','')).strip(),tuple(map(int,re.findall(r'\d+',n.get('bounds'))))) for n in root.iter('node')]
+              print(tag,[(a[:40],b) for a,b in nodes if a][:28])
+              return nodes
+          def find(n,label):return next((b for a,b in n if norm(label) in norm(a)),None)
+          def tap(n,label):
+              b=find(n,label)
+              if not b:return False
+              x,y,r,d=b
+              touch((x+r)//2,(y+d)//2)
+              return True
+          def launch(tag):
+              sh('am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',pkg+'/.MainActivity')
+              n=ui(tag,4)
+              if tap(n,'رد شدن'):n=ui(tag+'-home',3)
+              return n
+          def restart(tag):
+              sh('am','force-stop',pkg)
+              return launch(tag)
+          def stage(tag,fn):
+              try:fn()
+              except Exception:
+                  traceback.print_exc()
+                  check(tag+'-exception',False)
+          def install(apk,code,upgrade=False):
+              print(adb('install',*(['-r'] if upgrade else []),apk))
+              data=sh('dumpsys','package',pkg)
+              assert 'versionCode='+str(code)+' ' in data
+              check('install-'+str(code)+('-upgrade' if upgrade else ''),True)
+          def setday(day):
+              ms=(day*86400+19*3600)*1000
+              print(sh('cmd','alarm','set-time',ms,'||','true'))
+              time.sleep(2)
+              print('clock',sh('date'))
+              return int(sh('date','+%s'))//86400==day
+          db=sqlite3.connect('file:content.db?mode=ro',uri=True)
+          rows=list(db.execute('select id,name,excerpt,notif_excerpt from martyrs order by stable_slot'))
+          assert len(rows)==313 and sum(a==b for _,_,a,b in rows)==302 and all(b and b in a for _,_,a,b in rows)
+          deck=rows[:]
+          s=0x811c9dc5
+          for c in b'martyrs':s=((s^c)*0x01000193)&0xffffffff
+          s&=0x7fffffff
+          for i in range(312,0,-1):
+              s=(s^(s<<13))&0x7fffffff
+              s^=s>>17
+              s=(s^(s<<5))&0x7fffffff
+              j=s%(i+1)
+              deck[i],deck[j]=deck[j],deck[i]
+          assert sh('getprop','ro.build.version.sdk')=='33' and sh('getprop','ro.product.cpu.abi')=='x86_64'
+          sh('settings','put','global','auto_time','0')
+          day=int(sh('date','+%s'))//86400
+          longday=next(k for k in range(day+2,day+316) if deck[k%313][2]!=deck[k%313][3] and deck[(k-1)%313][2]==deck[(k-1)%313][3])
+          print('planned days',longday-2,longday-1,longday)
+          install('new.apk',23)
+          n=launch('fresh23')
+          check('fresh-home',find(n,'محتوای امروز') and dict(n)['حکمت'][0]>dict(n)['وصایا'][0])
+          assert adb('uninstall',pkg)=='Success'
+          clock=setday(longday-2)
+          install('old.apk',22)
+          n=launch('stable22')
+          assert find(n,'محتوای امروز')
+          def enable():
+              assert tap(n,'تنظیم اعلان')
+              m=ui('settings22')
+              assert tap(m,'شب')
+              time.sleep(1)
+              touch(163,1933)
+              m=ui('permission22')
+              if tap(m,'ALLOW'):m=ui('granted22',3)
+              check('permission22','POST_NOTIFICATIONS: granted=true' in sh('dumpsys','package',pkg))
+          stage('settings',enable)
+          def addwidget():
+              key(3)
+              time.sleep(2)
+              sh('input','swipe',500,770,500,770,900)
+              assert tap(ui('launcher-menu'),'Widgets')
+              for k in range(6):
+                  m=ui('picker'+str(k))
+                  if tap(m,'هُدا') or tap(m,'لقمه'):break
+                  swipe()
+              for k in range(3):
+                  swipe()
+                  m=ui('expanded'+str(k))
+                  if find(m,'یک لقمه'):break
+              for k in range(2):
+                  sh('input','draganddrop',530,1660,540,800,1650)
+                  m=ui('placed'+str(k),3)
+                  if not find(m,'widget'):break
+              key(3)
+              m=ui('widget22',3)
+              check('on-launcher22',find(m,'یک لقمه') and not find(m,'widget'))
+          stage('launcher',addwidget)
+          def favorite():
+              m=restart('mark-home')
+              for k in range(4):
+                  if tap(m,'آیه روز'):break
+                  swipe()
+                  m=ui('scroll22'+str(k))
+              m=ui('verse22')
+              assert tap(m,'نشان‌گذاری')
+              ui('saved22')
+              m=restart('old-home')
+              assert tap(m,'نشان‌شده')
+              m=ui('bookmarks22')
+              global prev
+              prev=[norm(a)[:30] for a,b in m if len(norm(a))>=25]
+              check('saved22',bool(prev))
+          prev=[]
+          stage('bookmark',favorite)
+          key(3)
+          time.sleep(2)
+          install('new.apk',23,True)
+          m=ui('widget-before-first-launch',5)
+          check('on-launcher-upgrade',find(m,'یک لقمه') and not find(m,'Problem loading'))
+          if tap(m,'یک لقمه'):
+              detail=ui('first-launch-widget',5)
+              check('widget-tap',find(detail,'برگشت') and find(detail,'کپی متن'))
+          else:check('widget-tap',False)
+          key(3)
+          m=ui('widget-after-first-launch',3)
+          if tap(m,'یک لقمه'):
+              second=ui('second-widget-tap',4)
+              check('widget-updated-identity',any(norm(r[2]) in norm(' '.join(a for a,b in second)) and norm(r[2])[:20] in norm(' '.join(a for a,b in m)) for r in rows))
+          check('on-launcher23',find(m,'یک لقمه'))
+          def retained():
+              m=restart('upgraded-home')
+              assert tap(m,'نشان‌شده')
+              m=ui('bookmarks23')
+              check('same-bookmark',any(find(m,v) for v in prev))
+              m=restart('verify-settings')
+              assert tap(m,'تنظیم اعلان')
+              m=ui('settings23')
+              check('notifications-retained',find(m,'آیه قرآن') and 'POST_NOTIFICATIONS: granted=true' in sh('dumpsys','package',pkg))
+          stage('retention',retained)
+          def history():
+              m=restart('new-day')
+              for k in range(10):
+                  if tap(m,'دیروز چی بود'):break
+                  swipe()
+                  m=ui('history-nav'+str(k),.7)
+              m=ui('history23')
+              check('previous-day',find(m,'دیروز چی بود') and find(m,'آیه') and find(m,'حدیث') and find(m,'وصیت') and find(m,'حکمت'))
+          if clock:clock=setday(longday-1)
+          stage('history',history)
+          def share(m):
+              if not tap(m,'اشتراک‌گذاری'):touch(474,140)
+              opts=ui('share-options')
+              assert tap(opts,'پیش‌نمایش تصویر')
+              pr=ui('card',3)
+              assert tap(pr,'اشتراک تصویر')
+              ui('chooser',3)
+              win=sh('dumpsys','window','windows')
+              focus=[l for l in (win+'\n'+sh('dumpsys','activity','activities')).splitlines() if 'CurrentFocus' in l or 'FocusedApp' in l or 'ResumedActivity' in l]
+              print('SHARE',focus)
+              check('android-share',any('ChooserActivity' in l or 'intentresolver' in l for l in focus))
+              key(4)
+          def notification(tag,cold):
+              m=restart(tag+'-start')
+              assert tap(m,'تنظیم اعلان')
+              m=ui(tag+'-settings')
+              if not find(m,'آیه قرآن'):
+                  touch(163,1933)
+                  m=ui(tag+'-request')
+                  if tap(m,'ALLOW'):m=ui(tag+'-allowed',3)
+              for k in range(5):
+                  b=next((b for a,b in m if a.startswith('۱۶:۰۰') and 'وصیت' in a),None)
+                  if b and b[3]<2020:break
+                  swipe()
+                  m=ui(tag+'-schedules'+str(k))
+              assert b
+              touch(311,(b[1]+b[3])//2)
+              ui(tag+'-sent',.4)
+              time.sleep(3)
+              if cold:
+                  key(3)
+                  time.sleep(4)
+                  sh('am','kill',pkg)
+                  time.sleep(2)
+              before=pid()
+              sh('cmd','statusbar','expand-notifications')
+              m=ui(tag+'-shade',2)
+              title=next((a for a,b in m if 'وصیت' in a and 'پیش' in a),None)
+              if not title:
+                  print('missing preview',tag)
+                  sh('cmd','statusbar','collapse')
+                  check(tag+'-preview',False)
+                  return
+              text='\n'.join(a for a,b in m)
+              matches=[r for r in rows if norm(r[3]) in norm(text)]
+              print('MATCH',[(r[0],r[1],len(r[2]),len(r[3])) for r in matches])
+              check(tag+'-exact',len(matches)==1 and not re.search(r'https?://|www\.',text))
+              assert tap(m,title)
+              detail=ui(tag+'-detail',5)
+              after=pid()
+              check(tag+'-process',bool(after) and (not before if cold else before==after),[before,after])
+              if len(matches)==1:
+                  idx,name,full,excerpt=matches[0]
+                  check(tag+'-length',(full!=excerpt)==cold,idx)
+                  check(tag+'-identity',find(detail,full) and find(detail,name),idx)
+              if not cold:stage('share',lambda:share(detail))
+          stage('short',lambda:notification('short',False))
+          if clock:clock=setday(longday)
+          check('emulator-calendar',clock)
+          stage('long',lambda:notification('long',True))
+          check('no-crash','Process: '+pkg not in sh('logcat','-b','crash','-d'))
+          print('RESULTS',results)
+          assert all(results.values()) and all(results.get(x) for x in ('short-identity','long-identity','android-share','same-bookmark','widget-tap','previous-day'))
+          PY
+          python -u smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: emulator-23-evidence
+          path: shots/
+          if-no-files-found: warn
+          retention-days: 7

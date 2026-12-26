@@ -62,11 +62,24 @@ internal object Rotation {
                 val stamp = state.second.substringAfter('|', "").toLongOrNull() ?: return null
                 val offset = epoch + (index(now) - stamp).coerceAtLeast(0)
                 val id = deck[(offset % deck.size).toInt()].toIntOrNull() ?: return null
-                val column = if (table == "martyrs") "excerpt" else "farsi"
+                // A placed widget can run before Flutter has migrated the database.
+                // Inspect one selected row without assuming the new columns exist.
+                val column = if (table == "martyrs") "*" else "farsi"
                 db.rawQuery("SELECT $column FROM $table WHERE id=?", arrayOf(id.toString())).use { c ->
                     if (!c.moveToFirst()) return null
-                    val body = c.getString(0)?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
-                    if (body.isBlank()) null else Item("$table:$id", body)
+                    val uid = "$table:$id"
+                    val will = table == "martyrs"
+                    val credit = if (will) c.getColumnIndex("attribution") else -1
+                    if (will && credit < 0) {
+                        // An old summary may be replaced or archived on first open.
+                        // Preserve the tap UID, but never display an obsolete quote.
+                        return Item(uid, "برای مشاهدهٔ وصیت، هُدا را باز کنید")
+                    }
+                    val field = if (will) c.getColumnIndexOrThrow("excerpt") else 0
+                    val body = c.getString(field)?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
+                    val label = if (credit >= 0) c.getString(credit).orEmpty() else ""
+                    val display = if (label.isBlank()) body else "$label — $body"
+                    if (body.isBlank()) null else Item(uid, display)
                 }
             }
         } catch (_: Exception) { null } // Unavailable during migration: never substitute yesterday.

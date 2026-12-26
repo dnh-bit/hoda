@@ -403,7 +403,9 @@ void main() {
               .uid,
           target);
       if (target == 'martyrs:246') {
-        expect(find.textContaining('خلاصهٔ بخشی'), findsWidgets);
+        expect(find.textContaining('از شما میخواهم که مسجد را ترک نکنید.'),
+            findsWidgets);
+        expect(find.textContaining('خلاصهٔ بخشی'), findsNothing);
         expect(find.textContaining('navideshahed.com'), findsWidgets);
       }
       await back();
@@ -415,10 +417,10 @@ void main() {
     final all = tester.widget<SearchScreen>(find.byType(SearchScreen)).content;
     expect(all.hadiths, hasLength(314));
     expect(all.zekrs, hasLength(7));
-    await tester.enterText(find.byType(TextField), 'عباس دوران');
+    await tester.enterText(find.byType(TextField), 'سیدرضا پاکدامن');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(tester.widget<ContentCard>(cards).content.uid, 'martyrs:223');
+    expect(tester.widget<ContentCard>(cards).content.uid, 'martyrs:246');
     await back();
     await tester.tap(find.byTooltip('نشان‌شده‌ها').first);
     await until(() => find.byType(FavoritesScreen).evaluate().isNotEmpty);

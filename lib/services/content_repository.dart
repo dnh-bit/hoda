@@ -202,10 +202,11 @@ class ContentRepository {
     // `notif_excerpt` carries the short «فرازی از وصیت شهید» written for
     // notification bodies; null/empty falls back to the full will text.
     final notif = _s(row['notif_excerpt']);
+    final attribution = _s(row['attribution']);
     return DailyContent(
       title: title ?? (name.isEmpty ? 'وصیت شهید' : name),
       persian: _s(row['excerpt']),
-      source: name,
+      source: attribution.isEmpty ? name : '$name • $attribution',
       referenceId: _s(row['source_id']),
       referenceUrl: _s(row['source_url']),
       note: [

@@ -135,7 +135,7 @@ void main() {
       await update({'shown_ids': '289', 'last_index': 1});
       final now = DateTime.now();
       final today = await ContentRepository.loadDailyFor(now);
-      expect(today.dailyMartyr!.uid, 'martyrs:223');
+      expect(today.dailyMartyr!.uid, 'martyrs:377');
       final next = await ContentRepository.loadDailyFor(
           DateTime(now.year, now.month, now.day + 1));
       expect(next.dailyMartyr!.uid, isNot(today.dailyMartyr!.uid));
@@ -251,8 +251,8 @@ void main() {
     final c = await ContentRepository.loadAll();
     expect(FaSearch.filter(c.verses, 'عمران ۲۶').map((e) => e.uid),
         contains('verses:37'));
-    expect(FaSearch.filter(c.martyrs, 'عباس دوران').map((e) => e.uid),
-        contains('martyrs:223'));
+    expect(FaSearch.filter(c.martyrs, 'پاکدامن').map((e) => e.uid),
+        contains('martyrs:246'));
   });
 
   test('shared deck follows today, manual shuffle and future across all tables',
@@ -362,11 +362,11 @@ void main() {
     await tester.pumpAndSettle();
     final box = find.byType(TextField);
     expect(Directionality.of(tester.element(box)), TextDirection.rtl);
-    await tester.enterText(box, 'عباس دوران');
+    await tester.enterText(box, 'سیدرضا پاکدامن');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     final card = find.byType(ContentCard);
-    expect(tester.widget<ContentCard>(card).content.uid, 'martyrs:223');
+    expect(tester.widget<ContentCard>(card).content.uid, 'martyrs:246');
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(
@@ -374,10 +374,10 @@ void main() {
             .widget<ContentDetailScreen>(find.byType(ContentDetailScreen))
             .content
             .uid,
-        'martyrs:223');
+        'martyrs:246');
     await tester.tap(find.byTooltip('نشان‌گذاری').first);
     await tester.pumpAndSettle();
-    expect(prefs.getStringList('hoda_favorites_v1'), ['martyrs:223']);
+    expect(prefs.getStringList('hoda_favorites_v1'), ['martyrs:246']);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('پاک کردن'));
@@ -386,7 +386,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(app(FavoritesScreen(content: content)));
     await tester.pumpAndSettle();
-    expect(tester.widget<ContentCard>(card).content.uid, 'martyrs:223');
+    expect(tester.widget<ContentCard>(card).content.uid, 'martyrs:246');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 2));
   });

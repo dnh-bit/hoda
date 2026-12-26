@@ -146,6 +146,57 @@ class PortionTest {
         assertEquals(Rotation.index(local) + 1, Rotation.index(clock(24)))
     }
 
+    @Test fun oldWidgetBeforeFirstLaunchAndAfterUpgrade() {
+        val context = RuntimeEnvironment.getApplication()
+        val file = context.getDatabasePath("hoda.db")
+        file.parentFile!!.mkdirs()
+        val now = clock(19)
+        val stamp = Rotation.index(now)
+        val prefs = context.getSharedPreferences("portion", 0)
+        fun select(id: Int) {
+            prefs.edit().putString("martyrs", "17|$id").commit()
+            android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, 0).use {
+                it.execSQL("INSERT OR REPLACE INTO shuffle_state VALUES('martyrs','0|$stamp',17)")
+            }
+        }
+        try {
+            val old = System.getenv("HODA_STABLE_DB")
+            if (old != null) {
+                File(old).copyTo(file, overwrite = true)
+            } else {
+                context.openOrCreateDatabase("hoda.db", 0, null).use {
+                    it.execSQL("CREATE TABLE shuffle_state(table_name TEXT PRIMARY KEY, shown_ids TEXT, last_index INTEGER)")
+                    it.execSQL("CREATE TABLE martyrs(id INTEGER PRIMARY KEY, excerpt TEXT)")
+                    it.execSQL("INSERT INTO martyrs VALUES (246,'خلاصهٔ بخشی'),(92,'قدیمی')")
+                }
+            }
+            for (id in listOf(246, 92)) {
+                select(id)
+                val item = requireNotNull(Rotation.read(context, now))
+                assertEquals("martyrs:$id", item.uid)
+                assertEquals("برای مشاهدهٔ وصیت، هُدا را باز کنید", item.text)
+                val v = Portion.render(context, 340, 210, item.uid, Rotation.label(now), item.text)
+                    .apply(context, FrameLayout(context))
+                assertTrue(v.performClick())
+                assertEquals(item.uid, shadowOf(context).nextStartedActivity.getStringExtra("verse"))
+            }
+            context.deleteDatabase("hoda.db")
+            File("../../assets/hoda.db").copyTo(file, overwrite = true)
+            select(92)
+            assertNull(Rotation.read(context, now))
+            select(246)
+            assertEquals(Rotation.Item("martyrs:246","از شما میخواهم که مسجد را ترک نکنید."),
+                Rotation.read(context, now))
+            select(215)
+            assertTrue(Rotation.read(context, now)!!.text.startsWith("به روایت پدر"))
+            select(47)
+            assertTrue(Rotation.read(context, now)!!.text.startsWith("نقل منتسب"))
+        } finally {
+            context.deleteDatabase("hoda.db")
+            prefs.edit().clear().commit()
+        }
+    }
+
     @Test fun realDatabaseRotationAfterExitAndShuffle() {
         val c = RuntimeEnvironment.getApplication()
         val file = c.getDatabasePath("hoda.db")

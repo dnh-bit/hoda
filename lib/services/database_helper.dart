@@ -13,9 +13,9 @@ class DatabaseHelper {
   static const String dbName = 'hoda.db';
   static const String assetPath = 'assets/hoda.db';
 
-  /// Revision 6 adds the source metadata and compatibility tables.
+  /// Revision 7 adds attribution, stable rotation slots and new commentary.
   /// The stamp is an optimization. Check the installed schema too.
-  static const int dbContentVersion = 6;
+  static const int dbContentVersion = 7;
 
   static const String _stampKey = 'hoda_db_content_version';
 
@@ -57,8 +57,20 @@ class DatabaseHelper {
     final tables = await db.rawQuery(
         "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('nahj_legacy','martyr_legacy','martyrs','nahj_wisdoms','verses')");
     if (Sqflite.firstIntValue(tables) != 5) return false;
+    final columns = await db.rawQuery('PRAGMA table_info(martyrs)');
+    final names = columns.map((row) => row['name']).toSet();
+    if (!names.containsAll(['stable_slot', 'attribution'])) return false;
+    final archived = await db.rawQuery('PRAGMA table_info(martyr_legacy)');
+    if (!archived.any((row) => row['name'] == 'attribution')) return false;
     return Sqflite.firstIntValue(await db.rawQuery(
-            'SELECT EXISTS(SELECT 1 FROM verses) AND (SELECT COUNT(*) FROM nahj_wisdoms)=313 AND (SELECT COUNT(*) FROM martyrs)=313')) ==
+            'SELECT EXISTS(SELECT 1 FROM verses) AND (SELECT COUNT(*) FROM nahj_wisdoms)=313 AND (SELECT COUNT(*) FROM martyrs)=313 '
+            'AND (SELECT COUNT(DISTINCT stable_slot) FROM martyrs)=313 '
+            'AND (SELECT COUNT(*) FROM martyr_legacy)=32 '
+            'AND NOT EXISTS(SELECT 1 FROM martyrs JOIN martyr_legacy USING(id)) '
+            'AND NOT EXISTS(SELECT 1 FROM martyrs WHERE excerpt IS NULL OR notif_excerpt IS NULL '
+            'OR length(trim(notif_excerpt))=0 OR length(notif_excerpt)>115 '
+            'OR (length(excerpt)<=115 AND notif_excerpt<>excerpt) '
+            'OR instr(excerpt,notif_excerpt)=0)')) ==
         1;
   }
 
@@ -143,10 +155,12 @@ class DatabaseHelper {
       DatabaseExecutor db, String table, int seed) async {
     final cached = _decks[table];
     if (cached != null && cached.seed == seed) return cached.ids;
+    // Keep the previous rotation position, never substitute a stored UID.
+    final order = table == 'martyrs' ? 'stable_slot' : 'id';
     // Private, fixed table names only. Return a compact string per table
     // across the platform channel. IDs have gaps, and order affects the shuffle.
     final result = await db.rawQuery(
-      'SELECT group_concat(id) AS ids FROM (SELECT id FROM $table ORDER BY id)',
+      'SELECT group_concat(id) AS ids FROM (SELECT id FROM $table ORDER BY $order)',
     );
     final raw = result.single['ids'] as String?;
     final ids = raw == null ? <int>[] : raw.split(',').map(int.parse).toList();

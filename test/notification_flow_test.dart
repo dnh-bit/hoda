@@ -117,14 +117,14 @@ void main() {
   });
 
   // The active IDs have gaps. Position 289 in the seed-1 deck is ID
-  // 223. Only the temporary installed database is modified by this test.
+  // 377. Only the temporary installed database is modified by this test.
   Future<String> storedDay() async {
     final state =
         (await db.query('shuffle_state', where: "table_name='martyrs'")).single;
     return (state['shown_ids'] as String).split('|').last;
   }
 
-  // With seed 1, row 223 sits at index 289 of the 313-entry deck.
+  // With seed 1, row 377 sits at index 289 of the 313-entry deck.
   const legacyIndex = 289;
   Future<void> useLegacyRow() async {
     await ContentRepository.loadDaily();
@@ -132,22 +132,24 @@ void main() {
     await db.rawInsert(
         "INSERT OR REPLACE INTO shuffle_state (table_name,shown_ids,last_index) VALUES ('martyrs',?,1)",
         ['$legacyIndex|$today']);
-    final existing = (await db.query('martyrs', where: 'id = 223')).single;
-    if (existing['notif_excerpt'] == null) {
-      await db.update('martyrs', {'notif_excerpt': _link}, where: 'id = 223');
-    } else {
-      expect(existing['notif_excerpt'], _link);
-    }
+    final row = (await db.query('martyrs', where: 'id = 377')).single;
+    await db.update('martyrs', {'notif_excerpt': _link}, where: 'id = 377');
+    addTearDown(() async {
+      if (!db.isOpen) return; // Final widget test already disposed the temporary DB.
+      await db.update('martyrs', {'notif_excerpt': row['notif_excerpt']},
+          where: 'id = 377');
+    });
     final daily = await ContentRepository.loadDaily();
-    expect(daily.dailyMartyr!.uid, 'martyrs:223');
+    expect(daily.dailyMartyr!.uid, 'martyrs:377');
   }
 
   void checkBody(Map args) {
-    expect(args['payload'], endsWith('|martyr|martyrs:223'));
-    expect(args['body'], contains('به همسرم بگویید'));
+    expect(args['payload'], endsWith('|martyr|martyrs:377'));
+    expect(args['body'], contains('خدايا توفيق شناخت'));
     expect(args['body'], isNot(contains('defapress.ir')));
     final android = args['platformSpecifics'];
-    expect(android['styleInformation']['bigText'], contains('به همسرم بگویید'));
+    expect(
+        android['styleInformation']['bigText'], contains('خدايا توفيق شناخت'));
     expect(android['styleInformation']['bigText'],
         isNot(contains('defapress.ir')));
     for (final line in (args['body'] as String).split('\n')) {
@@ -174,7 +176,10 @@ void main() {
         args['body'],
         args['platformSpecifics']['styleInformation']['bigText']
       ]) {
-        expect(body, contains(item.notifPersian!));
+        const expected = 'از شما میخواهم که مسجد را ترک نکنید.';
+        expect(item.persian, expected);
+        expect(item.notifPersian, expected);
+        expect(body, contains(expected));
         expect(body, isNot(contains('http')));
         expect(body, isNot(contains('navideshahed')));
         expect(body, isNot(contains('خلاصه')));
@@ -182,7 +187,37 @@ void main() {
     }
   });
 
-  test('installed row 223 produces readable test and preview notifications',
+  test('long will sends only an exact passage and keeps the full reader text',
+      () async {
+    await ContentRepository.loadDaily();
+    final today = await storedDay();
+    await db.rawInsert(
+        "INSERT OR REPLACE INTO shuffle_state VALUES ('martyrs',?,1)",
+        ['270|$today']);
+    const passage =
+        'نمازتان را با جدیت تمام بخوانید و سعی کنید نماز اول وقت بخوانید و در جماعت شرکت کنید';
+    const remainder = 'در نماز جمعه، نماز جماعت و دعاها شرکت کنید.';
+    final item = (await ContentRepository.loadDaily()).dailyMartyr!;
+    expect(item.uid, 'martyrs:361');
+    expect(item.persian, '$passage، $remainder');
+    expect(item.notifPersian, passage);
+    expect(await NotificationService.showPreview(_slot), isTrue);
+    expect(await NotificationService.showTestNotification('martyr'), isTrue);
+    expect(shown, hasLength(2));
+    for (final args in shown) {
+      expect(args['payload'], endsWith('|martyr|martyrs:361'));
+      for (final body in [
+        args['body'],
+        args['platformSpecifics']['styleInformation']['bigText']
+      ]) {
+        expect(body, contains(passage));
+        expect(body, isNot(contains(remainder)));
+        expect(body, isNot(contains('http')));
+      }
+    }
+  });
+
+  test('installed row 377 produces readable test and preview notifications',
       () async {
     await useLegacyRow();
     expect(await NotificationService.showTestNotification('martyr'), isTrue);
@@ -197,11 +232,11 @@ void main() {
   test('unusable primary and secondary fields yield a neutral notification',
       () async {
     await useLegacyRow();
-    final previous = (await db.query('martyrs', where: 'id=223')).single;
+    final previous = (await db.query('martyrs', where: 'id=377')).single;
     try {
       await db.update('martyrs',
           {'excerpt': 'https://example.org/text', 'name': 'www.example.org'},
-          where: 'id=223');
+          where: 'id=377');
       expect(await NotificationService.showTestNotification('martyr'), isTrue);
       final args = shown.single;
       expect(args['body'], contains('امروز هم همراه تو هستیم'));
@@ -211,7 +246,7 @@ void main() {
     } finally {
       await db.update(
           'martyrs', {'excerpt': previous['excerpt'], 'name': previous['name']},
-          where: 'id=223');
+          where: 'id=377');
     }
   });
 
@@ -226,7 +261,7 @@ void main() {
             .toSet(),
         {'hadith', 'verse', 'nahj', 'martyr'});
     checkBody(
-        shown.singleWhere((a) => a['payload'] == 'random|martyr|martyrs:223'));
+        shown.singleWhere((a) => a['payload'] == 'random|martyr|martyrs:377'));
   });
 
   test(
@@ -240,7 +275,8 @@ void main() {
     final now = DateTime.now();
     if (now.hour >= _slot.hour) {
       final today = await storedDay();
-      await db.update('shuffle_state', {'shown_ids': '${legacyIndex - 1}|$today'},
+      await db.update(
+          'shuffle_state', {'shown_ids': '${legacyIndex - 1}|$today'},
           where: "table_name='martyrs'");
     }
     await NotificationService.restoreSchedule();
@@ -488,8 +524,8 @@ void main() {
     await tapPayload(shown.first['payload']);
     final detail =
         tester.widget<ContentDetailScreen>(find.byType(ContentDetailScreen));
-    expect(detail.content.uid, 'martyrs:223');
-    expect(detail.content.persian, contains('به همسرم بگویید'));
+    expect(detail.content.uid, 'martyrs:377');
+    expect(detail.content.persian, contains('خدايا توفيق شناخت'));
     await tapPayload('random|hadith');
     expect(find.byType(ContentDetailScreen), findsNothing);
     expect(

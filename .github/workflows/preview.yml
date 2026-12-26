@@ -1,19 +1,19 @@
-name: Hoda 0.2.2 candidate APK
+name: Hoda 0.2.3 candidate APK
 on:
   push:
-    branches: ['candidate/0.2.2-stable-22']
+    branches: ['candidate/0.2.3-qa-23']
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/candidate/0.2.2-stable-22' && github.event.deleted == false
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/candidate/0.2.3-qa-23' && github.event.deleted == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       TZ: Asia/Tehran
-      DB_HASH: 30d0c73f755068e19428b41d619097895440dd0cb456c994feb5fbcf79e550fe
+      DB_HASH: fe55a3009726237d2baa71c293e95ec94a495665391361a863696169b08b103f
     defaults:
       run:
         shell: bash
@@ -21,13 +21,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 0
           ref: ${{ github.sha }}
 
       - name: Check approved content and version
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq 'version: 0.2.2+22' pubspec.yaml
+          grep -Fxq 'version: 0.2.3+23' pubspec.yaml
           printf '%s  assets/hoda.db\n' "$DB_HASH" | sha256sum -c -
           python3 tool/audit_content.py
           python3 - <<'PY'
@@ -36,8 +37,10 @@ jobs:
           for table in ('nahj_wisdoms', 'martyrs'):
               assert d.execute('SELECT count(*) FROM ' + table).fetchone() == (313,)
           assert [x[0] for x in d.execute('SELECT number FROM nahj_wisdoms ORDER BY number')] == list(range(1,314))
-          assert d.execute('SELECT count(DISTINCT source_id) FROM martyrs').fetchone() == (135,)
           PY
+          git show 0863e5b05aa550b64f1889899ff8fc17737bf282:assets/hoda.db > "$RUNNER_TEMP/old21.db"
+          git show c91e2e97425df4ae3ac7d8cfc995fac6b2e9d176:assets/hoda.db > "$RUNNER_TEMP/old22.db"
+          python3 tool/check_review23.py "$RUNNER_TEMP/old21.db" "$RUNNER_TEMP/old22.db"
 
       - uses: actions/setup-java@v4
         with:
@@ -57,6 +60,9 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter analyze --no-pub
           flutter test --no-pub -r expanded
+          for old in old21 old22; do
+            flutter test --no-pub -r expanded --dart-define=OLD_HODA_DB="$RUNNER_TEMP/$old.db" test/upgrade_022_test.dart
+          done
 
       - name: Build intermediate APK without repository signing credentials
         run: |
@@ -87,6 +93,15 @@ jobs:
           flutter build apk --release --no-pub
           git diff --exit-code -- pubspec.lock
 
+      - name: Exercise RemoteViews and tap intents on Android API 33 via Robolectric
+        working-directory: android
+        run: |
+          set -euo pipefail
+          export HODA_STABLE_DB="$RUNNER_TEMP/old22.db"
+          export HODA_WIDGET_DIR="$RUNNER_TEMP/widget"
+          mkdir -p "$HODA_WIDGET_DIR"
+          bash gradlew :app:testDebugUnitTest --tests com.hoda.hoda.PortionTest --no-daemon --max-workers=2
+
       - name: Sign APK and check upload certificate
         env:
           HODA_UPLOAD_KEYSTORE_B64: ${{ secrets.HODA_UPLOAD_KEYSTORE_B64 }}
@@ -103,21 +118,21 @@ jobs:
             -storepass:env HODA_KEYSTORE_PASSWORD -file "$tmp/cert.der"
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           mkdir dist
-          apk="hoda-v0.2.2.apk"
+          apk="hoda-v0.2.3.apk"
           "$tools/apksigner" sign --ks "$tmp/upload.jks" --ks-key-alias hoda-upload \
             --ks-pass env:HODA_KEYSTORE_PASSWORD --key-pass env:HODA_KEYSTORE_PASSWORD \
             --v4-signing-enabled false --out "dist/$apk" build/app/outputs/flutter-apk/app-release.apk
           unset HODA_KEYSTORE_PASSWORD
           echo "Signing command completed"
           digest=$(sha256sum "$tmp/cert.der" | cut -d' ' -f1)
-          test "$digest" = c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714 || { echo "::error::Upload certificate differs from 0.2.1"; exit 1; }
+          test "$digest" = c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714 || { echo "::error::Upload certificate differs from 0.2.2"; exit 1; }
 
-      - name: Verify signature against the 0.2.1 certificate
+      - name: Verify signature against the 0.2.2 certificate
         run: |
           set -euo pipefail
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           cd dist
-          apk=hoda-v0.2.2.apk
+          apk=hoda-v0.2.3.apk
           "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/verified"
           grep -E 'Verified using|Number of signers|certificate SHA-256 digest:' "$RUNNER_TEMP/verified" || true
           expected=c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714
@@ -128,14 +143,14 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          apk=hoda-v0.2.2.apk
+          apk=hoda-v0.2.3.apk
           digest=c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           id=$("$analyzer" manifest application-id "$apk")
           code=$("$analyzer" manifest version-code "$apk")
           version=$("$analyzer" manifest version-name "$apk")
           echo "package=$id code=$code version=$version"
-          test "$id" = com.hoda.hoda && test "$code" = 22 && test "$version" = 0.2.2 || exit 1
+          test "$id" = com.hoda.hoda && test "$code" = 23 && test "$version" = 0.2.3 || exit 1
           bundled=$(unzip -p "$apk" assets/flutter_assets/assets/hoda.db | sha256sum | cut -d' ' -f1)
           echo "Database SHA-256 $bundled"
           test "$bundled" = "$DB_HASH"
@@ -147,24 +162,17 @@ jobs:
         with:
           name: hoda-preview-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            dist/hoda-v0.2.2.apk
+            dist/hoda-v0.2.3.apk
             dist/SHA256SUMS
             dist/provenance.txt
           if-no-files-found: error
           overwrite: false
           retention-days: 7
 
-      - name: Exercise RemoteViews and tap intents on Android API 33 via Robolectric
-        working-directory: android
-        run: |
-          set -euo pipefail
-          export HODA_WIDGET_DIR="$RUNNER_TEMP/widget"
-          mkdir -p "$HODA_WIDGET_DIR"
-          bash gradlew :app:testDebugUnitTest --tests com.hoda.hoda.PortionTest --no-daemon --max-workers=2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: widget-qa-${{ github.sha }}
+          name: widget-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/widget/portion-*.png
           if-no-files-found: warn
           overwrite: false

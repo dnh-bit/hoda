@@ -62,7 +62,7 @@ void main() {
     will = ContentRepository.martyrFrom(
         (await db.query('martyrs', where: 'id=297')).single);
     noSource = ContentRepository.martyrFrom(
-        (await db.query('martyrs', where: 'id=43')).single);
+        (await db.query('martyrs', where: 'id=47')).single);
     await db.close();
     for (final family in ['Amiri', 'Vazirmatn']) {
       await (FontLoader(family)
@@ -116,7 +116,7 @@ void main() {
       ('hadith-87', lengthy, false),
       ('hadith-fa', hadith, true),
       ('will-297', will, false),
-      ('will-43', noSource, false)
+      ('will-47', noSource, false)
     ]) {
       final png = await PictureCard.render(item, onlyPersian: fa);
       final codec = await ui.instantiateImageCodec(png);
@@ -246,11 +246,13 @@ void main() {
     expect(calls.single.arguments, contains(long.arabic));
   });
 
-  test('will summary, author and reference stay separate, no URL in PNG',
+  test('will excerpt, author and reference stay separate, no URL in PNG',
       () async {
     final parts = PictureCard.lines(will).map((e) => e.$1).toList();
     expect(parts.first, contains(will.source));
-    expect(parts[1], startsWith('خلاصهٔ'));
+    expect(parts[1],
+        'از شما می‌خواهم که این بنده حقیرتان را ببخشید و اگر ناراحتی از جانب من بوده است مرا حلال کنید.');
+    expect(noSource.source, contains('نقل منتسب'));
     expect(parts.last, contains('نوید شاهد'));
     expect(parts.last, contains('634835'));
     expect(parts.join(), isNot(contains('http')));

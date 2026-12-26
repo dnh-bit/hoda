@@ -22,11 +22,13 @@ void main() {
     final path = '${dir.path}/hoda.db';
     await File(previous.isEmpty ? 'assets/hoda.db' : previous).copy(path);
     final old = await databaseFactory.openDatabase(path);
+    final stable22 =
+        previous.isNotEmpty && (await old.query('martyrs')).length == 313;
     if (previous.isEmpty) {
       await old.execute('DROP TABLE nahj_legacy');
       await old.execute('DELETE FROM nahj_wisdoms WHERE number>200');
       await old.execute('DELETE FROM martyrs WHERE id>223');
-    } else {
+    } else if (!stable22) {
       expect(await old.query('nahj_wisdoms'), hasLength(200));
       expect(await old.query('martyrs'), hasLength(183));
     }
@@ -40,7 +42,7 @@ void main() {
     ];
     final day = DateTime(2026, 12, 10);
     SharedPreferences.setMockInitialValues({
-      'hoda_db_content_version': previous.isEmpty ? 6 : 5,
+      'hoda_db_content_version': previous.isEmpty || stable22 ? 6 : 5,
       'hoda_favorites_v1': ids,
       'seen.${DayLog.key(day)}': ids,
       'hoda_notif_master_v2': false,
@@ -51,20 +53,27 @@ void main() {
     await old.rawInsert(
         "INSERT OR REPLACE INTO shuffle_state VALUES ('martyrs','12|21000',71)");
     final before = await old.query('shuffle_state');
-    // Force a late DDL error after earlier content tables were refreshed.
-    await old.execute('CREATE VIEW nahj_legacy AS SELECT id FROM verses');
-    await old.close();
-    await expectLater(
-        DatabaseHelper.database, throwsA(isA<DatabaseException>()));
-    final retry = await databaseFactory.openDatabase(path);
-    expect(await retry.query('shuffle_state'), before);
-    expect(await retry.query('nahj_wisdoms'), hasLength(200));
-    expect(
-        (await SharedPreferences.getInstance())
-            .getInt('hoda_db_content_version'),
-        previous.isEmpty ? 6 : 5);
-    await retry.execute('DROP VIEW nahj_legacy');
-    await retry.close();
+    if (stable22) {
+      // Leave the healthy revision-6 schema intact. The stamp must trigger refresh.
+      expect((await old.query('martyrs', where: 'id=246')).single['excerpt'],
+          startsWith('خلاصهٔ بخشی'));
+      await old.close();
+    } else {
+      // Force a late DDL error after earlier content tables were refreshed.
+      await old.execute('CREATE VIEW nahj_legacy AS SELECT id FROM verses');
+      await old.close();
+      await expectLater(
+          DatabaseHelper.database, throwsA(isA<DatabaseException>()));
+      final retry = await databaseFactory.openDatabase(path);
+      expect(await retry.query('shuffle_state'), before);
+      expect(await retry.query('nahj_wisdoms'), hasLength(200));
+      expect(
+          (await SharedPreferences.getInstance())
+              .getInt('hoda_db_content_version'),
+          previous.isEmpty || stable22 ? 6 : 5);
+      await retry.execute('DROP VIEW nahj_legacy');
+      await retry.close();
+    }
     final db = await DatabaseHelper.database;
     addTearDown(db.close);
     expect(await db.query('shuffle_state'), before);
@@ -72,7 +81,7 @@ void main() {
     expect((await db.rawQuery('PRAGMA integrity_check')).single.values.single,
         'ok');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getInt('hoda_db_content_version'), 6);
+    expect(prefs.getInt('hoda_db_content_version'), 7);
     expect(prefs.getBool('hoda_notif_master_v2'), false);
     expect(prefs.getInt('hoda_salawat_total'), 63);
     expect(await DayLog.read(day), ids);
@@ -83,7 +92,7 @@ void main() {
     final content = await library.loadAll(daily);
     expect(content.nahj, hasLength(313));
     expect(content.martyrs, hasLength(313));
-    expect(content.legacy, hasLength(49));
+    expect(content.legacy, hasLength(76));
     for (final entry in daily.dailyItems) {
       expect((await library.findByUid(entry.uid!))!.uid, entry.uid);
     }
@@ -99,25 +108,33 @@ void main() {
         (await library.findByUid('nahj_wisdoms:223'))!.title, contains('۲۸۸'));
     expect((await library.findByUid('nahj_wisdoms:57'))!.source,
         contains('بایگانی'));
-    for (final table in ['martyrs', 'nahj_wisdoms']) {
-      final file = table == 'martyrs' ? 'wills' : 'wisdoms';
-      final rows =
-          jsonDecode(await File('content/revision22/$file.json').readAsString())
-              as List;
-      for (final r in rows) {
-        final item = content.findByUid('$table:${r['id']}')!;
-        if (table == 'martyrs') {
-          expect(item.source, r['name']);
-          expect(item.persian, r['excerpt']);
-          expect(item.note, contains(Uri.decodeFull(r['source_url'])));
-          expect(NotificationText.body(item.notifPersian, item.persian),
-              r['notif_excerpt']);
-        } else {
-          expect(item.arabic, r['arabic']);
-          expect(item.persian, r['farsi']);
-          expect(item.tafsir, r['tafsir']);
-        }
+    for (final item in content.martyrs) {
+      final quote = item.notifPersian!;
+      expect(quote.trim(), isNotEmpty);
+      expect(quote.runes.length, lessThanOrEqualTo(115));
+      if (item.persian.runes.length <= 115) {
+        expect(quote, item.persian);
+      } else {
+        expect(item.persian, contains(quote));
       }
+      expect(NotificationText.body(quote, item.persian), quote);
+      expect(item.persian, isNot(startsWith('خلاصهٔ')));
+    }
+    expect(content.findByUid('martyrs:246')!.persian,
+        'از شما میخواهم که مسجد را ترک نکنید.');
+    expect(content.findByUid('martyrs:215')!.source, contains('به روایت پدر'));
+    expect(content.findByUid('martyrs:92')!.source, contains('حسن باقری'));
+    expect(content.findByUid('martyrs:146')!.source, contains('محمد بروجردی'));
+    expect(content.findByUid('martyrs:361')!.source, contains('جهان بیگی'));
+    expect(content.findByUid('martyrs:368')!.source, contains('قنبر قنبری'));
+    final rows =
+        jsonDecode(await File('content/revision22/wisdoms.json').readAsString())
+            as List;
+    for (final r in rows) {
+      final item = content.findByUid('nahj_wisdoms:${r['id']}')!;
+      expect(item.arabic, r['arabic']);
+      expect(item.persian, r['farsi']);
+      expect(item.tafsir, isNotEmpty);
     }
   });
 }

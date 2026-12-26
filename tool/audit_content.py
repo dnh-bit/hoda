@@ -41,7 +41,10 @@ def audit(path):
             for k in row.keys():
                 if isinstance(row[k],str) and LINK.search(unquote(row[k])):
                     links.append((table, row["id"], k))
-    print("missing required fields", nonempty)
+    for i,t,n in db.execute('SELECT id,excerpt,notif_excerpt FROM martyrs'):
+        if not (t and n and n.strip()==n and len(n)<=115 and (n==t if len(t)<=115 else n in t)):
+            nonempty.append(('martyrs',i,'invalid notification'))
+    print("missing or invalid fields", nonempty)
     print("fields containing links (includes citations)", links)
     for table, field in [("verses","ref"), ("hadiths","arabic"),
                          ("nahj_wisdoms","arabic"), ("nahj_wisdoms","farsi")]:

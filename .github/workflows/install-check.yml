@@ -1,0 +1,211 @@
+name: Hoda 0.2.4 signed Android 13 history check
+on:
+  push:
+    branches: ['qa/0.2.4-install-28-history']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/qa/0.2.4-install-28-history' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - name: Start disposable Android 13 with existing SDK licenses
+        run: |
+          set -eu
+          sudo setfacl -m u:"$USER":rw /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager "system-images;android-33;default;x86_64" "emulator" </dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n hoda -k "system-images;android-33;default;x86_64" --device pixel_4
+          avdmanager list avd
+          if [ ! -f "$ANDROID_AVD_HOME/hoda.ini" ]; then
+            export ANDROID_AVD_HOME="$(dirname "$(find "$HOME" -name hoda.ini -print -quit)")"
+          fi
+          test -f "$ANDROID_AVD_HOME/hoda.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -avd hoda -no-window -timezone Etc/UTC -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/bootlog" 2>&1 &
+          timeout 80 adb wait-for-device || { tail "$RUNNER_TEMP/bootlog"; exit 1; }
+          for i in {1..95}; do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi; sleep 2; done
+          adb shell input keyevent 82
+          adb shell getprop ro.build.version.sdk
+      - name: Retrieve approved signed binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          curl -fsSL https://github.com/dnh-bit/hoda/releases/download/v0.2.3/hoda-v0.2.3.apk -o old.apk
+          echo '53de70f75439387d4f60df40d67e43a94573f471da35e7b0189eddd2bb72daf7  old.apk' | sha256sum -c -
+          run=52560527451
+          commit=9a16b45ef3be5152ba58805e62f7f672b9954e05
+          gh run watch "$run" --repo dnh-bit/hoda --exit-status --interval 15
+          gh api "repos/dnh-bit/hoda/actions/runs/$run" > build.json
+          jq -e --arg commit "$commit" '.head_sha==$commit and .conclusion=="success"' build.json
+          read -r artifact digest < <(gh api "repos/dnh-bit/hoda/actions/runs/$run/artifacts" --jq '.artifacts[]|select(.name|startswith("hoda-preview-"))|[.id,.digest]|@tsv')
+          gh api "repos/dnh-bit/hoda/actions/artifacts/$artifact/zip" > candidate.zip
+          echo "${digest#sha256:}  candidate.zip" | sha256sum -c -
+          unzip -p candidate.zip provenance.txt | grep -Fx "commit=$commit"
+          unzip -p candidate.zip hoda-v0.2.4.apk > new.apk
+          expected=$(unzip -p candidate.zip SHA256SUMS | cut -d' ' -f1)
+          printf '%s  new.apk\n' "$expected" | sha256sum -c -
+          unzip -p old.apk assets/flutter_assets/assets/hoda.db > old-content.db
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          for apk in old.apk new.apk; do
+            "$tools/apksigner" verify --print-certs "$apk" > cert.txt
+            grep 'certificate SHA-256 digest: c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714' cert.txt
+          done
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test "$("$analyzer" manifest application-id new.apk)" = com.hoda.hoda
+          test "$("$analyzer" manifest version-code new.apk)" = 28
+          test "$("$analyzer" manifest version-name new.apk)" = 0.2.4
+          sha256sum new.apk
+          stat -c '%s bytes' new.apk
+          unzip -p new.apk assets/flutter_assets/assets/hoda.db > content.db
+          echo 'c454655758ee5b6bd0aacc6efd91e3e69edfe622563d89b3316e0adb902e2dd7  content.db' | sha256sum -c -
+      - name: User journeys on disposable emulator
+        run: |
+          mkdir shots
+          cat >smoke.py <<'PY'
+          import subprocess as sp, time, re, xml.etree.ElementTree as ET, sqlite3, datetime as dt, json, traceback, pathlib
+          pkg='com.hoda.hoda'
+          out=pathlib.Path('shots')
+          results={}
+          def check(name,ok,detail=''):
+              results[name]=bool(ok)
+              print('CHECK',name,bool(ok),detail)
+              (out/'results.json').write_text(json.dumps(results,indent=2))
+          def adb(*a):
+              return sp.check_output(['adb',*map(str,a)],timeout=100).decode().strip()
+          def sh(*a):return adb('shell',*a)
+          def pid():return sh('pidof',pkg,'||','true')
+          def key(n):sh('input','keyevent',n)
+          def touch(x,y):sh('input','tap',x,y)
+          def swipe():sh('input','swipe',520,1620,520,640,480)
+          def norm(t):return re.sub(r'[\s\u200c-\u200f\u202a-\u202e\u2066-\u2069]','',t)
+          def ui(tag,delay=1.5):
+              time.sleep(delay)
+              for retry in range(3):
+                  try:
+                      sh('uiautomator','dump','/sdcard/screen.xml')
+                      xml=sh('cat','/sdcard/screen.xml')
+                      root=ET.fromstring(xml)
+                      break
+                  except Exception:
+                      if retry==2:raise
+                      time.sleep(1)
+              (out/(tag+'.xml')).write_text(xml)
+              (out/(tag+'.png')).write_bytes(sp.check_output(['adb','exec-out','screencap','-p']))
+              nodes=[((n.get('text','')+' '+n.get('content-desc','')).strip(),tuple(map(int,re.findall(r'\d+',n.get('bounds'))))) for n in root.iter('node')]
+              print(tag,[(a[:40],b) for a,b in nodes if a][:28])
+              return nodes
+          def find(n,label):return next((b for a,b in n if norm(label) in norm(a)),None)
+          def tap(n,label):
+              b=find(n,label)
+              if not b:return False
+              x,y,r,d=b
+              touch((x+r)//2,(y+d)//2)
+              return True
+          def launch(tag):
+              sh('am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',pkg+'/.MainActivity')
+              n=ui(tag,4)
+              if tap(n,'رد شدن'):n=ui(tag+'-home',3)
+              return n
+          def restart(tag):
+              sh('am','force-stop',pkg)
+              return launch(tag)
+          def stage(tag,fn):
+              try:fn()
+              except Exception:
+                  traceback.print_exc()
+                  check(tag+'-exception',False)
+          def install(apk,code,upgrade=False):
+              print(adb('install',*(['-r'] if upgrade else []),apk))
+              data=sh('dumpsys','package',pkg)
+              assert 'versionCode='+str(code)+' ' in data
+              check('install-'+str(code)+('-upgrade' if upgrade else ''),True)
+          def setday(day):
+              ms=(day*86400+19*3600)*1000
+              print(sh('cmd','alarm','set-time',ms,'||','true'))
+              time.sleep(2)
+              print('clock',sh('date'))
+              return int(sh('date','+%s'))//86400==day
+          db=sqlite3.connect('file:content.db?mode=ro',uri=True)
+          rows=list(db.execute('select id,name,excerpt,notif_excerpt from martyrs order by stable_slot'))
+          assert len(rows)==313 and len({r[0] for r in rows})==313 and all(b and b in a for _,_,a,b in rows)
+          old_rows=list(sqlite3.connect("file:old-content.db?mode=ro",uri=True).execute("select id,name,excerpt,notif_excerpt from martyrs order by stable_slot"))
+          deck=rows[:]
+          old_deck=old_rows[:]
+          s=0x811c9dc5
+          for c in b'martyrs':s=((s^c)*0x01000193)&0xffffffff
+          s&=0x7fffffff
+          for i in range(312,0,-1):
+              s=(s^(s<<13))&0x7fffffff
+              s^=s>>17
+              s=(s^(s<<5))&0x7fffffff
+              j=s%(i+1)
+              deck[i],deck[j]=deck[j],deck[i]
+              old_deck[i],old_deck[j]=old_deck[j],old_deck[i]
+          assert sh('getprop','ro.build.version.sdk')=='33' and sh('getprop','ro.product.cpu.abi')=='x86_64'
+          sh('settings','put','global','auto_time','0')
+          day=int(sh('date','+%s'))//86400
+          oldday=next(k for k in range(day+2,day+316) if old_deck[k%313][0]==42)
+          longday=next(k for k in range(oldday+3,oldday+317) if deck[k%313][2]!=deck[k%313][3] and deck[(k-1)%313][2]==deck[(k-1)%313][3])
+          print('planned days',longday-2,longday-1,longday)
+          assert setday(oldday)
+          install('old.apk',23)
+          m=launch('stable-23')
+          check('old-home',find(m,'محتوای امروز'))
+          for k in range(9):
+              b=find(m,'وصیت شهید')
+              if b and b[1]<1650 and b[3]>500:
+                  touch(540,(b[1]+min(1880,b[3]))//2)
+                  break
+              swipe()
+              m=ui('stable-scroll'+str(k),.7)
+          m=ui('stable-will')
+          check('old-will-identity',find(m,old_will[1]) and find(m,old_will[2]))
+          assert tap(m,'نشان‌گذاری')
+          ui('stable-bookmarked')
+          sh('am','force-stop',pkg)
+          assert setday(oldday+1)
+          install('new.apk',28,True)
+          m=launch('upgraded-home')
+          # The bottom bar starts at y1942. Scroll the history action clear of it.
+          for k in range(10):
+              b=find(m,'دیروز چی بود')
+              if b and 240<b[1] and b[3]<1850:
+                  assert tap(m,'دیروز چی بود')
+                  break
+              swipe()
+              m=ui('history-nav'+str(k),.7)
+          else:
+              raise AssertionError('History action was not clear of the bottom bar')
+          m=ui('history-28')
+          check('history-view-open',find(m,'دیروز چی بود'))
+          all_labels=' '.join(a for a,b in m)
+          for k in range(6):
+              if find(m,old_will[2]):break
+              swipe()
+              m=ui('history-scroll'+str(k),.7)
+              all_labels+=' '+' '.join(a for a,b in m)
+          check('four-history-types',all(norm(x) in norm(all_labels) for x in ('آیه','حدیث','حکمت','وصیت')))
+          check('archived-history-original-text',find(m,old_will[2]))
+          check('archived-history-original-name',find(m,old_will[1]) or norm(old_will[1]) in norm(all_labels))
+          assert tap(m,old_will[1]) or tap(m,old_will[2])
+          detail=ui('history-archive-detail')
+          check('history-tap-original-identity',find(detail,old_will[1]) and find(detail,old_will[2]))
+          check('no-crash','Process: '+pkg not in sh('logcat','-b','crash','-d'))
+          assert all(results.values())
+
+          PY
+          python -u smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: emulator-24-history
+          path: shots/
+          if-no-files-found: warn
+          retention-days: 7

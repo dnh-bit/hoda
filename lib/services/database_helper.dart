@@ -59,8 +59,9 @@ class DatabaseHelper {
     if (Sqflite.firstIntValue(tables) != 5) return false;
     final columns = await db.rawQuery('PRAGMA table_info(martyrs)');
     final names = columns.map((row) => row['name']).toSet();
-    if (!names.containsAll(['stable_slot', 'attribution', 'publisher']))
+    if (!names.containsAll(['stable_slot', 'attribution', 'publisher'])) {
       return false;
+    }
     final archived = await db.rawQuery('PRAGMA table_info(martyr_legacy)');
     if (!archived.any((row) => row['name'] == 'attribution')) return false;
     return Sqflite.firstIntValue(await db.rawQuery(

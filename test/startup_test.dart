@@ -361,7 +361,8 @@ void main() {
       'verses:12',
       'hadiths:167',
       'nahj_wisdoms:77',
-      'martyrs:297'
+      'martyrs:297',
+      'martyrs:523'
     ]) {
       expect(NotificationService.openWidget(entry), isTrue);
       await until(() => find.byType(ContentDetailScreen).evaluate().isNotEmpty);
@@ -380,6 +381,7 @@ void main() {
     for (final target in [
       oldUid,
       'martyrs:160',
+      'martyrs:42',
       'martyrs:246',
       'nahj_wisdoms:57',
       'nahj_wisdoms:223'
@@ -402,6 +404,11 @@ void main() {
               .content
               .uid,
           target);
+      if (target == 'martyrs:42') {
+        expect(find.textContaining('محمدحسین یوسف'), findsWidgets);
+        expect(find.textContaining('ای پدرو مادرعزیزم'), findsWidgets);
+        expect(find.textContaining('شعبانعلی یاوری'), findsNothing);
+      }
       if (target == 'martyrs:246') {
         expect(find.textContaining('از شما میخواهم که مسجد را ترک نکنید.'),
             findsWidgets);

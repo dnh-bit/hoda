@@ -18,8 +18,8 @@ import '../widgets/section_header.dart';
 import 'onboarding_screen.dart' show openEitaaChannel;
 
 /// App version shown at the bottom of this screen. Keep in sync with the
-/// `version:` field in pubspec.yaml (currently 0.2.3).
-const String kHodaVersionFa = '۰.۲.۳';
+/// `version:` field in pubspec.yaml (currently 0.2.4).
+const String kHodaVersionFa = '۰.۲.۴';
 
 /// Icon for a notification content type.
 IconData _iconForType(String type) {

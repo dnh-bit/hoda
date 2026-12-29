@@ -22,6 +22,9 @@ void main() {
     final path = '${dir.path}/hoda.db';
     await File(previous.isEmpty ? 'assets/hoda.db' : previous).copy(path);
     final old = await databaseFactory.openDatabase(path);
+    final columns = await old.rawQuery('PRAGMA table_info(martyrs)');
+    final stable23 = previous.isNotEmpty &&
+        columns.any((row) => row['name'] == 'stable_slot');
     final stable22 =
         previous.isNotEmpty && (await old.query('martyrs')).length == 313;
     if (previous.isEmpty) {
@@ -34,26 +37,34 @@ void main() {
     }
     final verse = (await old.query('verses', limit: 1)).single['id'];
     final hadith = (await old.query('hadiths', limit: 1)).single['id'];
+    final archived42 =
+        stable23 ? (await old.query('martyrs', where: 'id=42')).single : null;
     final ids = [
       'verses:$verse',
       'hadiths:$hadith',
       'martyrs:160',
+      if (stable23) 'martyrs:42',
       'nahj_wisdoms:57'
     ];
     final day = DateTime(2026, 12, 10);
     SharedPreferences.setMockInitialValues({
-      'hoda_db_content_version': previous.isEmpty || stable22 ? 6 : 5,
+      'hoda_db_content_version':
+          stable23 ? 7 : (previous.isEmpty || stable22 ? 6 : 5),
       'hoda_favorites_v1': ids,
       'seen.${DayLog.key(day)}': ids,
       'hoda_notif_master_v2': false,
       'hoda_salawat_total': 63,
+      'hoda_theme_mode_v2': 'dark',
+      'hoda_reader_scale_v1': 1.3,
     });
     await old.execute('CREATE TABLE custom_local (n INTEGER)');
     await old.insert('custom_local', {'n': 81});
     await old.rawInsert(
         "INSERT OR REPLACE INTO shuffle_state VALUES ('martyrs','12|21000',71)");
     final before = await old.query('shuffle_state');
-    if (stable22) {
+    if (stable23) {
+      await old.close();
+    } else if (stable22) {
       // Leave the healthy revision-6 schema intact. The stamp must trigger refresh.
       expect((await old.query('martyrs', where: 'id=246')).single['excerpt'],
           startsWith('خلاصهٔ بخشی'));
@@ -70,7 +81,7 @@ void main() {
       expect(
           (await SharedPreferences.getInstance())
               .getInt('hoda_db_content_version'),
-          previous.isEmpty || stable22 ? 6 : 5);
+          stable23 ? 7 : (previous.isEmpty || stable22 ? 6 : 5));
       await retry.execute('DROP VIEW nahj_legacy');
       await retry.close();
     }
@@ -81,7 +92,7 @@ void main() {
     expect((await db.rawQuery('PRAGMA integrity_check')).single.values.single,
         'ok');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getInt('hoda_db_content_version'), 7);
+    expect(prefs.getInt('hoda_db_content_version'), 8);
     expect(prefs.getBool('hoda_notif_master_v2'), false);
     expect(prefs.getInt('hoda_salawat_total'), 63);
     expect(await DayLog.read(day), ids);
@@ -92,7 +103,25 @@ void main() {
     final content = await library.loadAll(daily);
     expect(content.nahj, hasLength(313));
     expect(content.martyrs, hasLength(313));
-    expect(content.legacy, hasLength(76));
+    expect(content.legacy, hasLength(234));
+    expect(prefs.getString('hoda_theme_mode_v2'), 'dark');
+    expect(prefs.getDouble('hoda_reader_scale_v1'), 1.3);
+    if (archived42 != null) {
+      final archived = (await library.findByUid('martyrs:42'))!;
+      expect(archived.title, archived42['name']);
+      expect(archived.persian, archived42['excerpt']);
+      expect(content.martyrs.map((e) => e.uid), isNot(contains('martyrs:42')));
+      expect((await library.findByUid('martyrs:523'))!.title,
+          'شهید شعبانعلی یاوری');
+      expect((await library.findByUid('martyrs:54'))!.persian,
+          startsWith('خدایا مرا علم و آگاهی ده'));
+    }
+    final deck =
+        DatabaseHelper.widgetDecks['martyrs']!.split('|').last.split(',');
+    expect(deck, hasLength(313));
+    expect(deck, contains('523'));
+    expect(deck, isNot(contains('42')));
+
     for (final entry in daily.dailyItems) {
       expect((await library.findByUid(entry.uid!))!.uid, entry.uid);
     }

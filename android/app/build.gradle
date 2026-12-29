@@ -38,27 +38,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // App stores (e.g. Cafe Bazaar) order updates by versionCode, which Flutter
-        // derives from the build number after '+' in pubspec.yaml. To keep that code
-        // monotonic and readable we recompute it from the version name by simple
-        // digit concatenation (user's chosen scheme):
-        //   versionCode = int("major" + "minor" + "patch")
-        //   0.1.2 -> 012, 0.1.3 -> 013, 0.1.10 -> 0110, 1.0.0 -> 100
-        // Monotonic as long as we never skip a whole minor run (0.1.x -> 0.2.x etc.).
-        // Known theoretical collision (0.10.0 vs 1.0.0 -> 0100/100) is far off; revisit
-        // before reaching 0.10 or 1.0.
-        def vParts = (flutter.versionName as String).split('\\.')
-        // Strip any prerelease suffix ("-beta", "-rc1", …) from the patch part
-        // before digit-concatenation, so 0.1.5-beta still yields code 015.
-        // User's chosen scheme: pure digit concatenation, no build-number
-        // blending (the app is not on a store yet, so code collisions between
-        // prereleases and stables are acceptable — user decision 2026-09).
-        def patchDigits = vParts[2].replaceAll('[^0-9].*\$', '')
-        versionCode = (vParts[0] + vParts[1] + patchDigits).toInteger()
-        // Stable Android code follows the original 0.2.2 numbering.
-        if (flutter.versionName == '0.2.2' && flutter.versionCode.toString() == '22') {
-            versionCode = 22
-        }
+
     }
 
     buildTypes {

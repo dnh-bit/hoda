@@ -185,12 +185,18 @@ class PortionTest {
             select(92)
             assertNull(Rotation.read(context, now))
             select(246)
-            assertEquals(Rotation.Item("martyrs:246","از شما میخواهم که مسجد را ترک نکنید."),
+            assertEquals(Rotation.Item("martyrs:246","گزیده به نقل از نوید شاهد — از شما میخواهم که مسجد را ترک نکنید."),
                 Rotation.read(context, now))
-            select(215)
-            assertTrue(Rotation.read(context, now)!!.text.startsWith("به روایت پدر"))
-            select(47)
-            assertTrue(Rotation.read(context, now)!!.text.startsWith("نقل منتسب"))
+            select(42)
+            assertNull(Rotation.read(context, now))
+            select(523)
+            val replacement = requireNotNull(Rotation.read(context, now))
+            assertEquals("martyrs:523", replacement.uid)
+            assertTrue(replacement.text.contains("حضور در مسجد"))
+            val view = Portion.render(context, 340, 210, replacement.uid,
+                Rotation.label(now), replacement.text).apply(context, FrameLayout(context))
+            assertTrue(view.performClick())
+            assertEquals("martyrs:523", shadowOf(context).nextStartedActivity.getStringExtra("verse"))
         } finally {
             context.deleteDatabase("hoda.db")
             prefs.edit().clear().commit()

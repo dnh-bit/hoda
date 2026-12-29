@@ -13,9 +13,9 @@ class DatabaseHelper {
   static const String dbName = 'hoda.db';
   static const String assetPath = 'assets/hoda.db';
 
-  /// Revision 7 adds attribution, stable rotation slots and new commentary.
+  /// Revision 8 updates the wills and preserves retired IDs in the archive.
   /// The stamp is an optimization. Check the installed schema too.
-  static const int dbContentVersion = 7;
+  static const int dbContentVersion = 8;
 
   static const String _stampKey = 'hoda_db_content_version';
 
@@ -59,13 +59,14 @@ class DatabaseHelper {
     if (Sqflite.firstIntValue(tables) != 5) return false;
     final columns = await db.rawQuery('PRAGMA table_info(martyrs)');
     final names = columns.map((row) => row['name']).toSet();
-    if (!names.containsAll(['stable_slot', 'attribution'])) return false;
+    if (!names.containsAll(['stable_slot', 'attribution', 'publisher']))
+      return false;
     final archived = await db.rawQuery('PRAGMA table_info(martyr_legacy)');
     if (!archived.any((row) => row['name'] == 'attribution')) return false;
     return Sqflite.firstIntValue(await db.rawQuery(
             'SELECT EXISTS(SELECT 1 FROM verses) AND (SELECT COUNT(*) FROM nahj_wisdoms)=313 AND (SELECT COUNT(*) FROM martyrs)=313 '
             'AND (SELECT COUNT(DISTINCT stable_slot) FROM martyrs)=313 '
-            'AND (SELECT COUNT(*) FROM martyr_legacy)=32 '
+            'AND (SELECT COUNT(*) FROM martyr_legacy)=190 '
             'AND NOT EXISTS(SELECT 1 FROM martyrs JOIN martyr_legacy USING(id)) '
             'AND NOT EXISTS(SELECT 1 FROM martyrs WHERE excerpt IS NULL OR notif_excerpt IS NULL '
             'OR length(trim(notif_excerpt))=0 OR length(notif_excerpt)>115 '

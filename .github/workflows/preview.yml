@@ -1,19 +1,19 @@
-name: Hoda 0.2.3 candidate APK
+name: Hoda 0.2.4 candidate APK
 on:
   push:
-    branches: ['candidate/0.2.3-qa-23']
+    branches: ['candidate/0.2.4-qa-28']
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/candidate/0.2.3-qa-23' && github.event.deleted == false
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/candidate/0.2.4-qa-28' && github.event.deleted == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       TZ: Asia/Tehran
-      DB_HASH: fe55a3009726237d2baa71c293e95ec94a495665391361a863696169b08b103f
+      DB_HASH: c454655758ee5b6bd0aacc6efd91e3e69edfe622563d89b3316e0adb902e2dd7
     defaults:
       run:
         shell: bash
@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq 'version: 0.2.3+23' pubspec.yaml
+          grep -Fxq 'version: 0.2.4+28' pubspec.yaml
           printf '%s  assets/hoda.db\n' "$DB_HASH" | sha256sum -c -
           python3 tool/audit_content.py
           python3 - <<'PY'
@@ -40,7 +40,8 @@ jobs:
           PY
           git show 0863e5b05aa550b64f1889899ff8fc17737bf282:assets/hoda.db > "$RUNNER_TEMP/old21.db"
           git show c91e2e97425df4ae3ac7d8cfc995fac6b2e9d176:assets/hoda.db > "$RUNNER_TEMP/old22.db"
-          python3 tool/check_review23.py "$RUNNER_TEMP/old21.db" "$RUNNER_TEMP/old22.db"
+          git show 39f20573945c087c4e87033e285db1dec017bfcb:assets/hoda.db > "$RUNNER_TEMP/old23.db"
+          python3 tool/check_release24.py "$RUNNER_TEMP/old23.db"
 
       - uses: actions/setup-java@v4
         with:
@@ -60,7 +61,7 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter analyze --no-pub
           flutter test --no-pub -r expanded
-          for old in old21 old22; do
+          for old in old21 old22 old23; do
             flutter test --no-pub -r expanded --dart-define=OLD_HODA_DB="$RUNNER_TEMP/$old.db" test/upgrade_022_test.dart
           done
 
@@ -118,7 +119,7 @@ jobs:
             -storepass:env HODA_KEYSTORE_PASSWORD -file "$tmp/cert.der"
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           mkdir dist
-          apk="hoda-v0.2.3.apk"
+          apk="hoda-v0.2.4.apk"
           "$tools/apksigner" sign --ks "$tmp/upload.jks" --ks-key-alias hoda-upload \
             --ks-pass env:HODA_KEYSTORE_PASSWORD --key-pass env:HODA_KEYSTORE_PASSWORD \
             --v4-signing-enabled false --out "dist/$apk" build/app/outputs/flutter-apk/app-release.apk
@@ -132,7 +133,7 @@ jobs:
           set -euo pipefail
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           cd dist
-          apk=hoda-v0.2.3.apk
+          apk=hoda-v0.2.4.apk
           "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/verified"
           grep -E 'Verified using|Number of signers|certificate SHA-256 digest:' "$RUNNER_TEMP/verified" || true
           expected=c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714
@@ -143,14 +144,14 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          apk=hoda-v0.2.3.apk
+          apk=hoda-v0.2.4.apk
           digest=c8910f7e5e66f1d29607c1bf6d00575f68140fe72a0392dee3d8ee7492768714
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           id=$("$analyzer" manifest application-id "$apk")
           code=$("$analyzer" manifest version-code "$apk")
           version=$("$analyzer" manifest version-name "$apk")
           echo "package=$id code=$code version=$version"
-          test "$id" = com.hoda.hoda && test "$code" = 23 && test "$version" = 0.2.3 || exit 1
+          test "$id" = com.hoda.hoda && test "$code" = 28 && test "$version" = 0.2.4 || exit 1
           bundled=$(unzip -p "$apk" assets/flutter_assets/assets/hoda.db | sha256sum | cut -d' ' -f1)
           echo "Database SHA-256 $bundled"
           test "$bundled" = "$DB_HASH"
@@ -162,7 +163,7 @@ jobs:
         with:
           name: hoda-preview-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            dist/hoda-v0.2.3.apk
+            dist/hoda-v0.2.4.apk
             dist/SHA256SUMS
             dist/provenance.txt
           if-no-files-found: error

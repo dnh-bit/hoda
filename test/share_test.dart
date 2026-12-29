@@ -62,7 +62,7 @@ void main() {
     will = ContentRepository.martyrFrom(
         (await db.query('martyrs', where: 'id=297')).single);
     noSource = ContentRepository.martyrFrom(
-        (await db.query('martyrs', where: 'id=47')).single);
+        (await db.query('martyr_legacy', where: 'id=47')).single);
     await db.close();
     for (final family in ['Amiri', 'Vazirmatn']) {
       await (FontLoader(family)
@@ -251,7 +251,7 @@ void main() {
     final parts = PictureCard.lines(will).map((e) => e.$1).toList();
     expect(parts.first, contains(will.source));
     expect(parts[1],
-        'از شما می‌خواهم که این بنده حقیرتان را ببخشید و اگر ناراحتی از جانب من بوده است مرا حلال کنید.');
+        'از تو می‌خواهم که درست را ادامه دهی و بتوانی به طریقی به این ملت خدمت کنی.');
     expect(noSource.source, contains('نقل منتسب'));
     expect(parts.last, contains('نوید شاهد'));
     expect(parts.last, contains('634835'));

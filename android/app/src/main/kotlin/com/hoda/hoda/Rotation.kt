@@ -70,8 +70,8 @@ internal object Rotation {
                     val uid = "$table:$id"
                     val will = table == "martyrs"
                     val credit = if (will) c.getColumnIndex("attribution") else -1
-                    if (will && credit < 0) {
-                        // An old summary may be replaced or archived on first open.
+                    if (will && c.getColumnIndex("publisher") < 0) {
+                        // An older quote may be replaced or archived on first open.
                         // Preserve the tap UID, but never display an obsolete quote.
                         return Item(uid, "برای مشاهدهٔ وصیت، هُدا را باز کنید")
                     }

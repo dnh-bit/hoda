@@ -152,6 +152,8 @@ jobs:
           sh('settings','put','global','auto_time','0')
           day=int(sh('date','+%s'))//86400
           oldday=next(k for k in range(day+2,day+316) if old_deck[k%313][0]==42)
+          old_will=old_deck[oldday%313]
+          assert old_will[0]==42 and all(r[0]!=42 for r in rows)
           longday=next(k for k in range(oldday+3,oldday+317) if deck[k%313][2]!=deck[k%313][3] and deck[(k-1)%313][2]==deck[(k-1)%313][3])
           print('planned days',longday-2,longday-1,longday)
           assert setday(oldday)

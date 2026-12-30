@@ -103,7 +103,7 @@ void main() {
     final content = await library.loadAll(daily);
     expect(content.nahj, hasLength(313));
     expect(content.martyrs, hasLength(313));
-    expect(content.legacy, hasLength(234));
+    expect(content.legacy, hasLength(235));
     expect(prefs.getString('hoda_theme_mode_v2'), 'dark');
     expect(prefs.getDouble('hoda_reader_scale_v1'), 1.3);
     if (archived42 != null) {
@@ -121,6 +121,16 @@ void main() {
     expect(deck, hasLength(313));
     expect(deck, contains('523'));
     expect(deck, isNot(contains('42')));
+    expect(deck, isNot(contains('511')));
+    expect(deck, contains('556'));
+    final previousWill = (await library.findByUid('martyrs:511'))!;
+    expect(previousWill.title, 'شهید احمد طاقه باف');
+    expect(previousWill.persian,
+        'ای ملت مسلمان به داد مردم کردستان برسید خیلی مردم آن مستضعف هستند.');
+    final replacementWill = (await library.findByUid('martyrs:556'))!;
+    expect(replacementWill.title, 'شهید غلام ملاحی');
+    expect(replacementWill.persian, contains('ولایت فقیه'));
+    expect(replacementWill.notifPersian, replacementWill.persian);
 
     for (final entry in daily.dailyItems) {
       expect((await library.findByUid(entry.uid!))!.uid, entry.uid);

@@ -24,7 +24,7 @@ cols = 'id,name,year,place,excerpt,notif_excerpt,source_url,source_id,attributio
 active = list(new.execute('select ' + cols + ',stable_slot from martyrs'))
 archived = {r[0]: r for r in new.execute('select ' + cols + ' from martyr_legacy')}
 by_id = {r[0]: r for r in active}
-assert len(active) == len(by_id) == 313 and len(archived) == 190
+assert len(active) == len(by_id) == 313 and len(archived) == 191
 assert {r[-1] for r in active} == {r[0] for r in old.execute('select stable_slot from martyrs')}
 assert not by_id.keys() & archived.keys()
 for name in ('martyrs', 'martyr_legacy'):
@@ -42,4 +42,4 @@ for _, _, _, _, text, notice, url, _, _, _ in active:
 if len(sys.argv) == 4:
     assert table(new, 'martyrs') == table(read(sys.argv[2]), 'martyrs')
     assert table(new, 'martyr_legacy') == table(read(sys.argv[3]), 'martyr_legacy')
-print('0.2.4 SQLite PASS: 313 active, 190 archived; stable IDs and all other content preserved')
+print('0.2.4 SQLite PASS: 313 active, 191 archived; stable IDs and all other content preserved')

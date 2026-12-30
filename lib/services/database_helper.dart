@@ -67,7 +67,7 @@ class DatabaseHelper {
     return Sqflite.firstIntValue(await db.rawQuery(
             'SELECT EXISTS(SELECT 1 FROM verses) AND (SELECT COUNT(*) FROM nahj_wisdoms)=313 AND (SELECT COUNT(*) FROM martyrs)=313 '
             'AND (SELECT COUNT(DISTINCT stable_slot) FROM martyrs)=313 '
-            'AND (SELECT COUNT(*) FROM martyr_legacy)=190 '
+            'AND (SELECT COUNT(*) FROM martyr_legacy)=191 '
             'AND NOT EXISTS(SELECT 1 FROM martyrs JOIN martyr_legacy USING(id)) '
             'AND NOT EXISTS(SELECT 1 FROM martyrs WHERE excerpt IS NULL OR notif_excerpt IS NULL '
             'OR length(trim(notif_excerpt))=0 OR length(notif_excerpt)>115 '

@@ -1,19 +1,19 @@
 name: Hoda 0.2.4 build 24 candidate APK
 on:
   push:
-    branches: ['candidate/0.2.4-qa-24']
+    branches: ['candidate/0.2.4-qa-24-will']
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/candidate/0.2.4-qa-24' && github.event.deleted == false
+    if: github.repository == 'dnh-bit/hoda' && github.ref == 'refs/heads/candidate/0.2.4-qa-24-will' && github.event.deleted == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       TZ: Asia/Tehran
-      DB_HASH: c454655758ee5b6bd0aacc6efd91e3e69edfe622563d89b3316e0adb902e2dd7
+      DB_HASH: 8525ee023454247628160f1bc9b57771f02e793c89a0232eaec0f14079058f65
     defaults:
       run:
         shell: bash
